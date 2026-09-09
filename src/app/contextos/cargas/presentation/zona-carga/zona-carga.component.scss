@@ -1,0 +1,240 @@
+/* Zona de carga de ortofotos. Mismos tokens y misma silueta que
+   control-capas.component.scss: en el panel lateral las dos tarjetas se leen
+   como piezas del mismo sistema, no como añadidos sucesivos. */
+
+.carga {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  border: 1px solid var(--border);
+}
+
+.carga__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pri);
+}
+
+.carga__cabecera app-icono { font-size: 20px; }
+
+.carga__cabecera h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ── Zona de arrastre ────────────────────────────────────────────────────── */
+.soltar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 14px;
+  text-align: center;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-alt);
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.soltar--activa {
+  border-color: var(--pri);
+  background: var(--pri-bg);
+}
+
+.soltar--ocupada {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.soltar app-icono {
+  font-size: 30px;
+  color: var(--subtle);
+}
+
+.soltar--activa app-icono { color: var(--pri); }
+
+.soltar__texto {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.soltar__o {
+  font-size: 11px;
+  color: var(--subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* El <label> es el botón visible y el <input> queda accesible debajo. No se
+   oculta con display:none ni visibility:hidden: eso lo sacaría del orden de
+   tabulación y dejaría la carga sin ninguna vía operable con teclado. */
+.soltar__etiqueta {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--pri);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.soltar__etiqueta:hover { background: var(--pri-dark); }
+
+.soltar__entrada {
+  width: 100%;
+  margin-top: 4px;
+  font-family: var(--font);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* El foco del input debe verse: es el control por el que pasa el teclado. */
+.soltar__entrada:focus-visible {
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+}
+
+.soltar__reglas {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ── Progreso ────────────────────────────────────────────────────────────── */
+.progreso {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progreso__archivo {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progreso__barra {
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--border-light);
+  overflow: hidden;
+}
+
+.progreso__relleno {
+  display: block;
+  height: 100%;
+  background: var(--pri);
+  border-radius: var(--radius-full);
+  transition: width 0.25s ease;
+}
+
+/* Transferencia terminada, servidor todavía trabajando: barrido continuo. */
+.progreso__relleno--indeterminado {
+  background: linear-gradient(
+    90deg,
+    var(--pri) 0%,
+    var(--pri-light) 50%,
+    var(--pri) 100%
+  );
+  background-size: 200% 100%;
+  animation: barrido 1.2s linear infinite;
+}
+
+@keyframes barrido {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progreso__relleno--indeterminado { animation: none; }
+  .progreso__relleno { transition: none; }
+}
+
+.progreso__estado {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ── Mensajes ────────────────────────────────────────────────────────────── */
+.mensaje {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.mensaje app-icono {
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.mensaje--error {
+  background: var(--danger-bg);
+  border-color: rgba(220, 38, 38, 0.25);
+  color: var(--danger);
+}
+
+.mensaje--error p { color: #991B1B; }
+
+.mensaje--aviso {
+  background: #FFFBEB;
+  border-color: rgba(217, 119, 6, 0.25);
+  color: var(--warning);
+}
+
+.mensaje__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mensaje__titulo {
+  font-weight: 700;
+  color: #92400E;
+}
+
+.mensaje--aviso ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 16px;
+}
+
+.mensaje--aviso li {
+  font-size: 12px;
+  color: #92400E;
+}
+
+.mensaje__cerrar {
+  margin-left: auto;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+.mensaje__cerrar:hover { opacity: 1; }
+
+.mensaje__cerrar app-icono { font-size: 16px; }

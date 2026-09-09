@@ -1,0 +1,300 @@
+/* =========================================================================
+   Estilos globales — Geoportal de aguajales
+
+   Los design tokens y el reset provienen del frontend guía
+   (Aguajales/Frontend/src/styles.scss). Se conservan íntegros para mantener la
+   identidad visual de INICTEL-UNI. Lo que cambia es la sección de mapa: la guía
+   ajustaba popups de Leaflet; aquí se ajustan los controles de OpenLayers.
+
+   La fuente Inter se carga localmente desde src/fonts/fonts.css (declarado en
+   angular.json). Sin CDN: la aplicación debe funcionar sin salida a internet.
+   ========================================================================= */
+
+/* =========================================
+   DESIGN SYSTEM TOKENS  (reutilizados de la guía)
+========================================= */
+:root {
+  --pri: #0057A8;
+  --pri-dark: #003D78;
+  --pri-light: #3B82F6;
+  --pri-bg: rgba(0, 87, 168, 0.06);
+
+  --success: #16A34A;
+  --success-bg: #F0FDF4;
+  --danger: #DC2626;
+  --danger-bg: #FEF2F2;
+  --warning: #D97706;
+
+  --ink: #0F172A;
+  --ink-secondary: #334155;
+  --muted: #64748B;
+  --subtle: #94A3B8;
+
+  --bg: #ffffff;
+  --bg-alt: #F1F5F9;
+  --card: #FFFFFF;
+  --border: #E2E8F0;
+  --border-light: #F1F5F9;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  --transition: 0.2s ease;
+  --container: 1200px;
+
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+
+  /* Específicos del geoportal */
+  --header-h: 60px;
+  --panel-w: 380px;
+}
+
+/* =========================================
+   RESET & BASE
+========================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+  font-size: 15px;
+}
+
+app-root {
+  display: block;
+  height: 100%;
+}
+
+/* =========================================
+   TIPOGRAFÍA
+========================================= */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+p, li {
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+
+a {
+  color: var(--pri);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+a:hover {
+  color: var(--pri-dark);
+}
+
+/* Foco visible: obligatorio para poder recorrer el visor con teclado. */
+:focus-visible {
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* =========================================
+   BOTONES BASE
+========================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+  white-space: nowrap;
+}
+
+.btn--primario {
+  background: var(--pri);
+  color: #fff;
+}
+
+.btn--primario:hover {
+  background: var(--pri-dark);
+}
+
+.btn--suave {
+  background: var(--bg-alt);
+  color: var(--ink-secondary);
+  border-color: var(--border);
+}
+
+.btn--suave:hover {
+  background: #E2E8F0;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+::selection {
+  background: rgba(0, 87, 168, 0.15);
+  color: var(--ink);
+}
+
+/* =========================================
+   OPENLAYERS — armonización con el design system
+
+   OL inyecta su propia hoja (ol/ol.css, declarada en angular.json). Aquí solo
+   se reestilizan sus controles para que no desentonen. Son estilos globales a
+   propósito: los controles de OL viven fuera del árbol de componentes Angular,
+   así que la encapsulación de estilos de componente no los alcanzaría.
+========================================= */
+.ol-viewport canvas {
+  /* Los tiles del ráster deben verse nítidos al ampliar más allá de su
+     resolución nativa; el suavizado del navegador los emborronaría. */
+  image-rendering: auto;
+}
+
+.ol-control {
+  background: transparent;
+  padding: 0;
+}
+
+.ol-control button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin: 2px;
+  background: var(--card);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.ol-control button:hover,
+.ol-control button:focus {
+  background: var(--pri);
+  color: #fff;
+  outline: none;
+}
+
+.ol-zoom {
+  top: 12px;
+  left: 12px;
+}
+
+.ol-attribution {
+  right: 4px;
+  bottom: 4px;
+  max-width: calc(100% - 8px);
+}
+
+.ol-attribution ul {
+  font-size: 11px;
+  color: var(--muted);
+  text-shadow: none;
+}
+
+.ol-attribution:not(.ol-collapsed) {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-sm) 0 0 0;
+  padding: 2px 6px;
+}
+
+.ol-scale-line {
+  left: 12px;
+  bottom: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+
+.ol-scale-line-inner {
+  color: var(--ink-secondary);
+  border-color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Etiquetas flotantes de medición (overlays de OL) */
+.medicion-etiqueta {
+  background: rgba(15, 23, 42, 0.88);
+  color: #fff;
+  border: 2px solid #fff;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+}
+
+/* =========================================
+   RESPONSIVE BASE
+========================================= */
+img, video, canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+/* OL dimensiona su canvas por JS; la regla anterior lo deformaría. */
+.ol-viewport canvas {
+  max-width: none;
+  height: auto;
+}

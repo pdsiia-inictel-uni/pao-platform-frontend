@@ -1,0 +1,115 @@
+<section class="carga" aria-labelledby="carga-titulo">
+
+  <header class="carga__cabecera">
+    <app-icono nombre="upload_file" />
+    <h2 id="carga-titulo">Cargar una ortofoto</h2>
+  </header>
+
+  <!-- ══ Zona de arrastre ═══════════════════════════════════════════════════
+       El <input> es el control real y permanece enfocable: el arrastre es una
+       comodidad añadida, no la única vía. La zona entera responde al arrastre,
+       pero quien navega con teclado llega directamente al input.
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <div
+    class="soltar"
+    [class.soltar--activa]="arrastrando()"
+    [class.soltar--ocupada]="subiendo()"
+    (dragenter)="alEntrarArrastre($event)"
+    (dragover)="alArrastrarSobre($event)"
+    (dragleave)="alSalirArrastre($event)"
+    (drop)="alSoltar($event)"
+  >
+    <app-icono [nombre]="arrastrando() ? 'download' : 'folder_open'" />
+
+    <p class="soltar__texto">
+      @if (arrastrando()) {
+        Suelte el archivo para cargarlo
+      } @else {
+        Arrastre aquí su ortofoto GeoTIFF o KMZ
+      }
+    </p>
+
+    <p class="soltar__o" aria-hidden="true">o</p>
+
+    <label class="soltar__etiqueta" for="entrada-ortofoto">
+      Seleccionar archivo
+    </label>
+    <input
+      #entradaArchivo
+      id="entrada-ortofoto"
+      class="soltar__entrada"
+      type="file"
+      [accept]="aceptaAtributo"
+      [disabled]="subiendo()"
+      (change)="alSeleccionar($event)"
+      [attr.aria-describedby]="'carga-reglas'"
+    />
+
+    <p class="soltar__reglas" id="carga-reglas">
+      Formatos {{ restricciones().extensionesPermitidas.join(', ') }} ·
+      hasta {{ restricciones().tamanoMaximoMb }} MB ·
+      la capa permanece hasta que usted la elimine
+    </p>
+  </div>
+
+  <!-- ══ Progreso real de la subida ═════════════════════════════════════════ -->
+  @if (subiendo()) {
+    <div class="progreso" role="status" aria-live="polite">
+      @if (nombreArchivo(); as nombre) {
+        <p class="progreso__archivo">{{ nombre }}</p>
+      }
+
+      <div
+        class="progreso__barra"
+        role="progressbar"
+        [attr.aria-valuenow]="progreso()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-label]="estado()"
+      >
+        <!--
+          Al llegar al 100 % la transferencia ha terminado pero la petición no:
+          el servidor todavía valida el archivo y lo ingiere en GeoServer. La
+          barra pasa a indeterminada para que esa espera se lea como trabajo en
+          curso y no como una aplicación colgada.
+        -->
+        <span
+          class="progreso__relleno"
+          [class.progreso__relleno--indeterminado]="progreso() >= 100"
+          [style.width.%]="progreso()"
+        ></span>
+      </div>
+
+      <p class="progreso__estado">{{ estado() }}</p>
+    </div>
+  }
+
+  <!-- ══ Error ══════════════════════════════════════════════════════════════ -->
+  @if (error(); as mensaje) {
+    <div class="mensaje mensaje--error" role="alert">
+      <app-icono nombre="error_outline" />
+      <p>{{ mensaje }}</p>
+      <button type="button" class="mensaje__cerrar" (click)="descartarError()">
+        <app-icono nombre="close" etiqueta="Descartar el error" />
+      </button>
+    </div>
+  }
+
+  <!-- ══ Avisos: la carga sí se publicó ═════════════════════════════════════ -->
+  @if (avisos().length > 0) {
+    <div class="mensaje mensaje--aviso" role="status">
+      <app-icono nombre="warning_amber" />
+      <div class="mensaje__cuerpo">
+        <p class="mensaje__titulo">La ortofoto se cargó, con observaciones:</p>
+        <ul>
+          @for (aviso of avisos(); track aviso) {
+            <li>{{ aviso }}</li>
+          }
+        </ul>
+      </div>
+      <button type="button" class="mensaje__cerrar" (click)="descartarAvisos()">
+        <app-icono nombre="close" etiqueta="Descartar los avisos" />
+      </button>
+    </div>
+  }
+</section>

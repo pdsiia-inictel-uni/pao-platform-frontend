@@ -1,0 +1,160 @@
+/* Visor de ortofotos.
+   El componente ocupa todo el alto disponible que le cede el contenedor de la
+   aplicación (fila 1fr del grid de app.component). */
+
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+.visor {
+  display: grid;
+  grid-template-columns: 1fr var(--panel-w);
+  height: 100%;
+  min-height: 0;
+  transition: grid-template-columns var(--transition);
+}
+
+.visor--panel-cerrado {
+  grid-template-columns: 1fr 0;
+}
+
+/* ── Mapa ─────────────────────────────────────────────────────────────────── */
+.mapa {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg-alt);
+}
+
+.mapa__lienzo {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Barra de herramientas ────────────────────────────────────────────────── */
+.herramientas {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.herramienta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 19px;
+  transition: background var(--transition), color var(--transition);
+}
+
+.herramienta:hover { background: var(--bg-alt); color: var(--pri); }
+
+.herramienta--activa,
+.herramienta--activa:hover {
+  background: var(--pri);
+  color: #fff;
+}
+
+.herramientas__separador {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 2px;
+}
+
+/* ── Aviso del modo activo ────────────────────────────────────────────────── */
+.aviso-modo {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #fff;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-lg);
+  font-size: 12.5px;
+  font-weight: 500;
+  max-width: calc(100% - 24px);
+}
+
+.aviso-modo app-icono { font-size: 17px; }
+
+/* ── Coordenadas ──────────────────────────────────────────────────────────── */
+.coordenadas {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  max-width: calc(100% - 24px);
+}
+
+/* ── Panel lateral ────────────────────────────────────────────────────────── */
+.lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--bg-alt);
+  border-left: 1px solid var(--border);
+  min-height: 0;
+}
+
+.pista {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 14px;
+  text-align: center;
+  background: var(--card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.pista app-icono { font-size: 30px; color: var(--subtle); }
+
+.pista p { font-size: 12.5px; color: var(--muted); }
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .visor {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+  }
+
+  .visor--panel-cerrado {
+    grid-template-rows: 1fr 0;
+  }
+
+  .lateral {
+    border-left: none;
+    border-top: 1px solid var(--border);
+    max-height: 46vh;
+  }
+
+  /* La lectura de coordenadas se sube para no chocar con el panel. */
+  .coordenadas { bottom: 8px; left: 8px; right: 8px; }
+}

@@ -1,0 +1,281 @@
+/* =========================================================================
+   Panel flotante de la Consulta de Píxel.
+
+   Va anclado a una coordenada dentro del mapa, así que su fondo tiene que
+   sostenerse sobre CUALQUIER mapa base: la imagen satelital de un aguajal es
+   verde muy oscuro y el Positron es casi blanco. Un panel translúcido sin más
+   sería ilegible sobre uno de los dos. La solución es fondo casi opaco (0.96)
+   con desenfoque de respaldo, que mantiene la sensación de flotar sin sacrificar
+   el contraste del texto.
+   ========================================================================= */
+
+:host {
+  /* El anfitrión ES el elemento del ol/Overlay: sin ancho propio, lo fija el
+     panel de dentro. `position: absolute` lo pone OpenLayers. */
+  display: block;
+  /* El cursor por defecto del mapa es un crosshair; dentro del panel no. */
+  cursor: default;
+}
+
+.flotante {
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xl);
+  font-size: 13px;
+  color: var(--ink);
+  overflow: hidden;
+  /* Sin esto, el panel hereda el interlineado del mapa. */
+  line-height: 1.45;
+
+  /* El foco al abrir no debe pintar el anillo del navegador sobre el borde. */
+  &:focus { outline: none; }
+  &:focus-visible { outline: 2px solid var(--pri); outline-offset: 2px; }
+
+  /* Una lectura fijada se distingue de un vistazo de la lectura activa. */
+  &--fijado {
+    border-color: var(--pri);
+    box-shadow: var(--shadow-xl), 0 0 0 1px var(--pri);
+  }
+}
+
+/* ── Cabecera / asa ────────────────────────────────────────────────────── */
+
+.flotante__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--border);
+  /* Es el asa de arrastre: el cursor lo anuncia. */
+  cursor: grab;
+  user-select: none;
+
+  &:active { cursor: grabbing; }
+
+  app-icono { color: var(--pri); font-size: 18px; }
+}
+
+.flotante__titulo {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.flotante__acciones {
+  display: flex;
+  gap: 2px;
+}
+
+.accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+
+  &:hover { background: rgba(0, 0, 0, 0.06); color: var(--ink); }
+  &:focus-visible { outline: 2px solid var(--pri); outline-offset: 1px; }
+
+  &--activa { background: var(--pri-bg); color: var(--pri); }
+  &--cerrar:hover { background: var(--danger-bg); color: var(--danger); }
+}
+
+.flotante__capa {
+  margin: 0;
+  padding: 6px 12px 0;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Avisos: sin dato, error, vacío ────────────────────────────────────── */
+
+.aviso {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 10px 12px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+  color: var(--ink-secondary);
+
+  app-icono { flex-shrink: 0; color: var(--muted); margin-top: 1px; }
+  strong { display: block; font-size: 13px; color: var(--ink); }
+  p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  &--sin-dato {
+    background: var(--pri-bg);
+    app-icono { color: var(--pri); }
+  }
+
+  &--error {
+    background: var(--danger-bg);
+    app-icono { color: var(--danger); }
+    strong { color: var(--danger); }
+  }
+}
+
+/* ── Color resultante ──────────────────────────────────────────────────── */
+
+.color {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 12px;
+}
+
+.color__muestra {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  /* Borde interior: un color casi blanco necesita un límite visible, y uno
+     casi negro no debe fundirse con el borde del panel. */
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.color__datos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.color__hex {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.color__rgb {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ── Bandas ────────────────────────────────────────────────────────────── */
+
+.bandas {
+  width: calc(100% - 24px);
+  margin: 0 12px 10px;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--ink-secondary);
+    padding: 3px 0;
+    white-space: nowrap;
+  }
+
+  td { padding: 3px 0; }
+}
+
+.bandas__num {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  padding-right: 8px !important;
+  width: 44px;
+}
+
+.bandas__barra { width: 100%; }
+
+.barra {
+  display: block;
+  height: 6px;
+  background: var(--border-light);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.barra__relleno {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width var(--transition);
+}
+
+/* ── Coordenadas ───────────────────────────────────────────────────────── */
+
+.coords {
+  margin: 0;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--border-light);
+  background: rgba(241, 245, 249, 0.5);
+}
+
+.coords__fila {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+
+  & + & { margin-top: 3px; }
+
+  dt {
+    flex-shrink: 0;
+    width: 62px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-secondary);
+    word-break: break-word;
+  }
+}
+
+.flotante__copiar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: calc(100% - 24px);
+  margin: 0 12px 10px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-family: var(--font);
+  cursor: pointer;
+
+  &:hover { background: var(--bg-alt); }
+  &:focus-visible { outline: 2px solid var(--pri); outline-offset: 1px; }
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .flotante { width: 260px; font-size: 12px; }
+  .color__muestra { width: 34px; height: 34px; }
+}
+
+/* Modo de alto contraste / preferencia de transparencia reducida. */
+@media (prefers-reduced-transparency: reduce) {
+  .flotante { background: #fff; backdrop-filter: none; }
+}

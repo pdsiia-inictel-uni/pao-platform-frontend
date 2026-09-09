@@ -1,0 +1,16 @@
+{
+  "//": "Hace que el servidor de desarrollo reproduzca la topología del despliegue: un solo origen para la SPA, la API y el proxy de GeoServer. Así no aparece CORS en desarrollo que luego no exista en producción (ni al revés), y la CSP puede mantener connect-src 'self' en ambos entornos.",
+
+  "/api": {
+    "target": "http://localhost:8083",
+    "secure": false,
+    "changeOrigin": true
+  },
+
+  "/geoserver": {
+    "//": "En producción este proxy lo hace Nginx, que además bloquea /geoserver/web y /geoserver/rest (ADR-01). En desarrollo GeoServer corre en Docker en el puerto 8080.",
+    "target": "http://localhost:8080",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

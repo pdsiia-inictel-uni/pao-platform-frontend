@@ -1,0 +1,9 @@
+# Todo lo que no hace falta para compilar. Sin esto, el contexto de build sube
+# node_modules entero y la construcción se vuelve minutos más lenta.
+node_modules
+dist
+.angular
+.git
+.idea
+.vscode
+*.log

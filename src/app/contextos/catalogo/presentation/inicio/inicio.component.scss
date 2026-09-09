@@ -1,0 +1,178 @@
+/* ── Hero ─────────────────────────────────────────────────────────────────── */
+.hero {
+  /* Degradado plano en vez de una fotografía de fondo: evita descargar una
+     imagen pesada y funciona igual sin conexión. */
+  background: linear-gradient(135deg, var(--pri-dark) 0%, var(--pri) 55%, #0E7490 100%);
+  color: #fff;
+  padding: 56px 20px;
+}
+
+.hero__contenido {
+  max-width: var(--container);
+  margin: 0 auto;
+}
+
+.hero__eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+  margin-bottom: 10px;
+}
+
+.hero h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  color: #fff;
+  margin-bottom: 14px;
+}
+
+.hero__texto {
+  max-width: 62ch;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.hero__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.hero .btn--primario {
+  background: #fff;
+  color: var(--pri-dark);
+}
+
+.hero .btn--primario:hover { background: #E2E8F0; }
+
+/* ── Secciones ────────────────────────────────────────────────────────────── */
+.seccion {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.seccion__titulo {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+/* ── Tarjetas de características ──────────────────────────────────────────── */
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.tarjeta {
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition), transform var(--transition);
+}
+
+.tarjeta:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta:hover { transform: none; }
+}
+
+.tarjeta__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: var(--pri-bg);
+  color: var(--pri);
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.tarjeta h3 {
+  font-size: 15px;
+  margin-bottom: 7px;
+}
+
+.tarjeta p { font-size: 13.5px; }
+
+/* ── Catálogo ─────────────────────────────────────────────────────────────── */
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  list-style: none;
+}
+
+.catalogo__item {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.catalogo__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.catalogo__cabecera app-icono { font-size: 21px; color: var(--success); }
+
+.catalogo__cabecera h3 { font-size: 15px; }
+
+.catalogo__datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.catalogo__datos > div {
+  flex: 1 1 auto;
+  min-width: 92px;
+  padding: 7px 10px;
+  background: var(--bg-alt);
+  border-radius: var(--radius-sm);
+}
+
+.catalogo__datos dt {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.catalogo__datos dd {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.catalogo__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.vacio {
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--bg-alt);
+  border-radius: var(--radius-lg);
+}

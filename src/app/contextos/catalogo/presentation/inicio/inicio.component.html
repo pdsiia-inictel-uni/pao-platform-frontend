@@ -1,0 +1,85 @@
+<section class="hero">
+  <div class="hero__contenido">
+    <p class="hero__eyebrow">INICTEL-UNI · Análisis geoespacial</p>
+    <h1>Geoportal de Aguajales</h1>
+    <p class="hero__texto">
+      Visor interactivo de ortofotos de aguajales amazónicos. Consulte los valores
+      ráster de cualquier punto del terreno directamente sobre el mapa, sin
+      descargar la imagen ni instalar un SIG.
+    </p>
+    <div class="hero__acciones">
+      <a class="btn btn--primario" routerLink="/visor">
+        <app-icono nombre="map" />
+        Abrir el visor
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="seccion">
+  <h2 class="seccion__titulo">Qué permite hacer</h2>
+  <div class="tarjetas">
+    @for (destacado of destacados; track destacado.titulo) {
+      <article class="tarjeta">
+        <span class="tarjeta__icono">
+          <app-icono [nombre]="destacado.icono" />
+        </span>
+        <h3>{{ destacado.titulo }}</h3>
+        <p>{{ destacado.texto }}</p>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="seccion">
+  <h2 class="seccion__titulo">Ortofotos publicadas</h2>
+
+  @if (cargando()) {
+    <app-cargando mensaje="Consultando el catálogo…" />
+  } @else if (capas().length === 0) {
+    <p class="vacio">
+      Todavía no hay ortofotos publicadas. Vuelva a consultar más adelante.
+    </p>
+  } @else {
+    <ul class="catalogo">
+      @for (capa of capas(); track capa.slug) {
+        <li class="catalogo__item">
+          <div class="catalogo__cabecera">
+            <app-icono nombre="terrain" />
+            <h3>{{ capa.titulo }}</h3>
+          </div>
+
+          <dl class="catalogo__datos">
+            @if (capa.fechaCaptura) {
+              <div>
+                <dt>Captura</dt>
+                <dd>{{ capa.fechaCaptura }}</dd>
+              </div>
+            }
+            @if (capa.gsdCm) {
+              <div>
+                <dt>Resolución</dt>
+                <dd>{{ capa.gsdCm }} cm/píxel</dd>
+              </div>
+            }
+            <div>
+              <dt>SRC nativo</dt>
+              <dd>EPSG:{{ capa.sridNativo }}</dd>
+            </div>
+          </dl>
+
+          <div class="catalogo__acciones">
+            <a class="btn btn--primario" [routerLink]="['/visor', capa.slug]">
+              <app-icono nombre="map" />
+              Ver en el mapa
+            </a>
+            <a class="btn btn--suave" [routerLink]="['/capas', capa.slug]">
+              <app-icono nombre="info" />
+              Ficha
+            </a>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
