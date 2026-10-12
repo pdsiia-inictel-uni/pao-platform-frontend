@@ -2,7 +2,7 @@
   "//": "Hace que el servidor de desarrollo reproduzca la topología del despliegue: un solo origen para la SPA, la API y el proxy de GeoServer. Así no aparece CORS en desarrollo que luego no exista en producción (ni al revés), y la CSP puede mantener connect-src 'self' en ambos entornos.",
 
   "/api": {
-    "target": "http://localhost:8083",
+    "target": "http://localhost:8000",
     "secure": false,
     "changeOrigin": true
   },

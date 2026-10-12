@@ -171,6 +171,49 @@
   color: var(--muted);
 }
 
+/* ── Índice de vegetación ──────────────────────────────────────────────────
+   Aquí el dato ES el número: el color solo sirve para reconocer el punto en el
+   mapa, así que va pequeño al lado y el valor ocupa el lugar del hexadecimal.
+*/
+
+.indice {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 12px;
+}
+
+.indice__color {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.indice__datos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.indice__valor {
+  font-family: var(--mono);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.indice__nota {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+
+  em { font-style: normal; color: var(--subtle); }
+}
+
 /* ── Bandas ────────────────────────────────────────────────────────────── */
 
 .bandas {

@@ -13,6 +13,8 @@ import {
 } from '@angular/core';
 
 import { MuestraPixel, ValorBanda } from '../../domain/muestra-pixel.model';
+import { Representacion } from '../../../catalogo/domain/capa-raster.model';
+import { colorDeIndice } from '../../../geovisor/infrastructure/estilos-wms';
 import { formatearGrados, formatearMetros } from '../../../../compartido/geo/utm.util';
 import { ToastService } from '../../../../compartido/ui/toast.service';
 import { CargandoComponent } from '../../../../compartido/ui/cargando.component';
@@ -57,6 +59,12 @@ export class PanelPixelFlotanteComponent {
   readonly muestra = input<MuestraPixel | null>(null);
   readonly estado = input<EstadoLectura>('listo');
   readonly tituloCapa = input<string>('');
+  /**
+   * Cómo se pinta la capa consultada. Con `RAMPA_INDICE`, lo que el servidor
+   * devuelve no son componentes de color sino el valor del índice, y mostrarlo
+   * como una banda más («GRAY_INDEX 0.73») obligaría a traducirlo de memoria.
+   */
+  readonly representacion = input<Representacion | undefined>(undefined);
   /** Una lectura fijada no se sustituye al consultar otro punto. */
   readonly fijado = input<boolean>(false);
   /** El conmutador de seguimiento solo se ofrece en el panel activo. */
@@ -101,6 +109,55 @@ export class PanelPixelFlotanteComponent {
 
   protected readonly sinDato = computed(() => this.muestra()?.sinDato === true || this.alfaCero());
 
+  // ── Índice de vegetación ──────────────────────────────────────────────────
+
+  /** Valor del índice si la capa consultada es uno; `null` en cualquier otro caso. */
+  protected readonly valorIndice = computed<number | null>(() => {
+    if (this.representacion() !== 'RAMPA_INDICE') {
+      return null;
+    }
+    const banda = this.muestra()?.bandas
+      .find((b) => b.nombre.toUpperCase() === 'GRAY_INDEX');
+    return banda?.valor ?? null;
+  });
+
+  /** El mismo color con el que ese valor está pintado en el mapa. */
+  protected readonly colorIndice = computed(() => colorDeIndice(this.valorIndice() ?? NaN));
+
+  /**
+   * Un valor fuera de −1…1 no es un índice: es el relleno con el que el archivo
+   * marca «sin dato» (−9999 es el habitual). Decirlo evita leerlo como medición.
+   */
+  protected readonly indiceFueraDeRango = computed(() => {
+    const valor = this.valorIndice();
+    return valor !== null && (valor < -1 || valor > 1);
+  });
+
+  /**
+   * Lectura orientativa del valor.
+   *
+   * <p>Son los tramos de uso común para NDVI. Se etiqueta como referencial a
+   * propósito: el umbral exacto entre «rala» y «moderada» depende de la especie,
+   * la fecha y el sensor, y presentarlo como un veredicto sería darle al número
+   * una precisión que no tiene.
+   */
+  protected readonly interpretacionIndice = computed(() => {
+    const valor = this.valorIndice();
+    if (valor === null || this.indiceFueraDeRango()) {
+      return '';
+    }
+    if (valor < 0) return 'Agua o superficie sin vegetación';
+    if (valor < 0.2) return 'Suelo desnudo o vegetación muy rala';
+    if (valor < 0.4) return 'Vegetación rala';
+    if (valor < 0.6) return 'Vegetación moderada';
+    return 'Vegetación densa';
+  });
+
+  /** Con decimales cuando los tiene: un índice vive entre −1 y 1. */
+  protected valorFormateado(valor: number): string {
+    return new Intl.NumberFormat('es-PE', { maximumFractionDigits: 4 }).format(valor);
+  }
+
   protected etiquetaBanda(nombre: string): string {
     switch (nombre.toUpperCase()) {
       case 'RED_BAND':   return 'Rojo';
@@ -111,9 +168,14 @@ export class PanelPixelFlotanteComponent {
     }
   }
 
-  /** Anchura de la barra proporcional al valor, en porcentaje. */
+  /**
+   * Anchura de la barra proporcional al valor, en porcentaje.
+   *
+   * <p>Acotada a 100: una escena de 16 bits trae valores de hasta 65 535, y sin
+   * el tope la barra se saldría del panel.
+   */
   protected porcentaje(valor: number): number {
-    return Math.round((valor / 255) * 100);
+    return Math.max(0, Math.min(100, Math.round((valor / 255) * 100)));
   }
 
   protected colorBarra(nombre: string): string {

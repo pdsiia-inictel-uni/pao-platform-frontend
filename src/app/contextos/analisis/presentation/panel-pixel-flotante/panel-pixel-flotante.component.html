@@ -96,6 +96,37 @@
         </div>
       </div>
 
+    } @else if (valorIndice() !== null) {
+
+      <!-- ── Índice de vegetación: el dato ES el número, no el color ── -->
+      <div class="indice">
+        <div
+          class="indice__color"
+          [style.background-color]="colorIndice()"
+          role="img"
+          [attr.aria-label]="'Color del índice en el mapa'"
+        ></div>
+        <div class="indice__datos">
+          <span class="indice__valor">{{ valorFormateado(valorIndice()!) }}</span>
+          @if (indiceFueraDeRango()) {
+            <span class="indice__nota">
+              Fuera del rango del índice (−1 a 1): es el relleno «sin dato» del archivo.
+            </span>
+          } @else {
+            <span class="indice__nota">{{ interpretacionIndice() }} <em>(referencial)</em></span>
+          }
+        </div>
+        <button
+          type="button"
+          class="accion"
+          title="Copiar la muestra completa"
+          aria-label="Copiar la muestra completa"
+          (click)="copiar()"
+        >
+          <app-icono nombre="content_copy" />
+        </button>
+      </div>
+
     } @else {
 
       <!-- ── Color resultante ── -->

@@ -31,10 +31,6 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "/assets/"
-              },
-              {
-                "glob": "**/*",
-                "input": "public"
               }
             ],
             "styles": [
@@ -66,12 +62,6 @@
                   "maximumWarning": "8kB",
                   "maximumError": "16kB"
                 }
-              ],
-              "fileReplacements": [
-                {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.production.ts"
-                }
               ]
             },
             "development": {
@@ -85,7 +75,15 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "proxyConfig": "proxy.conf.json"
+            "proxyConfig": "proxy.conf.json",
+            "headers": {
+              "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'nonce-geoportal-csp-nonce'; img-src 'self' https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+              "X-Content-Type-Options": "nosniff",
+              "X-Frame-Options": "DENY",
+              "Referrer-Policy": "strict-origin-when-cross-origin",
+              "Permissions-Policy": "geolocation=(), camera=(), microphone=(), payment=(), usb=()",
+              "Cross-Origin-Opener-Policy": "same-origin"
+            }
           },
           "configurations": {
             "production": {

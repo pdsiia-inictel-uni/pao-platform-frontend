@@ -1,5 +1,141 @@
 <div class="visor" [class.visor--panel-cerrado]="!panelLateralAbierto()">
 
+  <!-- ══ Panel de gestión (izquierda) ═════════════════════════════════════
+       El proyecto es lo primero que hay que decidir: las capas, los puntos y
+       el chat cuelgan de él. Con un proyecto abierto, su contenido se organiza
+       en pestañas para que cada tarea tenga su sitio.
+
+       ≥ 1024 px es una columna fija que comparte la pantalla con el mapa; por
+       debajo, un cajón que se abre sobre el mapa y se cierra con Esc o el velo.
+  ═══════════════════════════════════════════════════════════════════════ -->
+  @if (panelLateralAbierto()) {
+    <div class="velo" aria-hidden="true" (click)="cerrarPanelSiFlotante()"></div>
+  }
+  <aside id="panel-gestion" class="lateral" [class.lateral--abierto]="panelLateralAbierto()"
+         aria-label="Gestión de proyectos" [attr.aria-hidden]="!panelLateralAbierto()"
+         [attr.inert]="panelLateralAbierto() ? null : ''"
+         (keydown.escape)="cerrarPanelSiFlotante()">
+
+    <div class="lateral__cabecera-movil">
+      <span class="lateral__marca"><app-icono nombre="map" /> Gestión</span>
+      <button type="button" class="btn-icono" (click)="alternarPanelLateral()">
+        <app-icono nombre="close" etiqueta="Cerrar el panel" />
+      </button>
+    </div>
+
+    <app-panel-proyectos
+      [proyectos]="proyectos()"
+      [cargando]="cargandoProyectos()"
+      [guardando]="creandoProyecto()"
+      [borrando]="borrandoProyecto()"
+      (abrir)="abrirProyecto($event)"
+      (cerrar)="cerrarProyecto()"
+      (crearProyecto)="alCrearProyecto($event)"
+      (eliminarProyecto)="alEliminarProyecto($event)"
+    />
+
+    @if (proyectoActivo.proyecto(); as proyecto) {
+      <div class="pestanas" role="tablist" aria-label="Secciones del proyecto"
+           (keydown)="alTeclearPestanas($event)">
+        @for (p of pestanas; track p.id) {
+          <button type="button" role="tab" class="pestana"
+                  [id]="'pestana-' + p.id"
+                  [class.pestana--activa]="pestana() === p.id"
+                  [attr.aria-selected]="pestana() === p.id"
+                  [attr.aria-controls]="'contenido-' + p.id"
+                  [attr.tabindex]="pestana() === p.id ? 0 : -1"
+                  (click)="pestana.set(p.id)">
+            <app-icono [nombre]="p.icono" />
+            <span class="pestana__texto">{{ p.etiqueta }}</span>
+            @if (cuentaDePestana()[p.id] !== null) {
+              <span class="pestana__cuenta">{{ cuentaDePestana()[p.id] }}</span>
+            }
+          </button>
+        }
+      </div>
+
+      <div class="lateral__contenido" role="tabpanel"
+           [id]="'contenido-' + pestana()" [attr.aria-labelledby]="'pestana-' + pestana()">
+        @switch (pestana()) {
+          @case ('resumen') {
+            <!-- En un proyecto sin reporte es lo único que responde «¿qué es esto?». -->
+            <app-resumen-proyecto
+              [resumen]="resumen()"
+              [narrativa]="narrativa()"
+              [cargandoNarrativa]="cargandoNarrativa()"
+              (encuadrar)="encuadrarProyecto()"
+            />
+          }
+          @case ('capas') {
+            <app-selector-ortofotos
+              [ortofotos]="ortofotos()"
+              [cargando]="cargandoOrtofotos()"
+              [slugActivo]="capaActiva()?.slug ?? null"
+              (seleccionar)="alSeleccionarOrtofoto($event)"
+            />
+          }
+          @case ('vuelos') {
+            <!-- Los puntos se leen ENCIMA de la ortofoto: la ortofoto es el terreno
+                 y los puntos lo que el procesamiento consiguió medir sobre él. -->
+            <app-selector-vuelos
+              [vuelos]="vuelos()"
+              [cargando]="cargandoVuelos()"
+              [vueloActivoId]="vueloActivo()?.flightId ?? null"
+              [totalPuntos]="totalPuntos()"
+              [fallidas]="imagenesFallidas()"
+              [subiendo]="subiendoReporte()"
+              (seleccionar)="alSeleccionarVuelo($event)"
+              (subirReporte)="alSubirReporte($event)"
+            />
+            @if (vueloActivo()) {
+              <app-panel-coherencia
+                [validacion]="validacion()"
+                [ortofotos]="ortofotos()"
+                [vinculando]="vinculandoOrtofoto()"
+                (vincular)="alVincularOrtofoto($event)"
+              />
+            }
+          }
+          @case ('subir') {
+            <app-carga-proyecto
+              [subiendo]="subiendoAlProyecto()"
+              [abierta]="true"
+              (subir)="alSubirAlProyecto($event)"
+            />
+          }
+        }
+      </div>
+
+      @if (previa(); as p) {
+        <app-previa-reporte
+          [previa]="p"
+          [urlPagina]="urlPaginaPrevia"
+          [vueloEsperado]="vueloEsperadoPrevia()"
+          [confirmando]="confirmandoPrevia()"
+          (confirmar)="confirmarPrevia()"
+          (descartar)="descartarPrevia()"
+        />
+      }
+    }
+
+    @if ((vueloActivo() && !imagenSeleccionada()) || (capaActiva() && !lecturaActiva())) {
+      <footer class="lateral__pie">
+        @if (vueloActivo() && !imagenSeleccionada()) {
+          <p class="lateral__pista">
+            <app-icono nombre="info" />
+            Haga clic sobre un punto para ver las métricas de esa imagen.
+          </p>
+        }
+        @if (capaActiva() && !lecturaActiva()) {
+          <p class="lateral__pista">
+            <app-icono nombre="colorize" />
+            Haga clic sobre el mapa para consultar los valores del píxel.
+          </p>
+        }
+      </footer>
+    }
+  </aside>
+
   <!-- ══ Mapa ══════════════════════════════════════════════════════════════ -->
   <div class="mapa">
     <!--
@@ -15,9 +151,6 @@
          elemento anfitrión y lo mete en un ol/Overlay. Por eso quedan anclados
          a su coordenada durante el zoom y el desplazamiento sin que exista una
          sola línea de HTML construida a mano.
-
-         Fuera del contenedor del lienzo a propósito: OpenLayers mueve a su
-         antojo los hijos del contenedor que gestiona.
     ═══════════════════════════════════════════════════════════════════════ -->
     @if (lecturaActiva(); as lectura) {
       <app-panel-pixel-flotante
@@ -25,6 +158,7 @@
         [muestra]="lectura.muestra"
         [estado]="lectura.estado"
         [tituloCapa]="lectura.tituloCapa"
+        [representacion]="capaActiva()?.representacion"
         [fijado]="false"
         [permiteSeguimiento]="true"
         [seguimiento]="seguimiento()"
@@ -40,10 +174,22 @@
         [muestra]="fijada.muestra"
         [estado]="fijada.estado"
         [tituloCapa]="fijada.tituloCapa"
+        [representacion]="capaActiva()?.representacion"
         [fijado]="true"
         [permiteSeguimiento]="false"
         (cerrado)="cerrarFijada(fijada.id)"
         (fijadoCambiado)="cerrarFijada(fijada.id)"
+      />
+    }
+
+    <!-- Métricas de una imagen del vuelo, ancladas igual que los paneles de píxel. -->
+    @if (imagenSeleccionada(); as sel) {
+      <app-panel-imagen
+        #panelImagen
+        [datos]="sel.propiedades"
+        [lon]="sel.lon"
+        [lat]="sel.lat"
+        (cerrar)="cerrarImagen()"
       />
     }
 
@@ -98,13 +244,14 @@
       <button
         type="button"
         class="herramienta"
+        aria-controls="panel-gestion"
         [attr.aria-expanded]="panelLateralAbierto()"
-        [title]="panelLateralAbierto() ? 'Ocultar panel' : 'Mostrar panel'"
+        [title]="panelLateralAbierto() ? 'Ocultar panel' : 'Mostrar panel de gestión'"
         (click)="alternarPanelLateral()"
       >
         <app-icono
-          [nombre]="panelLateralAbierto() ? 'chevron_right' : 'chevron_left'"
-          [etiqueta]="panelLateralAbierto() ? 'Ocultar panel' : 'Mostrar panel'"
+          [nombre]="panelLateralAbierto() ? 'chevron_left' : 'menu'"
+          [etiqueta]="panelLateralAbierto() ? 'Ocultar panel' : 'Mostrar panel de gestión'"
         />
       </button>
     </div>
@@ -127,38 +274,45 @@
     <div class="coordenadas">
       <app-barra-coordenadas [lectura]="lecturaCursor()" />
     </div>
+
+    <!-- ══ Chat ════════════════════════════════════════════════════════════
+         Botón flotante siempre visible sobre el mapa, y la conversación como
+         tarjeta anclada a él. Vive DENTRO del área del mapa: fuera de ella
+         taparía el pie del panel lateral.
+    ═════════════════════════════════════════════════════════════════════ -->
+    @if (proyectoActivo.hayProyecto()) {
+      <div class="chat-flotante">
+        @if (chatAbierto()) {
+          <app-panel-chat
+            [proyectoId]="proyectoId()"
+            [vuelos]="vuelos()"
+            [vuelo]="vueloDelChat()"
+            (cerrar)="cerrarChat()"
+            (minimizar)="cerrarChat()"
+            (elegirVuelo)="alElegirVueloDelChat($event)"
+            (volarA)="volarAPunto($event)"
+          />
+        } @else {
+          <!--
+            Un solo botón para los dos estados: sin reporte no abre el chat, sino
+            que dice qué falta. Deshabilitarlo lo dejaría mudo y fuera del
+            recorrido del teclado, justo cuando hay algo que explicar.
+          -->
+          <button type="button" class="chat-fab" [class.chat-fab--bloqueado]="!hayReportes()"
+                  [attr.aria-disabled]="!hayReportes()"
+                  [title]="hayReportes()
+                    ? 'Preguntar sobre los resultados de este proyecto'
+                    : motivoSinChat()"
+                  (click)="intentarAbrirChat()">
+            <app-icono [nombre]="hayReportes() ? 'forum' : 'lock'" />
+            <span>{{ hayReportes() ? 'Preguntar' : 'Chat no disponible' }}</span>
+            @if (hayReportes()) {
+              <span class="chat-fab__punto" aria-hidden="true"></span>
+            }
+          </button>
+        }
+      </div>
+    }
   </div>
 
-  <!-- ══ Panel lateral ═════════════════════════════════════════════════════ -->
-  @if (panelLateralAbierto()) {
-    <aside class="lateral" aria-label="Capas y ajustes">
-
-      <app-control-capas
-        [capas]="capas()"
-        [slugActivo]="capaActiva()?.slug ?? null"
-        [cargando]="cargandoCapas()"
-        [mapaBase]="preferencias.mapaBase()"
-        [cargas]="cargas.propias()"
-        [eliminando]="eliminandoCarga()"
-        (capaSeleccionada)="alSeleccionarCapa($event)"
-        (mapaBaseCambiado)="alCambiarMapaBase($event)"
-        (cargaEliminada)="alEliminarCarga($event)"
-      />
-
-      <!--
-        Zona de carga (fase 5). Va debajo del selector de capas y no en una
-        pantalla aparte porque el resultado de subir es, precisamente, una capa
-        más en ese selector: separarlos obligaría a navegar entre dos vistas
-        para completar una sola acción.
-      -->
-      <app-zona-carga (cargaCompletada)="alCompletarCarga($event)" />
-
-      @if (capaActiva() && !lecturaActiva()) {
-        <div class="pista">
-          <app-icono nombre="colorize" />
-          <p>Haga clic sobre el mapa para consultar los valores del píxel.</p>
-        </div>
-      }
-    </aside>
-  }
 </div>

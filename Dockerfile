@@ -30,8 +30,9 @@ FROM nginx:1.27-alpine
 # Configuración propia en lugar de la de ejemplo.
 RUN rm -f /etc/nginx/conf.d/default.conf
 
-COPY deploy/nginx.conf        /etc/nginx/conf.d/geoportal.conf
-COPY deploy/proxy-comun.inc   /etc/nginx/conf.d/proxy-comun.inc
+COPY deploy/nginx.conf               /etc/nginx/conf.d/geoportal.conf
+COPY deploy/proxy-comun.inc          /etc/nginx/conf.d/proxy-comun.inc
+COPY deploy/cabeceras-seguridad.inc  /etc/nginx/conf.d/cabeceras-seguridad.inc
 COPY --from=construccion /app/dist/frontend/browser /usr/share/nginx/html
 
 # Nginx necesita escribir sus temporales y su PID; se le dan solo esos permisos.

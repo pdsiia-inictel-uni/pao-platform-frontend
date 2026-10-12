@@ -336,7 +336,7 @@
   display: inline-block;
   width: 1em;
   height: 1em;
-  font-size: 24px;
+  font-size: inherit;
   line-height: 1;
   background-color: currentColor;
   -webkit-mask-repeat: no-repeat;
@@ -348,6 +348,7 @@
   flex-shrink: 0;
 }
 
+.mi-add           { -webkit-mask-image: url(../assets/icons/add.svg); mask-image: url(../assets/icons/add.svg); }
 .mi-check_circle   { -webkit-mask-image: url(../assets/icons/check_circle.svg); mask-image: url(../assets/icons/check_circle.svg); }
 .mi-chevron_left   { -webkit-mask-image: url(../assets/icons/chevron_left.svg); mask-image: url(../assets/icons/chevron_left.svg); }
 .mi-chevron_right  { -webkit-mask-image: url(../assets/icons/chevron_right.svg); mask-image: url(../assets/icons/chevron_right.svg); }
@@ -355,14 +356,17 @@
 .mi-colorize       { -webkit-mask-image: url(../assets/icons/colorize.svg); mask-image: url(../assets/icons/colorize.svg); }
 .mi-content_copy   { -webkit-mask-image: url(../assets/icons/content_copy.svg); mask-image: url(../assets/icons/content_copy.svg); }
 .mi-delete         { -webkit-mask-image: url(../assets/icons/delete.svg); mask-image: url(../assets/icons/delete.svg); }
-.mi-download       { -webkit-mask-image: url(../assets/icons/download.svg); mask-image: url(../assets/icons/download.svg); }
 .mi-error_outline  { -webkit-mask-image: url(../assets/icons/error_outline.svg); mask-image: url(../assets/icons/error_outline.svg); }
 .mi-folder_open    { -webkit-mask-image: url(../assets/icons/folder_open.svg); mask-image: url(../assets/icons/folder_open.svg); }
 .mi-home           { -webkit-mask-image: url(../assets/icons/home.svg); mask-image: url(../assets/icons/home.svg); }
 .mi-info           { -webkit-mask-image: url(../assets/icons/info.svg); mask-image: url(../assets/icons/info.svg); }
-.mi-inventory_2    { -webkit-mask-image: url(../assets/icons/inventory_2.svg); mask-image: url(../assets/icons/inventory_2.svg); }
+.mi-arrow_back       { -webkit-mask-image: url(../assets/icons/arrow_back.svg); mask-image: url(../assets/icons/arrow_back.svg); }
+.mi-flight           { -webkit-mask-image: url(../assets/icons/flight.svg); mask-image: url(../assets/icons/flight.svg); }
+.mi-forum            { -webkit-mask-image: url(../assets/icons/forum.svg); mask-image: url(../assets/icons/forum.svg); }
+.mi-hourglass_empty  { -webkit-mask-image: url(../assets/icons/hourglass_empty.svg); mask-image: url(../assets/icons/hourglass_empty.svg); }
+.mi-remove           { -webkit-mask-image: url(../assets/icons/remove.svg); mask-image: url(../assets/icons/remove.svg); }
+.mi-send             { -webkit-mask-image: url(../assets/icons/send.svg); mask-image: url(../assets/icons/send.svg); }
 .mi-layers         { -webkit-mask-image: url(../assets/icons/layers.svg); mask-image: url(../assets/icons/layers.svg); }
-.mi-light_mode    { -webkit-mask-image: url(../assets/icons/light_mode.svg); mask-image: url(../assets/icons/light_mode.svg); }
 .mi-map            { -webkit-mask-image: url(../assets/icons/map.svg); mask-image: url(../assets/icons/map.svg); }
 .mi-my_location    { -webkit-mask-image: url(../assets/icons/my_location.svg); mask-image: url(../assets/icons/my_location.svg); }
 .mi-place         { -webkit-mask-image: url(../assets/icons/place.svg); mask-image: url(../assets/icons/place.svg); }
@@ -375,3 +379,18 @@
 .mi-visibility     { -webkit-mask-image: url(../assets/icons/visibility.svg); mask-image: url(../assets/icons/visibility.svg); }
 .mi-visibility_off { -webkit-mask-image: url(../assets/icons/visibility_off.svg); mask-image: url(../assets/icons/visibility_off.svg); }
 .mi-warning_amber  { -webkit-mask-image: url(../assets/icons/warning_amber.svg); mask-image: url(../assets/icons/warning_amber.svg); }
+.mi-auto_awesome   { -webkit-mask-image: url(../assets/icons/auto_awesome.svg); mask-image: url(../assets/icons/auto_awesome.svg); }
+.mi-lock           { -webkit-mask-image: url(../assets/icons/lock.svg); mask-image: url(../assets/icons/lock.svg); }
+.mi-eco            { -webkit-mask-image: url(../assets/icons/eco.svg); mask-image: url(../assets/icons/eco.svg); }
+.mi-whatshot       { -webkit-mask-image: url(../assets/icons/whatshot.svg); mask-image: url(../assets/icons/whatshot.svg); }
+.mi-satellite      { -webkit-mask-image: url(../assets/icons/satellite.svg); mask-image: url(../assets/icons/satellite.svg); }
+.mi-crop_free      { -webkit-mask-image: url(../assets/icons/crop_free.svg); mask-image: url(../assets/icons/crop_free.svg); }
+.mi-picture_as_pdf { -webkit-mask-image: url(../assets/icons/picture_as_pdf.svg); mask-image: url(../assets/icons/picture_as_pdf.svg); }
+.mi-open_in_new  { -webkit-mask-image: url(../assets/icons/open_in_new.svg); mask-image: url(../assets/icons/open_in_new.svg); }
+.mi-schedule { -webkit-mask-image: url(../assets/icons/schedule.svg); mask-image: url(../assets/icons/schedule.svg); }
+.mi-swap_vert { -webkit-mask-image: url(../assets/icons/swap_vert.svg); mask-image: url(../assets/icons/swap_vert.svg); }
+.mi-dashboard { -webkit-mask-image: url(../assets/icons/dashboard.svg); mask-image: url(../assets/icons/dashboard.svg); }
+.mi-description { -webkit-mask-image: url(../assets/icons/description.svg); mask-image: url(../assets/icons/description.svg); }
+.mi-menu { -webkit-mask-image: url(../assets/icons/menu.svg); mask-image: url(../assets/icons/menu.svg); }
+.mi-search { -webkit-mask-image: url(../assets/icons/search.svg); mask-image: url(../assets/icons/search.svg); }
+.mi-create_new_folder { -webkit-mask-image: url(../assets/icons/create_new_folder.svg); mask-image: url(../assets/icons/create_new_folder.svg); }

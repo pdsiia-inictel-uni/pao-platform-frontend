@@ -1,22 +1,17 @@
 /* =========================================================================
    Estilos globales — Geoportal de aguajales
 
-   Los design tokens y el reset provienen del frontend guía
-   (Aguajales/Frontend/src/styles.scss). Se conservan íntegros para mantener la
-   identidad visual de INICTEL-UNI. Lo que cambia es la sección de mapa: la guía
-   ajustaba popups de Leaflet; aquí se ajustan los controles de OpenLayers.
-
+   Los design tokens y el reset conservan la identidad visual de INICTEL-UNI.
    La fuente Inter se carga localmente desde src/fonts/fonts.css (declarado en
    angular.json). Sin CDN: la aplicación debe funcionar sin salida a internet.
    ========================================================================= */
 
 /* =========================================
-   DESIGN SYSTEM TOKENS  (reutilizados de la guía)
+   DESIGN SYSTEM TOKENS
 ========================================= */
 :root {
   --pri: #0057A8;
   --pri-dark: #003D78;
-  --pri-light: #3B82F6;
   --pri-bg: rgba(0, 87, 168, 0.06);
 
   --success: #16A34A;
@@ -45,7 +40,6 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --radius-xl: 20px;
   --radius-full: 9999px;
 
   --transition: 0.2s ease;
@@ -119,6 +113,19 @@ a:hover {
   border-radius: 4px;
 }
 
+/* Oculto a la vista pero presente para lectores de pantalla y teclado. */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* =========================================
    BOTONES BASE
 ========================================= */
@@ -133,34 +140,342 @@ a:hover {
   font-family: var(--font);
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
   transition: background var(--transition), color var(--transition), border-color var(--transition);
   white-space: nowrap;
 }
+
+.btn app-icono { font-size: 17px; }
 
 .btn--primario {
   background: var(--pri);
   color: #fff;
 }
 
-.btn--primario:hover {
+.btn--primario:hover:not(:disabled) {
   background: var(--pri-dark);
+  color: #fff;
 }
 
 .btn--suave {
-  background: var(--bg-alt);
+  background: var(--card);
   color: var(--ink-secondary);
   border-color: var(--border);
 }
 
-.btn--suave:hover {
-  background: #E2E8F0;
+.btn--suave:hover:not(:disabled) {
+  background: var(--bg-alt);
+  color: var(--ink);
 }
+
+.btn--peligro {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn--peligro:hover:not(:disabled) {
+  background: #B91C1C;
+}
+
+.btn--compacto {
+  gap: 6px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+}
+
+.btn--compacto app-icono { font-size: 15px; }
+
+.btn--bloque { width: 100%; }
 
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* Botón solo con ícono: acciones secundarias de una fila o una cabecera. */
+.btn-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 18px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.btn-icono:hover:not(:disabled) {
+  background: var(--bg-alt);
+  color: var(--ink);
+}
+
+.btn-icono--peligro:hover:not(:disabled) {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.btn-icono:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Un <label> que envuelve un input de archivo oculto: el foco lo tiene el
+   input, así que el anillo se dibuja en la etiqueta que lo contiene. */
+label.btn:focus-within,
+label.btn-icono:focus-within {
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+}
+
+/* =========================================
+   PANEL LATERAL DEL VISOR
+
+   Piezas comunes a las secciones del panel —proyectos, ortofotos, vuelos,
+   coherencia y carga—. Globales a propósito: son el mismo lenguaje visual en
+   cinco componentes, y repetirlas en cada uno las haría divergir.
+========================================= */
+.panel-seccion {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-seccion__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  margin-bottom: 8px;
+}
+
+.panel-seccion__titulo {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.panel-seccion__cuenta {
+  min-width: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+  background: var(--bg-alt);
+  border-radius: 4px;
+}
+
+.panel-seccion__accion { margin-left: auto; }
+
+.panel-texto {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.panel-lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 0;
+}
+
+.panel-fila {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.panel-fila:hover:not(:disabled) { background: var(--bg-alt); }
+
+.panel-fila--activa,
+.panel-fila--activa:hover:not(:disabled) {
+  background: var(--pri-bg);
+  box-shadow: inset 3px 0 0 var(--pri);
+}
+
+.panel-fila:disabled { cursor: not-allowed; }
+.panel-fila:disabled .panel-fila__titulo { color: var(--subtle); }
+
+.panel-fila__icono {
+  font-size: 18px;
+  color: var(--subtle);
+}
+
+.panel-fila--activa .panel-fila__icono { color: var(--pri); }
+
+.panel-fila__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.panel-fila__titulo {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-fila__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Separador entre los datos de una fila: «parinari-z1-v4 · 18 dic 2025». */
+.panel-fila__meta > span + span::before {
+  content: '·';
+  margin-right: 6px;
+  color: var(--subtle);
+}
+
+.panel-codigo {
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+/* Estado con punto de color: «● Con reporte». */
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.estado::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.estado--listo { color: var(--success); }
+.estado--pendiente { color: var(--warning); }
+.estado--fallido { color: var(--danger); }
+.estado--ausente { color: var(--subtle); }
+
+/* Cifras en rejilla: tres o dos celdas con etiqueta y valor. */
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 12px 0 0;
+  overflow: hidden;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.cifras--dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.cifras > div {
+  padding: 8px 10px;
+  background: var(--card);
+}
+
+.cifras dt {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cifras dd {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.cifras dd.cifra--alerta { color: var(--danger); }
+
+/* =========================================
+   IDENTIDAD DE PROYECTO
+   Avatar, estado y datos de un proyecto: el mismo lenguaje en la portada y en
+   el panel del visor, para que un proyecto se reconozca igual en los dos.
+========================================= */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: #fff;
+}
+.avatar--grande { width: 44px; height: 44px; border-radius: 12px; font-size: 15px; }
+.avatar--0 { background: #0057A8; }
+.avatar--1 { background: #0F766E; }
+.avatar--2 { background: #7C3AED; }
+.avatar--3 { background: #B45309; }
+.avatar--4 { background: #BE185D; }
+.avatar--5 { background: #4D7C0F; }
+
+.pildora {
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-radius: var(--radius-full);
+}
+.pildora--chat { color: #15803D; background: var(--success-bg); }
+.pildora--capas { color: var(--pri); background: var(--pri-bg); }
+.pildora--vacio { color: var(--muted); background: var(--bg-alt); }
+
+.dato {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+.dato app-icono { font-size: 14px; color: var(--subtle); }
+.dato--fecha { color: var(--muted); }
 
 /* =========================================
    SCROLLBAR
@@ -196,12 +511,6 @@ a:hover {
    propósito: los controles de OL viven fuera del árbol de componentes Angular,
    así que la encapsulación de estilos de componente no los alcanzaría.
 ========================================= */
-.ol-viewport canvas {
-  /* Los tiles del ráster deben verse nítidos al ampliar más allá de su
-     resolución nativa; el suavizado del navegador los emborronaría. */
-  image-rendering: auto;
-}
-
 .ol-control {
   background: transparent;
   padding: 0;

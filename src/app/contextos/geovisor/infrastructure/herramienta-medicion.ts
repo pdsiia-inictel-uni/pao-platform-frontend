@@ -37,7 +37,6 @@ export class HerramientaMedicion {
 
   private interaccion: Draw | null = null;
   private claveCambio: EventsKey | null = null;
-  private modo: ModoMedicion = null;
 
   constructor(private readonly mapa: Map) {
     this.capa = new VectorLayer({
@@ -57,14 +56,9 @@ export class HerramientaMedicion {
     this.mapa.addLayer(this.capa);
   }
 
-  get modoActivo(): ModoMedicion {
-    return this.modo;
-  }
-
   /** Activa un modo de medición; pasar `null` lo desactiva. */
   activar(modo: ModoMedicion): void {
     this.detenerInteraccion();
-    this.modo = modo;
 
     if (modo === null) {
       this.mapa.getViewport().style.cursor = '';
@@ -96,7 +90,6 @@ export class HerramientaMedicion {
   /** Elimina trazos y etiquetas, y desactiva la herramienta. */
   limpiar(): void {
     this.detenerInteraccion();
-    this.modo = null;
     this.mapa.getViewport().style.cursor = '';
     this.fuente.clear();
     for (const superposicion of this.superposiciones) {

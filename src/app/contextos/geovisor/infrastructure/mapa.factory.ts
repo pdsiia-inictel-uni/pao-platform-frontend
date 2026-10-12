@@ -6,7 +6,9 @@ import type { Extent } from 'ol/extent';
 
 import { environment } from '../../../../environments/environment';
 import { CapaResumen, Extension } from '../../catalogo/domain/capa-raster.model';
-import { DefinicionMapaBase, OrigenTeselas } from './mapas-base.config';
+import { MAPA_BASE_SATELITAL } from './mapa-base.config';
+import { sldDeIndice } from './estilos-wms';
+import { crearCargadorConRespaldo } from './teselas-con-respaldo';
 
 /** SRC de la vista del mapa y de las teselas base. */
 export const SRC_VISTA = 'EPSG:3857';
@@ -21,39 +23,23 @@ export const SRC_GEOGRAFICO = 'EPSG:4326';
  * levantar un TestBed. El componente decide cuándo crearlas y cuándo destruirlas.
  */
 
-/**
- * Capas de fondo de un mapa base (ADR-02: teselas de internet).
- *
- * <p>Una sola función para los cuatro mapas base, en lugar de una por proveedor:
- * lo único que los distingue son datos, y esos datos viven en
- * `mapas-base.config.ts`. Añadir un fondo nuevo no toca este archivo.
- *
- * <p>Devuelve una LISTA porque un mapa base puede necesitar más de una capa: el
- * híbrido apila sobre la imagen las vías y los topónimos de Esri, sin los cuales
- * no hay forma de situarse sobre la selva. El orden de la lista es el orden de
- * apilado: primero el fondo y después cada sobrepuesta, en el orden declarado.
- */
-export function crearCapasBase(definicion: DefinicionMapaBase): TileLayer<XYZ>[] {
-  return [
-    crearCapaXyz(definicion.fondo, definicion.nombre),
-    ...definicion.sobrepuestas.map((origen, indice) =>
-      crearCapaXyz(origen, `${definicion.nombre} · sobrepuesta ${indice + 1}`),
-    ),
-  ];
-}
-
-function crearCapaXyz(origen: OrigenTeselas, titulo: string): TileLayer<XYZ> {
+/** Capa de fondo: la imagen satelital de `mapa-base.config.ts` (ADR-02). */
+export function crearCapaBase(): TileLayer<XYZ> {
   return new TileLayer({
     source: new XYZ({
-      urls: [...origen.urls],
-      // Sin atribución no se pueden usar estas teselas: OSM (ODbL) y CARTO lo
-      // exigen, y Esri lo pide en sus términos. OpenLayers la pinta en el
-      // control de atribución del mapa.
-      attributions: origen.atribucion || undefined,
-      maxZoom: origen.maxZoom,
+      url: MAPA_BASE_SATELITAL.url,
+      // Sin atribución no se pueden usar estas teselas: Esri la pide en sus
+      // términos de uso. OpenLayers la pinta en el control de atribución.
+      attributions: MAPA_BASE_SATELITAL.atribucion,
+      maxZoom: MAPA_BASE_SATELITAL.maxZoom,
       crossOrigin: 'anonymous',
+      // Donde Esri no tiene detalle, amplía el nivel inferior en lugar de pintar
+      // la tesela «Map data not yet available» alrededor de la ortofoto.
+      tileLoadFunction: crearCargadorConRespaldo(
+        MAPA_BASE_SATELITAL.url,
+        MAPA_BASE_SATELITAL.nivelesDeRespaldo,
+      ),
     }),
-    properties: { titulo, tipoCapa: 'base' },
   });
 }
 
@@ -63,9 +49,8 @@ function crearCapaXyz(origen: OrigenTeselas, titulo: string): TileLayer<XYZ> {
  * <p>Tres parámetros son la diferencia entre ver la ortofoto y ver un rectángulo
  * negro:
  * <ul>
- *   <li><b>FORMAT=image/png</b> — JPEG no tiene canal alfa. El visor de la guía
- *       usaba {@code image/jpeg} para sus teselas WMTS y por eso allí no había
- *       transparencia que preservar; aquí es un requisito.</li>
+ *   <li><b>FORMAT=image/png</b> — JPEG no tiene canal alfa, y aquí la
+ *       transparencia es un requisito.</li>
  *   <li><b>TRANSPARENT=TRUE</b> — sin esto GeoServer rellena el fondo de blanco
  *       (o negro) en lugar de dejarlo transparente.</li>
  *   <li><b>VERSION=1.1.1</b> — misma versión que usa el backend para
@@ -82,16 +67,35 @@ function crearCapaXyz(origen: OrigenTeselas, titulo: string): TileLayer<XYZ> {
  * de píxel devuelve.
  */
 export function crearCapaRaster(capa: CapaResumen): TileLayer<TileWMS> {
+  const params: Record<string, unknown> = {
+    LAYERS: capa.wmsLayer,
+    VERSION: environment.geoserver.version,
+    FORMAT: 'image/png',
+    TRANSPARENT: true,
+    TILED: true,
+  };
+
+  // Un índice de vegetación es UNA banda de valores entre −1 y 1: sin estilo,
+  // GeoServer lo dibuja en escala de grises y un aguajal sano se ve igual que un
+  // suelo desnudo. El estilo viaja en la petición (ver `estilos-wms.ts`).
+  if (capa.representacion === 'RAMPA_INDICE') {
+    const sld = sldDeIndice(capa.wmsLayer);
+    if (sld) {
+      params['SLD_BODY'] = sld;
+      // Y SIN TILED. Ese parámetro es una invitación a que GeoServer sirva la
+      // tesela desde su caché (integración directa de GeoWebCache), y una tesela
+      // cacheada se generó con el estilo POR DEFECTO: la petición lleva el
+      // estilo, la respuesta llega en escala de grises y nada lo delata. El
+      // coste de no cachear es despreciable frente a publicar un índice que se
+      // lee mal.
+      delete params['TILED'];
+    }
+  }
+
   return new TileLayer({
     source: new TileWMS({
       url: environment.geoserver.wmsUrl,
-      params: {
-        LAYERS: capa.wmsLayer,
-        VERSION: environment.geoserver.version,
-        FORMAT: 'image/png',
-        TRANSPARENT: true,
-        TILED: true,
-      },
+      params,
       serverType: 'geoserver',
       crossOrigin: 'anonymous',
       // Sin desvanecido entre niveles: en un ráster de análisis, mezclar dos
@@ -101,7 +105,6 @@ export function crearCapaRaster(capa: CapaResumen): TileLayer<TileWMS> {
     // Acota las peticiones al área real de la ortofoto: fuera de ella no se
     // pide una sola tesela.
     extent: extensionAVista(capa.extension),
-    properties: { titulo: capa.titulo, slug: capa.slug, tipoCapa: 'raster' },
   });
 }
 

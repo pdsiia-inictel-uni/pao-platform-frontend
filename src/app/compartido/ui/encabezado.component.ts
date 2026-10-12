@@ -4,11 +4,16 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { IconoComponent } from './icono.component';
 
 /**
- * Barra superior.
+ * Barra superior, con la identidad institucional: los logotipos de la UNI y del
+ * INICTEL-UNI y el nombre del geoportal.
  *
  * <p>Comparada con la de la guía, aquí no hay avatar, ni menú de usuario, ni
  * cambio de contraseña, ni cierre de sesión: sin autenticación, ese bloque
  * completo desaparece en lugar de quedarse deshabilitado. Solo navegación.
+ *
+ * <p>Los logotipos llevan `alt` vacío: el enlace ya se nombra con el texto de al
+ * lado, y repetir las instituciones haría que un lector de pantalla lo leyera dos
+ * veces.
  */
 @Component({
   selector: 'app-encabezado',
@@ -18,10 +23,10 @@ import { IconoComponent } from './icono.component';
   template: `
     <header class="encabezado">
       <a class="marca" routerLink="/inicio">
-        <img src="assets/img/logoinictel.png" alt="" width="34" height="34" />
+        <img class="marca__logos" src="assets/img/foother.png" alt="" width="339" height="204" />
         <span class="marca__texto">
-          <strong>Geoportal de Aguajales</strong>
-          <small>INICTEL-UNI</small>
+          <strong>Geoportal INICTEL-UNI</strong>
+          <small>Análisis de aguajales</small>
         </span>
       </a>
 
@@ -55,26 +60,35 @@ import { IconoComponent } from './icono.component';
     .marca {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       color: var(--ink);
       min-width: 0;
     }
 
-    .marca img { border-radius: 6px; flex-shrink: 0; }
+    .marca__logos {
+      flex-shrink: 0;
+      width: auto;
+      height: 44px;
+    }
 
     .marca__texto {
       display: flex;
       flex-direction: column;
       line-height: 1.15;
       min-width: 0;
+      padding-left: 12px;
+      border-left: 1px solid var(--border);
     }
 
-    .marca__texto strong { font-size: 14.5px; }
+    .marca__texto strong {
+      font-size: 15px;
+      white-space: nowrap;
+    }
 
     .marca__texto small {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
-      letter-spacing: 0.03em;
+      white-space: nowrap;
     }
 
     .nav { display: flex; gap: 4px; }
@@ -106,8 +120,19 @@ import { IconoComponent } from './icono.component';
     .nav__enlace--activo:hover { background: var(--pri-dark); color: #fff; }
 
     @media (max-width: 560px) {
-      .marca__texto small { display: none; }
+      .encabezado { padding: 0 12px; }
+      .marca { gap: 10px; }
+      .marca__logos { height: 36px; }
+      .marca__texto { padding-left: 10px; }
+      .marca__texto strong { font-size: 13.5px; }
       .nav__enlace span { display: none; }
+      .nav__enlace { padding: 10px; }
+      .marca__texto small { display: none; }
+    }
+
+    /* Muy estrecho: solo los logotipos; el nombre ya lo dicen ellos. */
+    @media (max-width: 380px) {
+      .marca__texto { display: none; }
     }
   `,
 })

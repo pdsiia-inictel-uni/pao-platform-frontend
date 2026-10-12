@@ -5,10 +5,17 @@
   <title>Geoportal INICTEL-UNI</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Visor interactivo de ortofotos de aguajales con consulta de valores ráster por píxel.">
-  <link rel="icon" href="assets/img/logoinictel.png">
+  <meta name="description" content="Geoportal de aguajales de INICTEL-UNI: ortofotos, consulta de valores ráster por píxel y resultados de vuelos de dron.">
+  <link rel="icon" type="image/png" href="assets/img/logoinictel.png">
 </head>
 <body>
-  <app-root></app-root>
+  <!--
+    ngCspNonce: Angular inyecta los estilos de componente en etiquetas de estilo,
+    y la CSP (style-src sin 'unsafe-inline') solo las admite si llevan este
+    nonce. En el servidor de desarrollo el valor es fijo porque el servidor es
+    local; en despliegue, Nginx lo sustituye en cada respuesta por un valor
+    aleatorio ($request_id). Ver angular.json y deploy/cabeceras-seguridad.inc.
+  -->
+  <app-root ngCspNonce="geoportal-csp-nonce"></app-root>
 </body>
 </html>

@@ -1,23 +1,134 @@
-<section class="hero">
+<!-- ══ Encabezado: qué es y cómo va el sistema ══ -->
+<section class="hero" aria-labelledby="hero-titulo">
   <div class="hero__contenido">
-    <p class="hero__eyebrow">INICTEL-UNI · Análisis geoespacial</p>
-    <h1>Geoportal de Aguajales</h1>
-    <p class="hero__texto">
-      Visor interactivo de ortofotos de aguajales amazónicos. Consulte los valores
-      ráster de cualquier punto del terreno directamente sobre el mapa, sin
-      descargar la imagen ni instalar un SIG.
-    </p>
-    <div class="hero__acciones">
-      <a class="btn btn--primario" routerLink="/visor">
-        <app-icono nombre="map" />
-        Abrir el visor
-      </a>
+    <div class="hero__texto-bloque">
+      <p class="hero__eyebrow">INICTEL-UNI · Análisis geoespacial</p>
+      <h1 id="hero-titulo">Geoportal de Aguajales</h1>
+      <p class="hero__texto">
+        Organice por proyectos los vuelos de dron sobre aguajales amazónicos: publique sus
+        capas KMZ o GeoTIFF, revise el reporte de conteo de plantas y pregúntele en
+        lenguaje natural, todo sobre el mismo mapa.
+      </p>
+      <div class="hero__acciones">
+        <a class="btn btn--primario btn--grande" routerLink="/visor">
+          <app-icono nombre="map" />
+          Abrir el visor
+        </a>
+        <a class="btn btn--transparente btn--grande" routerLink="/visor">
+          <app-icono nombre="add" />
+          Crear un proyecto
+        </a>
+      </div>
     </div>
+
+    <!-- Cifras reales del sistema: si el backend no responde, se dice. -->
+    <aside class="panel-cifras" aria-label="Estado del geoportal">
+      <p class="panel-cifras__titulo">
+        <span class="punto" [class.punto--caido]="sinConexion()" aria-hidden="true"></span>
+        {{ sinConexion() ? 'Servicio no disponible' : 'En este geoportal' }}
+      </p>
+      <dl class="panel-cifras__rejilla">
+        @for (c of cifras(); track c.etiqueta) {
+          <div class="cifra">
+            <dt><app-icono [nombre]="c.icono" /> {{ c.etiqueta }}</dt>
+            <dd>
+              @if (cargandoProyectos()) {
+                <span class="esqueleto" aria-label="Cargando"></span>
+              } @else if (sinConexion()) {
+                —
+              } @else {
+                {{ c.valor }}
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    </aside>
   </div>
 </section>
 
-<section class="seccion">
-  <h2 class="seccion__titulo">Qué permite hacer</h2>
+<!-- ══ Continuar trabajando ══ -->
+<section class="seccion" aria-labelledby="recientes-titulo">
+  <header class="seccion__cabecera">
+    <div>
+      <h2 id="recientes-titulo" class="seccion__titulo">Continuar trabajando</h2>
+      <p class="seccion__subtitulo">Sus proyectos más recientes, listos para abrirse en el visor.</p>
+    </div>
+    @if (proyectos().length > recientes().length) {
+      <a class="enlace-flecha" routerLink="/visor">
+        Ver los {{ proyectos().length }} proyectos <app-icono nombre="chevron_right" />
+      </a>
+    }
+  </header>
+
+  @if (cargandoProyectos()) {
+    <app-cargando mensaje="Cargando proyectos…" />
+  } @else if (sinConexion()) {
+    <p class="vacio">No se pudo consultar la lista de proyectos. Compruebe que el backend está en marcha.</p>
+  } @else if (proyectos().length === 0) {
+    <div class="vacio vacio--accion">
+      <span class="vacio__icono"><app-icono nombre="create_new_folder" /></span>
+      <div>
+        <p class="vacio__titulo">Todavía no hay proyectos</p>
+        <p class="vacio__texto">Cree el primero desde el visor y suba sus capas y su reporte PDF.</p>
+      </div>
+      <a class="btn btn--primario" routerLink="/visor"><app-icono nombre="add" /> Crear proyecto</a>
+    </div>
+  } @else {
+    <ul class="recientes">
+      @for (p of recientes(); track p.id) {
+        <li>
+          <a class="reciente" routerLink="/visor" [queryParams]="{ proyecto: p.id }"
+             [attr.aria-label]="'Abrir el proyecto ' + p.nombre + ' en el visor'">
+            <span [class]="'avatar avatar--grande ' + color(p.id)" aria-hidden="true">{{ inicialesDe(p.nombre) }}</span>
+            <span class="reciente__cuerpo">
+              <span class="reciente__nombre">{{ p.nombre }}</span>
+              <span class="reciente__descripcion">{{ p.descripcion || 'Sin descripción' }}</span>
+              <span class="reciente__meta">
+                <span [class]="'pildora pildora--' + estado(p).clase">{{ estado(p).etiqueta }}</span>
+                <span class="dato"><app-icono nombre="flight" /> {{ p.vuelos }}</span>
+                <span class="dato"><app-icono nombre="layers" /> {{ p.ortofotos }}</span>
+                @if (p.creadoEn) { <span class="dato dato--fecha">{{ fecha(p.creadoEn) }}</span> }
+              </span>
+            </span>
+            <app-icono class="reciente__flecha" nombre="chevron_right" />
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<!-- ══ Cómo funciona ══ -->
+<section class="seccion seccion--alterna" aria-labelledby="pasos-titulo">
+  <div class="seccion__interior">
+    <header class="seccion__cabecera">
+      <div>
+        <h2 id="pasos-titulo" class="seccion__titulo">Cómo funciona</h2>
+        <p class="seccion__subtitulo">Del vuelo al análisis en cuatro pasos.</p>
+      </div>
+    </header>
+    <ol class="pasos">
+      @for (paso of pasos; track paso.titulo; let i = $index) {
+        <li class="paso">
+          <span class="paso__numero" aria-hidden="true">{{ i + 1 }}</span>
+          <span class="paso__icono"><app-icono [nombre]="paso.icono" /></span>
+          <h3>{{ paso.titulo }}</h3>
+          <p>{{ paso.texto }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- ══ Capacidades ══ -->
+<section class="seccion" aria-labelledby="capacidades-titulo">
+  <header class="seccion__cabecera">
+    <div>
+      <h2 id="capacidades-titulo" class="seccion__titulo">Qué permite hacer</h2>
+      <p class="seccion__subtitulo">Herramientas de un SIG, sin instalar nada.</p>
+    </div>
+  </header>
   <div class="tarjetas">
     @for (destacado of destacados; track destacado.titulo) {
       <article class="tarjeta">
@@ -31,14 +142,22 @@
   </div>
 </section>
 
-<section class="seccion">
-  <h2 class="seccion__titulo">Ortofotos publicadas</h2>
+<!-- ══ Catálogo curado ══ -->
+<section class="seccion" aria-labelledby="catalogo-titulo">
+  <header class="seccion__cabecera">
+    <div>
+      <h2 id="catalogo-titulo" class="seccion__titulo">Ortofotos del catálogo</h2>
+      <p class="seccion__subtitulo">Capas institucionales publicadas para consulta pública.</p>
+    </div>
+  </header>
 
   @if (cargando()) {
     <app-cargando mensaje="Consultando el catálogo…" />
   } @else if (capas().length === 0) {
     <p class="vacio">
-      Todavía no hay ortofotos publicadas. Vuelva a consultar más adelante.
+      <app-icono nombre="terrain" />
+      Todavía no hay ortofotos en el catálogo institucional. Las capas de sus proyectos se
+      consultan desde el visor.
     </p>
   } @else {
     <ul class="catalogo">
@@ -53,7 +172,7 @@
             @if (capa.fechaCaptura) {
               <div>
                 <dt>Captura</dt>
-                <dd>{{ capa.fechaCaptura }}</dd>
+                <dd>{{ fecha(capa.fechaCaptura) }}</dd>
               </div>
             }
             @if (capa.gsdCm) {

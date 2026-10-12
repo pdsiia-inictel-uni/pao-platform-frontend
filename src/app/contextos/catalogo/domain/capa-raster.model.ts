@@ -15,6 +15,22 @@ export interface Extension {
   readonly maxLat: number;
 }
 
+/** Los cuatro productos que se suben al geoportal. */
+export type TipoProducto =
+  | 'ORTOMOSAICO'
+  | 'INDICE_VEGETACION'
+  | 'MAPA_CALOR'
+  | 'IMAGEN_SATELITAL';
+
+/**
+ * Cómo se pinta una capa.
+ *
+ * <p>Lo decide el SERVIDOR a partir del tipo y de las bandas, no el visor: es la
+ * misma decisión que gobierna qué se admite al subirla, y tomarla dos veces —una
+ * en cada lado— es la forma segura de que acaben discrepando.
+ */
+export type Representacion = 'COLOR' | 'RAMPA_INDICE';
+
 /** Entrada del catálogo: `GET /api/v1/capas`. */
 export interface CapaResumen {
   readonly slug: string;
@@ -25,6 +41,11 @@ export interface CapaResumen {
   readonly extension: Extension;
   readonly gsdCm: number | null;
   readonly fechaCaptura: string | null;
+
+  /** Ausente en el catálogo curado, que siempre son ortofotos en color. */
+  readonly representacion?: Representacion;
+  readonly tipoProducto?: TipoProducto;
+  readonly etiquetaTipo?: string;
 }
 
 export interface Parcela {

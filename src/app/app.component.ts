@@ -11,6 +11,9 @@ import { ToastsComponent } from './compartido/ui/toasts.component';
  * visor necesita ocupar exactamente el espacio restante para que OpenLayers
  * dimensione bien su lienzo, y una fila `1fr` lo consigue sin depender de que la
  * altura del encabezado no cambie nunca.
+ *
+ * <p>Sin pie de página: los logotipos institucionales van en el encabezado, y en
+ * el visor cada píxel de alto que no ocupa un pie se le devuelve al mapa.
  */
 @Component({
   selector: 'app-root',
