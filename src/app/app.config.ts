@@ -1,26 +1,35 @@
 import {
   ApplicationConfig,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import {
+  TitleStrategy,
+  provideRouter,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+} from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
-import { errorInterceptor } from './compartido/http/error.interceptor';
+import { httpErrorInterceptor } from './shared/infrastructure/http-error.interceptor';
+import { DEFAULT_LANGUAGE, initializeLanguage } from './shared/infrastructure/i18n/language';
+import { languageInterceptor } from './shared/infrastructure/i18n/language.interceptor';
+import { TranslatedTitleStrategy } from './shared/infrastructure/i18n/translated-title.strategy';
 
 /**
- * Composición de la aplicación.
+ * Composition of the application.
  *
- * <p>Zoneless: el andamiaje de Angular 21 no incluye zone.js. La detección de
- * cambios se dispara por señales, lo que encaja especialmente bien con
- * OpenLayers: sus manejadores (clic en el mapa, movimiento del puntero) se
- * ejecutan fuera del contexto de Angular, y con zone.js habrían necesitado
- * `NgZone.run(...)` para refrescar la vista. Escribiendo el estado en señales,
- * la actualización ocurre sola.
+ * <p>Zoneless: change detection is triggered by signals, which fits OpenLayers
+ * especially well: its handlers (map click, pointer move) run outside Angular,
+ * and writing the state into signals refreshes the view by itself.
  *
- * <p>Sin interceptor de autenticación: no hay token que adjuntar. El único
- * interceptor traduce errores HTTP a avisos para la persona usuaria.
+ * <p>Translations: `@ngx-translate` with one JSON per language in `public/i18n`
+ * (English by default). The language interceptor sends it to the backend, so
+ * the server messages arrive in the same language.
  */
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -29,11 +38,18 @@ export const appConfig: ApplicationConfig = {
 
     provideRouter(
       routes,
-      // Permite enlazar :slug de la ruta directamente a una input del componente.
+      // Binds :slug of the route directly to an input of the component.
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
     ),
+    { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
 
-    provideHttpClient(withInterceptors([errorInterceptor])),
+    provideHttpClient(withInterceptors([languageInterceptor, httpErrorInterceptor])),
+
+    provideTranslateService({
+      loader: provideTranslateHttpLoader({ prefix: './i18n/', suffix: '.json' }),
+      fallbackLang: DEFAULT_LANGUAGE,
+    }),
+    provideAppInitializer(initializeLanguage),
   ],
 };

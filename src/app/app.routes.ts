@@ -1,48 +1,30 @@
 import { Routes } from '@angular/router';
 
 /**
- * Rutas de la aplicación.
+ * Routes of the application. The `title` is a translation key
+ * (see `TranslatedTitleStrategy`).
  *
- * <p>Todas son públicas: no hay guards porque no hay sesión que proteger. El
- * proyecto guía tenía `authGuard` en cuatro de sus cinco rutas; aquí no queda
- * ni el artefacto.
+ * <p>All of them are public: there are no guards because there is no session.
  *
- * <p>Carga diferida por componente: el visor arrastra OpenLayers, que es con
- * diferencia el bloque más pesado del paquete. Quien solo abra la portada o la
- * ficha de una capa no lo descarga.
+ * <p>Lazy loading per component: the viewer brings OpenLayers, by far the
+ * heaviest block of the bundle. Whoever only opens the home page or the card of a
+ * layer does not download it.
  */
+const home = () => import('./catalog/presentation/views/home/home').then((m) => m.Home);
+const mapViewer = () =>
+  import('./map-viewer/presentation/views/map-viewer/map-viewer').then((m) => m.MapViewer);
+const layerDetail = () =>
+  import('./catalog/presentation/views/layer-detail/layer-detail').then((m) => m.LayerDetail);
+const pageNotFound = () =>
+  import('./shared/presentation/views/page-not-found/page-not-found').then((m) => m.PageNotFound);
+
 export const routes: Routes = [
-  {
-    path: 'inicio',
-    title: 'Geoportal de Aguajales — INICTEL-UNI',
-    loadComponent: () =>
-      import('./contextos/catalogo/presentation/inicio/inicio.component').then((m) => m.InicioComponent),
-  },
-  {
-    // El visor sin capa seleccionada muestra el catálogo sobre el mapa.
-    path: 'visor',
-    title: 'Visor de ortofotos — Geoportal de Aguajales',
-    loadComponent: () =>
-      import('./contextos/geovisor/presentation/visor-mapa/visor-mapa.component').then((m) => m.VisorMapaComponent),
-  },
-  {
-    // URL enlazable con una capa concreta ya activa.
-    path: 'visor/:slug',
-    title: 'Visor de ortofotos — Geoportal de Aguajales',
-    loadComponent: () =>
-      import('./contextos/geovisor/presentation/visor-mapa/visor-mapa.component').then((m) => m.VisorMapaComponent),
-  },
-  {
-    path: 'capas/:slug',
-    title: 'Detalle de capa — Geoportal de Aguajales',
-    loadComponent: () =>
-      import('./contextos/catalogo/presentation/capa-detalle/capa-detalle.component').then((m) => m.CapaDetalleComponent),
-  },
-  { path: '', redirectTo: 'inicio', pathMatch: 'full' },
-  {
-    path: '**',
-    title: 'Página no encontrada — Geoportal de Aguajales',
-    loadComponent: () =>
-      import('./compartido/ui/no-encontrado.component').then((m) => m.NoEncontradoComponent),
-  },
+  { path: 'home', title: 'titles.home', loadComponent: home },
+  // The viewer without a selected layer shows the catalog over the map.
+  { path: 'viewer', title: 'titles.viewer', loadComponent: mapViewer },
+  // Linkable URL with a given layer already active.
+  { path: 'viewer/:slug', title: 'titles.viewer', loadComponent: mapViewer },
+  { path: 'layers/:slug', title: 'titles.layer-detail', loadComponent: layerDetail },
+  { path: '', redirectTo: 'home', pathMatch: 'full' },
+  { path: '**', title: 'titles.page-not-found', loadComponent: pageNotFound },
 ];

@@ -1,0 +1,310 @@
+<div class="viewer" [class.viewer--panel-closed]="!sidePanelOpen()">
+
+  <!-- ══ Management panel (left) ══════════════════════════════════════════
+       The project is the first thing to decide: layers, points and chat hang
+       from it. With a project open, its content is organized in tabs so that
+       every task has its place.
+
+       ≥ 1024 px it is a fixed column sharing the screen with the map; below,
+       a drawer opening over the map, closed with Esc or the backdrop.
+  ═══════════════════════════════════════════════════════════════════════ -->
+  @if (sidePanelOpen()) {
+    <div class="backdrop" aria-hidden="true" (click)="closePanelIfFloating()"></div>
+  }
+  <aside id="management-panel" class="side" [class.side--open]="sidePanelOpen()"
+         [attr.aria-label]="'viewer.management' | translate" [attr.aria-hidden]="!sidePanelOpen()"
+         [attr.inert]="sidePanelOpen() ? null : ''"
+         (keydown.escape)="closePanelIfFloating()">
+
+    <div class="side__mobile-header">
+      <span class="side__brand"><app-icon name="map" /> {{ 'viewer.management-short' | translate }}</span>
+      <button type="button" class="btn-icon" (click)="toggleSidePanel()">
+        <app-icon name="close" [label]="'viewer.close-panel' | translate" />
+      </button>
+    </div>
+
+    <app-project-panel
+      [projects]="projects()"
+      [loading]="loadingProjects()"
+      [saving]="creatingProject()"
+      [deleting]="deletingProject()"
+      (open)="openProject($event)"
+      (close)="closeProject()"
+      (createProject)="onCreateProject($event)"
+      (deleteProject)="onDeleteProject($event)"
+    />
+
+    @if (activeProject.project()) {
+      <div class="tabs" role="tablist" [attr.aria-label]="'viewer.sections' | translate"
+           (keydown)="onTabsKeydown($event)">
+        @for (t of tabs; track t.id) {
+          <button type="button" role="tab" class="tab"
+                  [id]="'tab-' + t.id"
+                  [class.tab--active]="tab() === t.id"
+                  [attr.aria-selected]="tab() === t.id"
+                  [attr.aria-controls]="'tabpanel-' + t.id"
+                  [attr.tabindex]="tab() === t.id ? 0 : -1"
+                  (click)="tab.set(t.id)">
+            <app-icon [name]="t.icon" />
+            <span class="tab__text">{{ 'viewer.tabs.' + t.id | translate }}</span>
+            @if (tabCount()[t.id] !== null) {
+              <span class="tab__count">{{ tabCount()[t.id] }}</span>
+            }
+          </button>
+        }
+      </div>
+
+      <div class="side__content" role="tabpanel"
+           [id]="'tabpanel-' + tab()" [attr.aria-labelledby]="'tab-' + tab()">
+        @switch (tab()) {
+          @case ('summary') {
+            <!-- In a project without a report it is the only thing answering «what is this?». -->
+            <app-project-summary
+              [summary]="summary()"
+              [narrative]="narrative()"
+              [loadingNarrative]="loadingNarrative()"
+              (fit)="fitProject()"
+            />
+          }
+          @case ('layers') {
+            <app-layer-selector
+              [layers]="layers()"
+              [loading]="loadingLayers()"
+              [activeSlug]="activeLayer()?.slug ?? null"
+              (select)="onLayerSelected($event)"
+            />
+          }
+          @case ('flights') {
+            <!-- The points are read OVER the layer: the layer is the ground and the
+                 points what the processing managed to measure on it. -->
+            <app-flight-selector
+              [flights]="flights()"
+              [loading]="loadingFlights()"
+              [activeFlightId]="activeFlight()?.flightId ?? null"
+              [totalPoints]="totalPoints()"
+              [failed]="failedImages()"
+              [uploading]="uploadingReport()"
+              (select)="onFlightSelected($event)"
+              (uploadReport)="onUploadReport($event)"
+            />
+            @if (activeFlight()) {
+              <app-consistency-panel
+                [validation]="validation()"
+                [layers]="layers()"
+                [linking]="linkingLayer()"
+                (link)="onLinkLayer($event)"
+              />
+            }
+          }
+          @case ('upload') {
+            <app-project-upload
+              [uploading]="uploadingToProject()"
+              [open]="true"
+              (upload)="onUploadToProject($event)"
+            />
+          }
+        }
+      </div>
+
+      @if (preview(); as p) {
+        <app-report-preview
+          [preview]="p"
+          [pageUrl]="previewPageUrl"
+          [expectedFlight]="expectedPreviewFlight()"
+          [confirming]="confirmingPreview()"
+          (confirm)="confirmPreview()"
+          (discard)="discardPreview()"
+        />
+      }
+    }
+
+    @if ((activeFlight() && !selectedImage()) || (activeLayer() && !activeReading())) {
+      <footer class="side__footer">
+        @if (activeFlight() && !selectedImage()) {
+          <p class="side__hint">
+            <app-icon name="info" />
+            {{ 'viewer.hint-image' | translate }}
+          </p>
+        }
+        @if (activeLayer() && !activeReading()) {
+          <p class="side__hint">
+            <app-icon name="colorize" />
+            {{ 'viewer.hint-pixel' | translate }}
+          </p>
+        }
+      </footer>
+    }
+  </aside>
+
+  <!-- ══ Map ═══════════════════════════════════════════════════════════════ -->
+  <div class="map">
+    <!--
+      OpenLayers mounts its canvas inside this container. It is referenced with
+      viewChild and its native element is passed: it is never looked up by id nor
+      is the DOM manipulated from outside the component.
+    -->
+    <div #mapContainer class="map__canvas" role="application"
+         [attr.aria-label]="'viewer.map' | translate"></div>
+
+    <!-- ══ Floating panels ═════════════════════════════════════════════════
+         Angular renders them here, with their bindings, and MapService takes
+         their host element and puts it into an ol/Overlay. That is why they
+         stay anchored to their coordinate while zooming and panning without a
+         single line of hand built HTML.
+    ═══════════════════════════════════════════════════════════════════════ -->
+    @if (activeReading(); as reading) {
+      <app-floating-pixel-panel
+        #activePanel
+        [sample]="reading.sample"
+        [state]="reading.state"
+        [layerTitle]="reading.layerTitle"
+        [representation]="activeLayer()?.representation"
+        [pinned]="false"
+        [allowsTracking]="true"
+        [tracking]="tracking()"
+        (closed)="closeActiveReading()"
+        (pinnedChange)="pinActiveReading($event)"
+        (trackingChange)="toggleTracking($event)"
+      />
+    }
+
+    @for (pinned of pinnedReadings(); track pinned.id) {
+      <app-floating-pixel-panel
+        #pinnedPanel
+        [sample]="pinned.sample"
+        [state]="pinned.state"
+        [layerTitle]="pinned.layerTitle"
+        [representation]="activeLayer()?.representation"
+        [pinned]="true"
+        [allowsTracking]="false"
+        (closed)="closePinned(pinned.id)"
+        (pinnedChange)="closePinned(pinned.id)"
+      />
+    }
+
+    <!-- Metrics of an image of the flight, anchored like the pixel panels. -->
+    @if (selectedImage(); as selection) {
+      <app-image-panel
+        #imagePanel
+        [data]="selection.properties"
+        [lon]="selection.lon"
+        [lat]="selection.lat"
+        (close)="closeImage()"
+      />
+    }
+
+    <!-- ── Toolbar ── -->
+    <div class="tools" role="toolbar" [attr.aria-label]="'viewer.tools' | translate">
+      <button
+        type="button"
+        class="tool"
+        [class.tool--active]="measureMode() === 'distance'"
+        [attr.aria-pressed]="measureMode() === 'distance'"
+        [title]="'viewer.measure-distance' | translate"
+        (click)="toggleMeasurement('distance')"
+      >
+        <app-icon name="straighten" [label]="'viewer.measure-distance' | translate" />
+      </button>
+
+      <button
+        type="button"
+        class="tool"
+        [class.tool--active]="measureMode() === 'area'"
+        [attr.aria-pressed]="measureMode() === 'area'"
+        [title]="'viewer.measure-area' | translate"
+        (click)="toggleMeasurement('area')"
+      >
+        <app-icon name="square_foot" [label]="'viewer.measure-area' | translate" />
+      </button>
+
+      <button
+        type="button"
+        class="tool"
+        [title]="'viewer.clear-measurements' | translate"
+        (click)="clearMeasurement()"
+      >
+        <app-icon name="refresh" [label]="'viewer.clear-measurements' | translate" />
+      </button>
+
+      <span class="tools__separator" aria-hidden="true"></span>
+
+      <button
+        type="button"
+        class="tool"
+        [class.tool--active]="tracking()"
+        [attr.aria-pressed]="tracking()"
+        [title]="'viewer.tracking-title' | translate"
+        (click)="toggleTracking(!tracking())"
+      >
+        <app-icon name="my_location" [label]="'viewer.tracking' | translate" />
+      </button>
+
+      <span class="tools__separator" aria-hidden="true"></span>
+
+      <button
+        type="button"
+        class="tool"
+        aria-controls="management-panel"
+        [attr.aria-expanded]="sidePanelOpen()"
+        [title]="(sidePanelOpen() ? 'viewer.hide-panel' : 'viewer.show-panel') | translate"
+        (click)="toggleSidePanel()"
+      >
+        <app-icon
+          [name]="sidePanelOpen() ? 'chevron_left' : 'menu'"
+          [label]="(sidePanelOpen() ? 'viewer.hide-panel' : 'viewer.show-panel') | translate"
+        />
+      </button>
+    </div>
+
+    <!-- ── Measurement mode notice ── -->
+    @if (measureMode(); as mode) {
+      <div class="mode-notice" role="status">
+        <app-icon [name]="mode === 'area' ? 'square_foot' : 'straighten'" />
+        <span>{{ (mode === 'area' ? 'viewer.measure-area-hint' : 'viewer.measure-distance-hint') | translate }}</span>
+      </div>
+    }
+
+    <!-- ── Coordinate reading ── -->
+    <div class="coordinates">
+      <app-coordinate-bar [reading]="cursorReading()" />
+    </div>
+
+    <!-- ══ Chat ════════════════════════════════════════════════════════════
+         Floating button always visible over the map, and the conversation as a
+         card anchored to it. It lives INSIDE the map area: outside it would
+         cover the footer of the side panel.
+    ═════════════════════════════════════════════════════════════════════ -->
+    @if (activeProject.hasProject()) {
+      <div class="floating-chat">
+        @if (chatOpen()) {
+          <app-chat-panel
+            [projectId]="projectId()"
+            [flights]="flights()"
+            [flight]="chatFlight()"
+            (close)="closeChat()"
+            (minimize)="closeChat()"
+            (chooseFlight)="onChatFlightChosen($event)"
+            (flyTo)="flyToPoint($event)"
+          />
+        } @else {
+          <!--
+            A single button for both states: without a report it does not open
+            the chat but says what is missing. Disabling it would leave it mute
+            and out of the keyboard path, right when there is something to explain.
+          -->
+          <button type="button" class="chat-fab" [class.chat-fab--locked]="!hasReports()"
+                  [attr.aria-disabled]="!hasReports()"
+                  [title]="hasReports() ? ('viewer.chat-title' | translate) : noChatReason()"
+                  (click)="tryOpenChat()">
+            <app-icon [name]="hasReports() ? 'forum' : 'lock'" />
+            <span>{{ (hasReports() ? 'viewer.ask' : 'viewer.chat-unavailable') | translate }}</span>
+            @if (hasReports()) {
+              <span class="chat-fab__dot" aria-hidden="true"></span>
+            }
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+</div>

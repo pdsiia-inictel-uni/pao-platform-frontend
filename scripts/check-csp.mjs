@@ -1,141 +1,149 @@
 #!/usr/bin/env node
 /**
- * Verifica que el bundle de producción y las políticas declaradas cumplan la
- * CSP estricta del geoportal:
+ * Checks that the production bundle and the declared policies comply with the
+ * strict CSP of the geoportal:
  *
- *   script-src 'self'                sin 'unsafe-inline' ni 'unsafe-eval'
- *   style-src  'self' 'nonce-...'    sin 'unsafe-inline'
+ *   script-src 'self'                without 'unsafe-inline' or 'unsafe-eval'
+ *   style-src  'self' 'nonce-...'    without 'unsafe-inline'
  *
- * Se ejecuta después de `ng build --configuration production` y convierte en
- * error de build lo que de otro modo solo se detectaría en la consola del
- * navegador (típicamente: app sin CSS o app en blanco).
+ * It runs after `ng build --configuration production` and turns into a build
+ * error what would otherwise only be detected in the browser console
+ * (typically: an app without CSS or a blank app).
  *
- * Es la garantía mecánica del requisito de CSP: sin esto, la conformidad
- * dependería de que nadie escriba un onclick, un style="" o un 'unsafe-inline'
- * por descuido.
+ * It is the mechanical guarantee of the CSP requirement: without it, compliance
+ * would depend on nobody writing an onclick, a style="" or an 'unsafe-inline'
+ * by mistake.
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIST = 'dist/frontend/browser';
-const errores = [];
-const avisos = [];
+const errors = [];
+const notes = [];
 
 if (!existsSync(DIST)) {
-  console.error(`[check-csp] No existe ${DIST}. Ejecuta primero: ng build --configuration production`);
+  console.error(`[check-csp] ${DIST} does not exist. Run first: ng build --configuration production`);
   process.exit(1);
 }
 
-// ---- 1) index.html: sin scripts inline ni atributos de evento ----
+// ---- 1) index.html: no inline scripts or event attributes ----
 //
-// Los comentarios HTML se descartan ANTES de analizar: un comentario no lo
-// ejecuta el navegador y no puede violar la CSP.
-const indexCrudo = readFileSync(join(DIST, 'index.html'), 'utf8');
-const index = indexCrudo.replace(/<!--[\s\S]*?-->/g, '');
+// HTML comments are discarded BEFORE analysing: the browser does not run a
+// comment and it cannot violate the CSP.
+const rawIndex = readFileSync(join(DIST, 'index.html'), 'utf8');
+const index = rawIndex.replace(/<!--[\s\S]*?-->/g, '');
 
 for (const [, attrs] of index.matchAll(/<script\b([^>]*)>/gi)) {
   if (!/\bsrc\s*=/i.test(attrs)) {
-    errores.push("index.html contiene un <script> inline (bloqueado por script-src 'self').");
+    errors.push("index.html contains an inline <script> (blocked by script-src 'self').");
   }
 }
 
 const onAttr = index.match(/\son[a-z]+\s*=\s*["']/i);
 if (onAttr) {
-  errores.push(
-    `index.html contiene el atributo de evento inline "${onAttr[0].trim()}" ` +
-    "(bloqueado por script-src 'self'). " +
-    'Causa habitual: optimization.styles.inlineCritical quedó en true en angular.json, ' +
-    'lo que reescribe el <link> de estilos como media="print" onload="this.media=\'all\'" ' +
-    'y deja la app sin CSS en producción.'
+  errors.push(
+    `index.html contains the inline event attribute "${onAttr[0].trim()}" ` +
+    "(blocked by script-src 'self'). " +
+    'Usual cause: optimization.styles.inlineCritical was left true in angular.json, ' +
+    'which rewrites the styles <link> as media="print" onload="this.media=\'all\'" ' +
+    'and leaves the app without CSS in production.'
   );
 }
 
 if (/\sstyle\s*=\s*["']/i.test(index)) {
-  errores.push("index.html contiene un atributo style=\"\" (bloqueado por style-src sin 'unsafe-inline').");
+  errors.push("index.html contains a style=\"\" attribute (blocked by style-src without 'unsafe-inline').");
 }
 
 if (/(?:src|href)\s*=\s*["']\s*(?:https?:)?\/\//i.test(index)) {
-  errores.push("index.html referencia un origen externo; la CSP solo permite 'self'.");
+  errors.push("index.html references an external origin; the CSP only allows 'self'.");
 }
 
 if (/javascript:/i.test(index)) {
-  errores.push('index.html contiene una URL javascript: (bloqueada por la CSP).');
+  errors.push('index.html contains a javascript: URL (blocked by the CSP).');
 }
 
-// Sin el nonce, Angular inyecta los estilos de componente en <style> sin él y
-// la CSP los bloquea: la aplicación se vería sin estilos de componente.
+// Without the nonce, Angular injects the component styles in <style> without it
+// and the CSP blocks them: the application would show no component styles.
 if (!/<app-root\b[^>]*\bngCspNonce\s*=\s*["'][^"']+["']/i.test(index)) {
-  errores.push('index.html no declara ngCspNonce en <app-root>: style-src bloquearía los estilos de componente.');
+  errors.push('index.html does not declare ngCspNonce on <app-root>: style-src would block the component styles.');
 }
 
-// ---- 2) bundles: sin evaluación dinámica de código ----
+// ---- 2) bundles: no dynamic code evaluation ----
 const bundles = readdirSync(DIST).filter((f) => f.endsWith('.js'));
 for (const f of bundles) {
   const js = readFileSync(join(DIST, f), 'utf8');
   if (/\beval\s*\(/.test(js)) {
-    errores.push(`${f} usa eval() -> requeriría script-src 'unsafe-eval'.`);
+    errors.push(`${f} uses eval() -> it would require script-src 'unsafe-eval'.`);
   }
   if (/\bnew\s+Function\s*\(/.test(js)) {
-    errores.push(`${f} usa new Function() -> requeriría script-src 'unsafe-eval'. ` +
-      'Causa habitual: el compilador JIT de Angular entró al bundle (compilación no-AOT).');
+    errors.push(`${f} uses new Function() -> it would require script-src 'unsafe-eval'. ` +
+      'Usual cause: the Angular JIT compiler got into the bundle (non-AOT build).');
   }
 }
 
-// ---- 3) hojas de estilo: orígenes remotos ----
-// Los íconos y las fuentes deben servirse del propio origen. Una url() remota
-// en el CSS pasaría inadvertida con red y fallaría en una red aislada.
-const hojas = readdirSync(DIST).filter((f) => f.endsWith('.css'));
-for (const f of hojas) {
+// ---- 3) stylesheets: remote origins ----
+// Icons and fonts must be served from the same origin. A remote url() in the
+// CSS would go unnoticed with network access and fail on an isolated network.
+const stylesheets = readdirSync(DIST).filter((f) => f.endsWith('.css'));
+for (const f of stylesheets) {
   const css = readFileSync(join(DIST, f), 'utf8');
   for (const [, url] of css.matchAll(/url\(\s*['"]?(https?:\/\/[^)'"]+)/gi)) {
-    errores.push(`${f} referencia el recurso remoto ${url} -> debe servirse localmente.`);
+    errors.push(`${f} references the remote resource ${url} -> it must be served locally.`);
   }
 }
 
-// ---- 4) políticas declaradas: ninguna relaja la CSP ----
-// Son dos: la del servidor de desarrollo (angular.json) y la de Nginx. Si una
-// de las dos admitiera 'unsafe-*', la garantía de este script sería de papel.
-// Se analiza el VALOR de la cabecera, no el archivo entero: los comentarios que
-// explican por qué no hay 'unsafe-inline' no deben hacer saltar la alarma.
+// ---- 4) declared policies: none relaxes the CSP ----
+// There are two: the development server one (angular.json) and the Nginx one.
+// If either allowed 'unsafe-*', the guarantee of this script would be on paper
+// only. The header VALUE is analysed, not the whole file: the comments that
+// explain why there is no 'unsafe-inline' must not raise the alarm.
 const angular = JSON.parse(readFileSync('angular.json', 'utf8'));
-const nginx = readFileSync('deploy/cabeceras-seguridad.inc', 'utf8')
+const nginx = readFileSync('deploy/security-headers.inc', 'utf8')
   .match(/^\s*add_header\s+Content-Security-Policy\s+"([^"]+)"/m);
-const politicas = [
+const policies = [
   ['angular.json (ng serve)',
     angular.projects.frontend.architect.serve.options.headers?.['Content-Security-Policy'] ?? ''],
-  ['deploy/cabeceras-seguridad.inc', nginx?.[1] ?? ''],
+  ['deploy/security-headers.inc', nginx?.[1] ?? ''],
 ];
-for (const [origen, politica] of politicas) {
-  if (!/default-src/.test(politica)) {
-    errores.push(`${origen} no declara una Content-Security-Policy.`);
-  } else if (/'unsafe-(?:inline|eval|hashes)'/.test(politica)) {
-    errores.push(`${origen} relaja la CSP con 'unsafe-*'.`);
+for (const [source, policy] of policies) {
+  if (!/default-src/.test(policy)) {
+    errors.push(`${source} does not declare a Content-Security-Policy.`);
+  } else if (/'unsafe-(?:inline|eval|hashes)'/.test(policy)) {
+    errors.push(`${source} relaxes the CSP with 'unsafe-*'.`);
   }
 }
 
-// ---- 5) assets locales presentes ----
-const rutaIconos = join(DIST, 'assets', 'icons');
-if (!existsSync(rutaIconos)) {
-  errores.push('No se copiaron los íconos a assets/icons: la interfaz quedaría sin símbolos.');
+// ---- 5) local assets present ----
+const iconsPath = join(DIST, 'assets', 'icons');
+if (!existsSync(iconsPath)) {
+  errors.push('The icons were not copied to assets/icons: the interface would have no symbols.');
 } else {
-  const iconos = readdirSync(rutaIconos).filter((f) => f.endsWith('.svg'));
-  if (iconos.length === 0) {
-    errores.push('assets/icons está vacío.');
+  const icons = readdirSync(iconsPath).filter((f) => f.endsWith('.svg'));
+  if (icons.length === 0) {
+    errors.push('assets/icons is empty.');
   } else {
-    avisos.push(`${iconos.length} íconos SVG servidos localmente.`);
+    notes.push(`${icons.length} SVG icons served locally.`);
   }
 }
 
-// ---- Resultado ----
-if (errores.length) {
-  console.error('\n[check-csp] Build INCOMPATIBLE con la CSP estricta:\n');
-  for (const e of errores) console.error(`  x ${e}`);
+// The translation catalogs are fetched at start-up: without them every text
+// would show its key.
+for (const language of ['en', 'es']) {
+  if (!existsSync(join(DIST, 'i18n', `${language}.json`))) {
+    errors.push(`i18n/${language}.json was not copied: the interface would show translation keys.`);
+  }
+}
+
+// ---- Result ----
+if (errors.length) {
+  console.error('\n[check-csp] Build INCOMPATIBLE with the strict CSP:\n');
+  for (const e of errors) console.error(`  x ${e}`);
   console.error('');
   process.exit(1);
 }
 
-for (const a of avisos) console.log(`[check-csp] ${a}`);
+for (const n of notes) console.log(`[check-csp] ${n}`);
 console.log(
-  `[check-csp] OK - index.html, ${bundles.length} bundles, ${hojas.length} hojas de estilo ` +
-  "y las dos políticas declaradas son compatibles con la CSP estricta."
+  `[check-csp] OK - index.html, ${bundles.length} bundles, ${stylesheets.length} stylesheets ` +
+  'and both declared policies are compatible with the strict CSP.'
 );

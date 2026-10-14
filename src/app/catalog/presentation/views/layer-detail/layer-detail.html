@@ -1,0 +1,144 @@
+<div class="card">
+
+  @if (loading()) {
+    <app-loading-indicator message="layer-detail.loading" />
+  } @else if (notFound()) {
+
+    <section class="notice">
+      <app-icon name="error_outline" [label]="'layer-detail.not-found-icon' | translate" />
+      <h1>{{ 'layer-detail.not-found-title' | translate }}</h1>
+      <p [innerText]="'layer-detail.not-found-content' | translate: { slug: slug() }"></p>
+      <a class="btn btn--primary" routerLink="/home">{{ 'layer-detail.see-layers' | translate }}</a>
+    </section>
+
+  } @else if (layer(); as l) {
+
+    <!-- ── Header ── -->
+    <header class="card__header">
+      <div>
+        <a class="back" routerLink="/home">
+          <app-icon name="chevron_left" />
+          {{ 'layer-detail.catalog' | translate }}
+        </a>
+        <h1>{{ l.title }}</h1>
+        @if (l.description) {
+          <p class="card__description">{{ l.description }}</p>
+        }
+      </div>
+
+      <a class="btn btn--primary" [routerLink]="['/viewer', l.slug]">
+        <app-icon name="map" />
+        {{ 'layer-detail.open-in-viewer' | translate }}
+      </a>
+    </header>
+
+    <!-- ── Metadata ── -->
+    <section class="block">
+      <h2>{{ 'layer-detail.characteristics' | translate }}</h2>
+      <dl class="data">
+        <div>
+          <dt>{{ 'layer-detail.identifier' | translate }}</dt>
+          <dd><code>{{ l.slug }}</code></dd>
+        </div>
+        <div>
+          <dt>{{ 'layer-detail.native-crs' | translate }}</dt>
+          <dd>EPSG:{{ l.nativeSrid }}</dd>
+        </div>
+        @if (l.gsdCm) {
+          <div>
+            <dt>{{ 'layer-detail.resolution' | translate }}</dt>
+            <dd>{{ l.gsdCm }} {{ 'units.cm-per-pixel' | translate }}</dd>
+          </div>
+        }
+        @if (l.capturedOn) {
+          <div>
+            <dt>{{ 'layer-detail.captured-on' | translate }}</dt>
+            <dd>{{ l.capturedOn }}</dd>
+          </div>
+        }
+        @if (l.sensor) {
+          <div>
+            <dt>{{ 'layer-detail.sensor' | translate }}</dt>
+            <dd>{{ l.sensor }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'layer-detail.plotted-area' | translate }}</dt>
+          <dd>{{ hectares(l.totalAreaHa) }} ha</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ── Extent ── -->
+    <section class="block">
+      <h2>{{ 'layer-detail.extent' | translate }}</h2>
+      <dl class="data data--mono">
+        <div>
+          <dt>{{ 'layer-detail.min-lon' | translate }}</dt>
+          <dd>{{ l.extent.minLon }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'layer-detail.min-lat' | translate }}</dt>
+          <dd>{{ l.extent.minLat }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'layer-detail.max-lon' | translate }}</dt>
+          <dd>{{ l.extent.maxLon }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'layer-detail.max-lat' | translate }}</dt>
+          <dd>{{ l.extent.maxLat }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ── Bands ── -->
+    @if (l.bands.length > 0) {
+      <section class="block">
+        <h2>{{ 'layer-detail.bands' | translate }}</h2>
+        <p class="block__note">{{ 'layer-detail.bands-note' | translate }}</p>
+        <ul class="bands">
+          @for (band of l.bands; track band) {
+            <li>
+              <span class="bands__name">{{ bandKey(band) ? (bandKey(band)! | translate) : band }}</span>
+              <code>{{ band }}</code>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <!-- ── Plots ── -->
+    @if (l.plots.length > 0) {
+      <section class="block">
+        <h2>{{ 'layer-detail.plots' | translate }}</h2>
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'layer-detail.code' | translate }}</th>
+                <th scope="col">{{ 'layer-detail.name' | translate }}</th>
+                <th scope="col" class="num">{{ 'layer-detail.area-ha' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (plot of l.plots; track plot.code) {
+                <tr>
+                  <th scope="row"><code>{{ plot.code }}</code></th>
+                  <td>{{ plot.name ?? '—' }}</td>
+                  <td class="num">{{ hectares(plot.areaHa) }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" colspan="2">{{ 'layer-detail.total' | translate }}</th>
+                <td class="num">{{ hectares(l.totalAreaHa) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</div>

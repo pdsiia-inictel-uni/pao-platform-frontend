@@ -1,0 +1,199 @@
+<!-- ══ Hero: what it is and how the system is doing ══ -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__content">
+    <div class="hero__text-block">
+      <p class="hero__eyebrow">{{ 'home.eyebrow' | translate }}</p>
+      <h1 id="hero-title">{{ 'home.title' | translate }}</h1>
+      <p class="hero__text">{{ 'home.lead' | translate }}</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--large" routerLink="/viewer">
+          <app-icon name="map" />
+          {{ 'home.open-viewer' | translate }}
+        </a>
+        <a class="btn btn--transparent btn--large" routerLink="/viewer">
+          <app-icon name="add" />
+          {{ 'home.create-project' | translate }}
+        </a>
+      </div>
+    </div>
+
+    <!-- Real figures of the system: if the backend does not answer, it is said. -->
+    <aside class="figures-panel" [attr.aria-label]="'home.status-label' | translate">
+      <p class="figures-panel__title">
+        <span class="dot" [class.dot--down]="offline()" aria-hidden="true"></span>
+        {{ (offline() ? 'home.service-down' : 'home.in-this-geoportal') | translate }}
+      </p>
+      <dl class="figures-panel__grid">
+        @for (f of figures(); track f.key) {
+          <div class="figure">
+            <dt><app-icon [name]="f.icon" /> {{ f.key | translate }}</dt>
+            <dd>
+              @if (loadingProjects()) {
+                <span class="skeleton" [attr.aria-label]="'common.loading' | translate"></span>
+              } @else if (offline()) {
+                —
+              } @else {
+                {{ f.value }}
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<!-- ══ Continue working ══ -->
+<section class="section" aria-labelledby="recent-title">
+  <header class="section__header">
+    <div>
+      <h2 id="recent-title" class="section__title">{{ 'home.recent.title' | translate }}</h2>
+      <p class="section__subtitle">{{ 'home.recent.subtitle' | translate }}</p>
+    </div>
+    @if (projects().length > recent().length) {
+      <a class="arrow-link" routerLink="/viewer">
+        {{ 'home.recent.see-all' | translate: { count: projects().length } }} <app-icon name="chevron_right" />
+      </a>
+    }
+  </header>
+
+  @if (loadingProjects()) {
+    <app-loading-indicator message="home.recent.loading" />
+  } @else if (offline()) {
+    <p class="empty">{{ 'home.recent.offline' | translate }}</p>
+  } @else if (projects().length === 0) {
+    <div class="empty empty--action">
+      <span class="empty__icon"><app-icon name="create_new_folder" /></span>
+      <div>
+        <p class="empty__title">{{ 'home.recent.none-title' | translate }}</p>
+        <p class="empty__text">{{ 'home.recent.none-text' | translate }}</p>
+      </div>
+      <a class="btn btn--primary" routerLink="/viewer"><app-icon name="add" /> {{ 'home.recent.create' | translate }}</a>
+    </div>
+  } @else {
+    <ul class="recent">
+      @for (p of recent(); track p.id) {
+        <li>
+          <a class="recent-item" routerLink="/viewer" [queryParams]="{ project: p.id }"
+             [attr.aria-label]="'home.recent.open' | translate: { name: p.name }">
+            <span [class]="'avatar avatar--large ' + color(p.id)" aria-hidden="true">{{ initialsOf(p.name) }}</span>
+            <span class="recent-item__body">
+              <span class="recent-item__name">{{ p.name }}</span>
+              <span class="recent-item__description">{{ p.description || ('projects.no-description' | translate) }}</span>
+              <span class="recent-item__meta">
+                <span [class]="'pill pill--' + status(p).css">{{ status(p).key | translate }}</span>
+                <span class="datum"><app-icon name="flight" /> {{ p.flights }}</span>
+                <span class="datum"><app-icon name="layers" /> {{ p.layers }}</span>
+                @if (p.createdAt) { <span class="datum datum--date">{{ date(p.createdAt) }}</span> }
+              </span>
+            </span>
+            <app-icon class="recent-item__arrow" name="chevron_right" />
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<!-- ══ How it works ══ -->
+<section class="section section--alternate" aria-labelledby="steps-title">
+  <div class="section__inner">
+    <header class="section__header">
+      <div>
+        <h2 id="steps-title" class="section__title">{{ 'home.steps.title' | translate }}</h2>
+        <p class="section__subtitle">{{ 'home.steps.subtitle' | translate }}</p>
+      </div>
+    </header>
+    <ol class="steps">
+      @for (step of steps; track step.key; let i = $index) {
+        <li class="step">
+          <span class="step__number" aria-hidden="true">{{ i + 1 }}</span>
+          <span class="step__icon"><app-icon [name]="step.icon" /></span>
+          <h3>{{ step.key + '.title' | translate }}</h3>
+          <p>{{ step.key + '.text' | translate }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- ══ Capabilities ══ -->
+<section class="section" aria-labelledby="capabilities-title">
+  <header class="section__header">
+    <div>
+      <h2 id="capabilities-title" class="section__title">{{ 'home.highlights.title' | translate }}</h2>
+      <p class="section__subtitle">{{ 'home.highlights.subtitle' | translate }}</p>
+    </div>
+  </header>
+  <div class="cards">
+    @for (highlight of highlights; track highlight.key) {
+      <article class="feature-card">
+        <span class="feature-card__icon">
+          <app-icon [name]="highlight.icon" />
+        </span>
+        <h3>{{ highlight.key + '.title' | translate }}</h3>
+        <p>{{ highlight.key + '.text' | translate }}</p>
+      </article>
+    }
+  </div>
+</section>
+
+<!-- ══ Curated catalog ══ -->
+<section class="section" aria-labelledby="catalog-title">
+  <header class="section__header">
+    <div>
+      <h2 id="catalog-title" class="section__title">{{ 'home.catalog.title' | translate }}</h2>
+      <p class="section__subtitle">{{ 'home.catalog.subtitle' | translate }}</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <app-loading-indicator message="home.catalog.loading" />
+  } @else if (layers().length === 0) {
+    <p class="empty">
+      <app-icon name="terrain" />
+      {{ 'home.catalog.empty' | translate }}
+    </p>
+  } @else {
+    <ul class="catalog">
+      @for (layer of layers(); track layer.slug) {
+        <li class="catalog__item">
+          <div class="catalog__header">
+            <app-icon name="terrain" />
+            <h3>{{ layer.title }}</h3>
+          </div>
+
+          <dl class="catalog__data">
+            @if (layer.capturedOn) {
+              <div>
+                <dt>{{ 'home.catalog.capture' | translate }}</dt>
+                <dd>{{ date(layer.capturedOn) }}</dd>
+              </div>
+            }
+            @if (layer.gsdCm) {
+              <div>
+                <dt>{{ 'home.catalog.resolution' | translate }}</dt>
+                <dd>{{ layer.gsdCm }} {{ 'units.cm-per-pixel' | translate }}</dd>
+              </div>
+            }
+            <div>
+              <dt>{{ 'layer-detail.native-crs' | translate }}</dt>
+              <dd>EPSG:{{ layer.nativeSrid }}</dd>
+            </div>
+          </dl>
+
+          <div class="catalog__actions">
+            <a class="btn btn--primary" [routerLink]="['/viewer', layer.slug]">
+              <app-icon name="map" />
+              {{ 'home.catalog.see-on-map' | translate }}
+            </a>
+            <a class="btn btn--soft" [routerLink]="['/layers', layer.slug]">
+              <app-icon name="info" />
+              {{ 'home.catalog.card' | translate }}
+            </a>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

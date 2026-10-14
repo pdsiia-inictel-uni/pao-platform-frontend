@@ -1,9 +1,9 @@
 /* =========================================================================
-   Estilos globales — Geoportal de aguajales
+   Global styles — Aguajal geoportal
 
-   Los design tokens y el reset conservan la identidad visual de INICTEL-UNI.
-   La fuente Inter se carga localmente desde src/fonts/fonts.css (declarado en
-   angular.json). Sin CDN: la aplicación debe funcionar sin salida a internet.
+   The design tokens and the reset keep the visual identity of INICTEL-UNI.
+   The Inter font is loaded locally from src/fonts/fonts.css (declared in
+   angular.json). No CDN: the application must work without internet access.
    ========================================================================= */
 
 /* =========================================
@@ -48,7 +48,7 @@
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
 
-  /* Específicos del geoportal */
+  /* Specific to the geoportal */
   --header-h: 60px;
   --panel-w: 380px;
 }
@@ -83,7 +83,7 @@ app-root {
 }
 
 /* =========================================
-   TIPOGRAFÍA
+   TYPOGRAPHY
 ========================================= */
 h1, h2, h3, h4, h5, h6 {
   color: var(--ink);
@@ -106,15 +106,15 @@ a:hover {
   color: var(--pri-dark);
 }
 
-/* Foco visible: obligatorio para poder recorrer el visor con teclado. */
+/* Visible focus: required to go through the viewer with the keyboard. */
 :focus-visible {
   outline: 2px solid var(--pri);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-/* Oculto a la vista pero presente para lectores de pantalla y teclado. */
-.visualmente-oculto {
+/* Hidden from sight but present for screen readers and keyboard. */
+.visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -127,7 +127,7 @@ a:hover {
 }
 
 /* =========================================
-   BOTONES BASE
+   BASE BUTTONS
 ========================================= */
 .btn {
   display: inline-flex;
@@ -146,55 +146,55 @@ a:hover {
   white-space: nowrap;
 }
 
-.btn app-icono { font-size: 17px; }
+.btn app-icon { font-size: 17px; }
 
-.btn--primario {
+.btn--primary {
   background: var(--pri);
   color: #fff;
 }
 
-.btn--primario:hover:not(:disabled) {
+.btn--primary:hover:not(:disabled) {
   background: var(--pri-dark);
   color: #fff;
 }
 
-.btn--suave {
+.btn--soft {
   background: var(--card);
   color: var(--ink-secondary);
   border-color: var(--border);
 }
 
-.btn--suave:hover:not(:disabled) {
+.btn--soft:hover:not(:disabled) {
   background: var(--bg-alt);
   color: var(--ink);
 }
 
-.btn--peligro {
+.btn--danger {
   background: var(--danger);
   color: #fff;
 }
 
-.btn--peligro:hover:not(:disabled) {
+.btn--danger:hover:not(:disabled) {
   background: #B91C1C;
 }
 
-.btn--compacto {
+.btn--compact {
   gap: 6px;
   padding: 6px 11px;
   font-size: 12.5px;
 }
 
-.btn--compacto app-icono { font-size: 15px; }
+.btn--compact app-icon { font-size: 15px; }
 
-.btn--bloque { width: 100%; }
+.btn--block { width: 100%; }
 
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-/* Botón solo con ícono: acciones secundarias de una fila o una cabecera. */
-.btn-icono {
+/* Icon-only button: secondary actions of a row or a header. */
+.btn-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -211,42 +211,42 @@ a:hover {
   transition: background var(--transition), color var(--transition);
 }
 
-.btn-icono:hover:not(:disabled) {
+.btn-icon:hover:not(:disabled) {
   background: var(--bg-alt);
   color: var(--ink);
 }
 
-.btn-icono--peligro:hover:not(:disabled) {
+.btn-icon--danger:hover:not(:disabled) {
   background: var(--danger-bg);
   color: var(--danger);
 }
 
-.btn-icono:disabled {
+.btn-icon:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-/* Un <label> que envuelve un input de archivo oculto: el foco lo tiene el
-   input, así que el anillo se dibuja en la etiqueta que lo contiene. */
+/* A <label> wrapping a hidden file input: the input has the focus, so the
+   ring is drawn on the label that contains it. */
 label.btn:focus-within,
-label.btn-icono:focus-within {
+label.btn-icon:focus-within {
   outline: 2px solid var(--pri);
   outline-offset: 2px;
 }
 
 /* =========================================
-   PANEL LATERAL DEL VISOR
+   SIDE PANEL OF THE VIEWER
 
-   Piezas comunes a las secciones del panel —proyectos, ortofotos, vuelos,
-   coherencia y carga—. Globales a propósito: son el mismo lenguaje visual en
-   cinco componentes, y repetirlas en cada uno las haría divergir.
+   Pieces shared by the sections of the panel —projects, layers, flights,
+   consistency and upload—. Global on purpose: they are the same visual
+   language in five components, and repeating them in each would make them drift.
 ========================================= */
-.panel-seccion {
+.panel-section {
   padding: 16px 18px;
   border-bottom: 1px solid var(--border);
 }
 
-.panel-seccion__cabecera {
+.panel-section__header {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -254,7 +254,7 @@ label.btn-icono:focus-within {
   margin-bottom: 8px;
 }
 
-.panel-seccion__titulo {
+.panel-section__title {
   margin: 0;
   font-size: 11px;
   font-weight: 700;
@@ -264,7 +264,7 @@ label.btn-icono:focus-within {
   color: var(--muted);
 }
 
-.panel-seccion__cuenta {
+.panel-section__count {
   min-width: 20px;
   padding: 0 6px;
   font-size: 11px;
@@ -277,16 +277,16 @@ label.btn-icono:focus-within {
   border-radius: 4px;
 }
 
-.panel-seccion__accion { margin-left: auto; }
+.panel-section__action { margin-left: auto; }
 
-.panel-texto {
+.panel-text {
   margin: 0;
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--muted);
 }
 
-.panel-lista {
+.panel-list {
   list-style: none;
   display: flex;
   flex-direction: column;
@@ -295,7 +295,7 @@ label.btn-icono:focus-within {
   padding: 0;
 }
 
-.panel-fila {
+.panel-row {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) auto;
   align-items: center;
@@ -312,32 +312,32 @@ label.btn-icono:focus-within {
   transition: background var(--transition);
 }
 
-.panel-fila:hover:not(:disabled) { background: var(--bg-alt); }
+.panel-row:hover:not(:disabled) { background: var(--bg-alt); }
 
-.panel-fila--activa,
-.panel-fila--activa:hover:not(:disabled) {
+.panel-row--active,
+.panel-row--active:hover:not(:disabled) {
   background: var(--pri-bg);
   box-shadow: inset 3px 0 0 var(--pri);
 }
 
-.panel-fila:disabled { cursor: not-allowed; }
-.panel-fila:disabled .panel-fila__titulo { color: var(--subtle); }
+.panel-row:disabled { cursor: not-allowed; }
+.panel-row:disabled .panel-row__title { color: var(--subtle); }
 
-.panel-fila__icono {
+.panel-row__icon {
   font-size: 18px;
   color: var(--subtle);
 }
 
-.panel-fila--activa .panel-fila__icono { color: var(--pri); }
+.panel-row--active .panel-row__icon { color: var(--pri); }
 
-.panel-fila__texto {
+.panel-row__text {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 
-.panel-fila__titulo {
+.panel-row__title {
   overflow: hidden;
   font-size: 13px;
   font-weight: 600;
@@ -346,7 +346,7 @@ label.btn-icono:focus-within {
   white-space: nowrap;
 }
 
-.panel-fila__meta {
+.panel-row__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -356,20 +356,20 @@ label.btn-icono:focus-within {
   color: var(--muted);
 }
 
-/* Separador entre los datos de una fila: «parinari-z1-v4 · 18 dic 2025». */
-.panel-fila__meta > span + span::before {
+/* Separator between the data of a row: «parinari-z1-v4 · 18 Dec 2025». */
+.panel-row__meta > span + span::before {
   content: '·';
   margin-right: 6px;
   color: var(--subtle);
 }
 
-.panel-codigo {
+.panel-code {
   font-family: var(--mono);
   font-size: 11.5px;
 }
 
-/* Estado con punto de color: «● Con reporte». */
-.estado {
+/* Status with a coloured dot: «● With report». */
+.status {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -379,7 +379,7 @@ label.btn-icono:focus-within {
   color: var(--muted);
 }
 
-.estado::before {
+.status::before {
   content: '';
   width: 6px;
   height: 6px;
@@ -387,13 +387,13 @@ label.btn-icono:focus-within {
   background: currentColor;
 }
 
-.estado--listo { color: var(--success); }
-.estado--pendiente { color: var(--warning); }
-.estado--fallido { color: var(--danger); }
-.estado--ausente { color: var(--subtle); }
+.status--ready { color: var(--success); }
+.status--pending { color: var(--warning); }
+.status--failed { color: var(--danger); }
+.status--absent { color: var(--subtle); }
 
-/* Cifras en rejilla: tres o dos celdas con etiqueta y valor. */
-.cifras {
+/* Figures in a grid: three or two cells with label and value. */
+.figures {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
@@ -404,14 +404,14 @@ label.btn-icono:focus-within {
   border-radius: var(--radius-sm);
 }
 
-.cifras--dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.figures--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-.cifras > div {
+.figures > div {
   padding: 8px 10px;
   background: var(--card);
 }
 
-.cifras dt {
+.figures dt {
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -419,7 +419,7 @@ label.btn-icono:focus-within {
   color: var(--muted);
 }
 
-.cifras dd {
+.figures dd {
   margin: 2px 0 0;
   font-size: 17px;
   font-weight: 700;
@@ -427,12 +427,12 @@ label.btn-icono:focus-within {
   color: var(--ink);
 }
 
-.cifras dd.cifra--alerta { color: var(--danger); }
+.figures dd.figure--alert { color: var(--danger); }
 
 /* =========================================
-   IDENTIDAD DE PROYECTO
-   Avatar, estado y datos de un proyecto: el mismo lenguaje en la portada y en
-   el panel del visor, para que un proyecto se reconozca igual en los dos.
+   PROJECT IDENTITY
+   Avatar, status and data of a project: the same language on the home page
+   and in the viewer panel, so a project is recognized the same in both.
 ========================================= */
 .avatar {
   display: inline-flex;
@@ -447,7 +447,7 @@ label.btn-icono:focus-within {
   letter-spacing: .02em;
   color: #fff;
 }
-.avatar--grande { width: 44px; height: 44px; border-radius: 12px; font-size: 15px; }
+.avatar--large { width: 44px; height: 44px; border-radius: 12px; font-size: 15px; }
 .avatar--0 { background: #0057A8; }
 .avatar--1 { background: #0F766E; }
 .avatar--2 { background: #7C3AED; }
@@ -455,18 +455,18 @@ label.btn-icono:focus-within {
 .avatar--4 { background: #BE185D; }
 .avatar--5 { background: #4D7C0F; }
 
-.pildora {
+.pill {
   padding: 2px 8px;
   font-size: 10.5px;
   font-weight: 700;
   white-space: nowrap;
   border-radius: var(--radius-full);
 }
-.pildora--chat { color: #15803D; background: var(--success-bg); }
-.pildora--capas { color: var(--pri); background: var(--pri-bg); }
-.pildora--vacio { color: var(--muted); background: var(--bg-alt); }
+.pill--chat { color: #15803D; background: var(--success-bg); }
+.pill--layers { color: var(--pri); background: var(--pri-bg); }
+.pill--empty { color: var(--muted); background: var(--bg-alt); }
 
-.dato {
+.datum {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -474,8 +474,8 @@ label.btn-icono:focus-within {
   font-variant-numeric: tabular-nums;
   color: var(--ink-secondary);
 }
-.dato app-icono { font-size: 14px; color: var(--subtle); }
-.dato--fecha { color: var(--muted); }
+.datum app-icon { font-size: 14px; color: var(--subtle); }
+.datum--date { color: var(--muted); }
 
 /* =========================================
    SCROLLBAR
@@ -504,12 +504,12 @@ label.btn-icono:focus-within {
 }
 
 /* =========================================
-   OPENLAYERS — armonización con el design system
+   OPENLAYERS — harmonization with the design system
 
-   OL inyecta su propia hoja (ol/ol.css, declarada en angular.json). Aquí solo
-   se reestilizan sus controles para que no desentonen. Son estilos globales a
-   propósito: los controles de OL viven fuera del árbol de componentes Angular,
-   así que la encapsulación de estilos de componente no los alcanzaría.
+   OL injects its own sheet (ol/ol.css, declared in angular.json). Here its
+   controls are only restyled so they do not clash. Global styles on purpose:
+   the OL controls live outside the Angular component tree, so component style
+   encapsulation would not reach them.
 ========================================= */
 .ol-control {
   background: transparent;
@@ -579,8 +579,8 @@ label.btn-icono:focus-within {
   font-weight: 600;
 }
 
-/* Etiquetas flotantes de medición (overlays de OL) */
-.medicion-etiqueta {
+/* Floating measurement labels (OL overlays) */
+.measure-label {
   background: rgba(15, 23, 42, 0.88);
   color: #fff;
   border: 2px solid #fff;
@@ -602,7 +602,7 @@ img, video, canvas {
   height: auto;
 }
 
-/* OL dimensiona su canvas por JS; la regla anterior lo deformaría. */
+/* OL sizes its canvas with JS; the previous rule would distort it. */
 .ol-viewport canvas {
   max-width: none;
   height: auto;

@@ -1,20 +1,20 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Geoportal INICTEL-UNI</title>
+  <title>INICTEL-UNI Geoportal</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Geoportal de aguajales de INICTEL-UNI: ortofotos, consulta de valores ráster por píxel y resultados de vuelos de dron.">
-  <link rel="icon" type="image/png" href="assets/img/logoinictel.png">
+  <meta name="description" content="INICTEL-UNI aguaje geoportal: orthophotos, per-pixel raster value queries and drone flight results.">
+  <link rel="icon" type="image/png" href="assets/img/inictel-logo.png">
 </head>
 <body>
   <!--
-    ngCspNonce: Angular inyecta los estilos de componente en etiquetas de estilo,
-    y la CSP (style-src sin 'unsafe-inline') solo las admite si llevan este
-    nonce. En el servidor de desarrollo el valor es fijo porque el servidor es
-    local; en despliegue, Nginx lo sustituye en cada respuesta por un valor
-    aleatorio ($request_id). Ver angular.json y deploy/cabeceras-seguridad.inc.
+    ngCspNonce: Angular injects the component styles in style tags, and the CSP
+    (style-src without 'unsafe-inline') only accepts them if they carry this
+    nonce. In the development server the value is fixed because the server is
+    local; in deployment, Nginx replaces it in every response with a random
+    value ($request_id). See angular.json and deploy/security-headers.inc.
   -->
   <app-root ngCspNonce="geoportal-csp-nonce"></app-root>
 </body>

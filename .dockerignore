@@ -1,5 +1,5 @@
-# Todo lo que no hace falta para compilar. Sin esto, el contexto de build sube
-# node_modules entero y la construcción se vuelve minutos más lenta.
+# Everything not needed to build. Without this, the build context uploads the
+# whole node_modules and the build becomes minutes slower.
 node_modules
 dist
 .angular

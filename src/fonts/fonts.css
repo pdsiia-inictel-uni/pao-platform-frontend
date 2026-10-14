@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Fuentes locales (migradas desde Google Fonts CDN) - sin dependencia de red
-   Inter (los íconos ya no usan fuente: ver sección de íconos SVG más abajo)
+   Local fonts (migrated from the Google Fonts CDN) - no network dependency
+   Inter (the icons no longer use a font: see the SVG icons section below)
    ========================================================================== */
 
 /* ----- Inter ----- */
@@ -321,16 +321,15 @@
 }
 
 /* ==========================================================================
-   Íconos locales (SVG servidos desde el propio origen, nunca desde un CDN)
+   Local icons (SVG served from the same origin, never from a CDN)
 
-   Cada ícono se pinta con CSS mask-image sobre un archivo de src/assets/icons/.
-   Con `background-color: currentColor` y tamaño `1em`, el color y el tamaño se
-   heredan del contexto igual que con una fuente de iconos.
+   Every icon is painted with CSS mask-image over a file of src/assets/icons/.
+   With `background-color: currentColor` and size `1em`, colour and size are
+   inherited from the context just like with an icon font.
 
-   Por qué máscara y no <img>: la máscara permite heredar el color, y sobre todo
-   NO ejecuta el contenido del SVG. Un <img> tampoco lo ejecutaría, pero este
-   enfoque además evita cualquier petición adicional bajo una CSP estricta.
-   Reutilizado íntegramente del proyecto guía.
+   Why a mask and not <img>: the mask allows inheriting the colour and, above
+   all, it does NOT run the content of the SVG. An <img> would not run it
+   either, but this approach also avoids any extra request under a strict CSP.
    ========================================================================== */
 .material-icons {
   display: inline-block;
@@ -390,7 +389,6 @@
 .mi-schedule { -webkit-mask-image: url(../assets/icons/schedule.svg); mask-image: url(../assets/icons/schedule.svg); }
 .mi-swap_vert { -webkit-mask-image: url(../assets/icons/swap_vert.svg); mask-image: url(../assets/icons/swap_vert.svg); }
 .mi-dashboard { -webkit-mask-image: url(../assets/icons/dashboard.svg); mask-image: url(../assets/icons/dashboard.svg); }
-.mi-description { -webkit-mask-image: url(../assets/icons/description.svg); mask-image: url(../assets/icons/description.svg); }
 .mi-menu { -webkit-mask-image: url(../assets/icons/menu.svg); mask-image: url(../assets/icons/menu.svg); }
 .mi-search { -webkit-mask-image: url(../assets/icons/search.svg); mask-image: url(../assets/icons/search.svg); }
 .mi-create_new_folder { -webkit-mask-image: url(../assets/icons/create_new_folder.svg); mask-image: url(../assets/icons/create_new_folder.svg); }

@@ -1,0 +1,490 @@
+{
+  "app": {
+    "subtitle": "Aguajal analysis",
+    "title": "Geoportal INICTEL-UNI"
+  },
+  "assets": {
+    "coverage_raster": "Coverage raster",
+    "heatmap_visual": "Visual heatmap",
+    "kml": "KML",
+    "kmz": "KMZ"
+  },
+  "bands": {
+    "ALPHA_BAND": "Alpha (opacity)",
+    "BLUE_BAND": "Blue",
+    "GREEN_BAND": "Green",
+    "RED_BAND": "Red"
+  },
+  "chat": {
+    "ask": "Ask",
+    "change-flight": "Change flight",
+    "choose-flight": "Choose a flight",
+    "close": "Close",
+    "could-not-complete": "The answer could not be completed.",
+    "could-not-start": "The conversation could not be started.",
+    "from-pdf": "according to the PDF",
+    "literal-passages": "literal passages of the PDF",
+    "minimize": "Minimize",
+    "no-queryable": "No flight has a confirmed and indexed report yet. Upload the results PDF, review it in the preview and confirm it to be able to ask about it.",
+    "not-in-report": "not in the report",
+    "open-page": "Open page {{page}} of the PDF",
+    "page-short": "p. {{page}}",
+    "placeholder": "Write your question…",
+    "preparing": "Preparing the answer",
+    "querying": "Querying",
+    "question": "Question",
+    "see-image": "see image {{index}}",
+    "send": "Send",
+    "sources": "Sources in the PDF ({{count}})",
+    "suggestions": {
+      "coverage": "what was the mean coverage?",
+      "failed": "how many images failed?",
+      "most-trees": "which images have the most trees?",
+      "trees": "how many aguaje trees were estimated?"
+    },
+    "waiting": "Waiting for the answer",
+    "welcome-note": "The passages of the PDF most similar to your question are searched and the answer cites them. If a figure is not in them, the answer is discarded.",
+    "welcome-title": "Ask about the PDF report of this flight.",
+    "which-flight": "Which flight do you want to ask about?"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "deleting": "Deleting…",
+    "loading": "Loading…",
+    "optional": "optional"
+  },
+  "consistency": {
+    "check-layer": "Check the layer",
+    "correct": "The layer matches the report.",
+    "flight-check": "Check of the flight",
+    "link": "Link",
+    "link-hint": "Link a layer of the project to this flight:",
+    "linked-to": "linked to",
+    "nothing": "nothing",
+    "published": "Published in this flight",
+    "report-declares": "The report declares",
+    "see-compared": "See what was compared",
+    "title": "Report and layer"
+  },
+  "coordinates": {
+    "lon-lat": "Lon/Lat"
+  },
+  "errors": {
+    "no-connection": "Could not connect to the server",
+    "no-connection-check": "Could not connect to the server. Check your connection.",
+    "service-unavailable": "The service is not available right now.",
+    "too-many-requests": "You have made many requests in a row. Wait a few seconds before continuing.",
+    "unexpected": "An unexpected error occurred."
+  },
+  "flights": {
+    "images": "Images",
+    "legend-failed": "<strong>Not processed</strong> — the flight covered the point, but it could not be measured",
+    "legend-pending": "<strong>Pending</strong> — the report records it as pending",
+    "legend-scale": "Coverage scale from 0 to more than {{max}} %",
+    "legend-title": "Aguajal coverage per image (%)",
+    "loading": "Loading flights…",
+    "none": "This project has no flights yet. They register themselves when the PDF report of each one is uploaded.",
+    "replace-report": "Replace the report of {{flight}} (the previous one is archived)",
+    "status": {
+      "failed": "With error",
+      "indexing": "Indexing",
+      "no-index": "No index",
+      "no-report": "No report",
+      "processing": "Processing",
+      "queued": "Queued",
+      "ready": "With report"
+    },
+    "title": "Flights and results",
+    "title-failed": "The report of this flight could not be processed",
+    "title-no-report": "This flight has no PDF report loaded yet",
+    "title-processing": "The report is being processed",
+    "title-ready": "See the results of {{flight}}",
+    "unprocessed": "Not processed",
+    "upload-report": "Upload the PDF report of {{flight}}"
+  },
+  "home": {
+    "catalog": {
+      "capture": "Capture",
+      "card": "Card",
+      "empty": "There are no orthophotos in the institutional catalog yet. The layers of your projects are queried from the viewer.",
+      "loading": "Querying the catalog…",
+      "resolution": "Resolution",
+      "see-on-map": "See on the map",
+      "subtitle": "Institutional layers published for public consultation.",
+      "title": "Catalog orthophotos"
+    },
+    "create-project": "Create a project",
+    "eyebrow": "INICTEL-UNI · Geospatial analysis",
+    "figures": {
+      "flights": "Flights",
+      "layers": "Published layers",
+      "project": "Project",
+      "projects": "Projects",
+      "reports": "Reports with chat"
+    },
+    "highlights": {
+      "chat": {
+        "text": "Questions in English or Spanish about the PDF of a flight, answered with semantic search and citing the pages they come from. It is enabled when the report is reviewed and confirmed.",
+        "title": "Chat about the PDF report"
+      },
+      "layer-types": {
+        "text": "Drone orthomosaics, vegetation indexes, heatmaps and satellite images, in GeoTIFF or KMZ. Each one is validated and represented according to what it is.",
+        "title": "Four layer types"
+      },
+      "local": {
+        "text": "Local language models and its own map server: the data of the project does not leave the institution. Only the base map is downloaded from the internet.",
+        "title": "Works on the local network"
+      },
+      "measure": {
+        "text": "Distance and area tools with geodesic computation, expressed in working units: metres, kilometres and hectares.",
+        "title": "Measurement on the ground"
+      },
+      "pixel": {
+        "text": "A click returns the values of the exact pixel —the colour bands, or the value of the vegetation index— with its coordinate in WGS84 and UTM.",
+        "title": "Pixel query"
+      },
+      "subtitle": "GIS tools, without installing anything.",
+      "summary": {
+        "text": "Even without a report, every project says where it was made —department and province—, which layers it has and how much area they cover.",
+        "title": "Project summary"
+      },
+      "title": "What it lets you do"
+    },
+    "in-this-geoportal": "In this geoportal",
+    "lead": "Organize by projects the drone flights over Amazonian aguajales: publish their KMZ or GeoTIFF layers, review the plant count report and ask it questions in natural language, all on the same map.",
+    "open-viewer": "Open the viewer",
+    "recent": {
+      "create": "Create project",
+      "loading": "Loading projects…",
+      "none-text": "Create the first one from the viewer and upload its layers and its PDF report.",
+      "none-title": "There are no projects yet",
+      "offline": "The list of projects could not be queried. Check that the backend is running.",
+      "open": "Open the project {{name}} in the viewer",
+      "see-all": "See the {{count}} projects",
+      "subtitle": "Your most recent projects, ready to open in the viewer.",
+      "title": "Continue working"
+    },
+    "service-down": "Service not available",
+    "status-label": "Status of the geoportal",
+    "steps": {
+      "create": {
+        "text": "A working folder per area or campaign. Every project is independent.",
+        "title": "Create a project"
+      },
+      "explore": {
+        "text": "Query pixels, measure on the ground and ask the report in the chat.",
+        "title": "Explore and ask"
+      },
+      "review": {
+        "text": "See the pages and what was read from the count report before registering it.",
+        "title": "Review and confirm the PDF"
+      },
+      "subtitle": "From the flight to the analysis in four steps.",
+      "title": "How it works",
+      "upload": {
+        "text": "Orthomosaics, indexes, heatmaps or satellite scenes in GeoTIFF or KMZ.",
+        "title": "Upload your layers"
+      }
+    },
+    "title": "Aguajal Geoportal"
+  },
+  "image": {
+    "area": "Aguajal area",
+    "close": "Close",
+    "coverage": "Coverage",
+    "failed": "The flight covered this point, but the processing could not measure it. There is no coverage, area or tree count.",
+    "title": "Image {{index}}",
+    "trees": "Trees"
+  },
+  "language": {
+    "en": "English",
+    "es": "Spanish",
+    "label": "Language"
+  },
+  "layer-detail": {
+    "area-ha": "Area (ha)",
+    "bands": "Available bands",
+    "bands-note": "They are the values the pixel query returns in the viewer.",
+    "captured-on": "Capture date",
+    "catalog": "Catalog",
+    "characteristics": "Characteristics",
+    "code": "Code",
+    "extent": "Geographic extent (WGS84)",
+    "identifier": "Identifier",
+    "loading": "Loading the card of the layer…",
+    "max-lat": "Maximum latitude",
+    "max-lon": "Maximum longitude",
+    "min-lat": "Minimum latitude",
+    "min-lon": "Minimum longitude",
+    "name": "Name",
+    "native-crs": "Native CRS",
+    "not-found-content": "There is no published orthophoto with the identifier «{{slug}}». The link may be old, or the layer may no longer be published.",
+    "not-found-icon": "Not found",
+    "not-found-title": "This layer is not available",
+    "open-in-viewer": "Open in the viewer",
+    "plots": "Delimited plots",
+    "plotted-area": "Plotted area",
+    "resolution": "Resolution (GSD)",
+    "see-layers": "See the available layers",
+    "sensor": "Sensor",
+    "total": "Total"
+  },
+  "layers": {
+    "hide": "Hide the layer",
+    "index-legend": "Vegetation index",
+    "index-note": "High values (green) mean dense and vigorous vegetation; low ones, bare soil or water. Areas without data are not painted.",
+    "index-scale": "Scale of the index, from −1 to 1",
+    "loading": "Loading layers…",
+    "none": "This project has no layers yet. Upload them from «Add files»: orthomosaics, vegetation indexes, heatmaps or satellite images.",
+    "show": "Show the layer on the map",
+    "title": "Layers"
+  },
+  "nav": {
+    "home": "Home",
+    "label": "Main navigation",
+    "viewer": "Viewer"
+  },
+  "page-not-found": {
+    "content": "The requested address does not exist in this geoportal.",
+    "go-home": "Back to home",
+    "icon": "Error",
+    "title": "Page not found"
+  },
+  "pixel": {
+    "bands-caption": "Values per band of the queried pixel",
+    "bands": {
+      "ALPHA_BAND": "Alpha",
+      "BLUE_BAND": "Blue",
+      "GREEN_BAND": "Green",
+      "RED_BAND": "Red"
+    },
+    "close": "Close panel",
+    "close-hint": "Close (Esc)",
+    "copy": {
+      "button": "Copy sample",
+      "color": "Colour",
+      "denied": "The browser did not allow copying to the clipboard",
+      "done": "Sample copied to the clipboard",
+      "layer": "Layer",
+      "no-data": "No data (outside the useful area of the orthophoto)",
+      "queried": "Queried",
+      "sample": "Copy the whole sample"
+    },
+    "crs": "CRS",
+    "error-text": "The map server did not answer. Try again in a few seconds.",
+    "error-title": "The pixel could not be queried",
+    "hint": "Click on the orthophoto to query the values of the pixel.",
+    "index": {
+      "bare": "Bare soil or very sparse vegetation",
+      "color": "Colour of the index on the map",
+      "dense": "Dense vegetation",
+      "indicative": "indicative",
+      "moderate": "Moderate vegetation",
+      "out-of-range": "Outside the range of the index (−1 to 1): it is the «no data» filler of the file.",
+      "sparse": "Sparse vegetation",
+      "water": "Water or surface without vegetation"
+    },
+    "loading": "Querying the raster…",
+    "no-data": "No data",
+    "no-data-alpha": "The pixel is transparent (ALPHA_BAND = 0): it is inside the file but outside the area really covered by the flight.",
+    "no-data-outside": "The point falls outside the area covered by the orthophoto.",
+    "pin": "Pin reading",
+    "pin-hint": "Pin this reading",
+    "pinned-reading": "Pinned reading",
+    "resulting-color": "Resulting colour {{hex}}",
+    "tracking": "Live tracking",
+    "tracking-hint": "Live tracking: updates while moving the cursor",
+    "unpin": "Release reading",
+    "unpin-hint": "Release this reading",
+    "values": "Pixel values"
+  },
+  "preview": {
+    "captured-on": "Capture date",
+    "confirm": "Confirm report",
+    "confirm-note": "When confirmed, the report is extracted and indexed for the chat. Meanwhile the flight shows as «Processing».",
+    "confirming": "Confirming…",
+    "data-label": "Data read from the report",
+    "declared-files": "Declared files",
+    "discard": "Discard",
+    "flight": "Flight",
+    "folder": "Folder",
+    "images": "Images",
+    "images-failed": "failed",
+    "images-ok": "processed",
+    "images-pending": "pending",
+    "images-total": "in total",
+    "next-page": "Next page",
+    "original-text": "Original text: {{text}}",
+    "other-flight": "This PDF belongs to flight «{{flight}}», not to «{{expected}}». If you confirm, it will be registered in the flight the PDF says.",
+    "page-alt": "Page {{page}} of {{total}} of the report",
+    "page-of": "Page {{page}} of {{total}}",
+    "pages": "{{count}} pages",
+    "pages-label": "Pages of the PDF",
+    "pages-nav": "Navigation between pages",
+    "previous-page": "Previous page",
+    "reading-warnings": "Reading warnings",
+    "summary": "Report summary",
+    "title": "Report preview",
+    "unreadable": "unreadable in the PDF",
+    "zone-version": "Zone / version"
+  },
+  "product-types": {
+    "HEATMAP": {
+      "hint": "Coverage or density already coloured.",
+      "label": "Heatmap"
+    },
+    "ORTHOMOSAIC": {
+      "hint": "The image of the flight in colour (RGB or RGBA).",
+      "label": "Drone orthomosaic"
+    },
+    "SATELLITE_IMAGE": {
+      "hint": "Satellite scene in true colour.",
+      "label": "Satellite image"
+    },
+    "VEGETATION_INDEX": {
+      "hint": "NDVI, NDRE, GNDVI… A band of values; painted with a colour ramp.",
+      "label": "Vegetation index"
+    }
+  },
+  "projects": {
+    "clear-filters": "Clear filters",
+    "consequences": {
+      "flights": "Its <strong>{{flights}} flight(s)</strong> and <strong>{{reports}} report(s)</strong> with their extracted data",
+      "index": "The <strong>chat index</strong> (fragments and vectors) and its conversations",
+      "layers": "Its <strong>{{layers}} layer(s)</strong>, which are withdrawn from GeoServer with their files",
+      "pdfs": "The <strong>PDF files</strong> of its reports, including the replaced ones"
+    },
+    "count-one": "{{count}} project",
+    "count-other": "{{count}} projects",
+    "create": "Create project",
+    "create-first": "Create the first project",
+    "created-on": "Created on {{date}}",
+    "creating": "Creating…",
+    "delete": "Delete",
+    "delete-message": "«{{name}}» and everything in it will be deleted. This action cannot be undone.",
+    "delete-named": "Delete the project {{name}}",
+    "delete-title": "Delete project",
+    "description": "Description",
+    "description-placeholder": "December campaign over zone 1…",
+    "filter": "Filter projects",
+    "filters": {
+      "all": "All",
+      "chat": "With chat",
+      "empty": "Empty",
+      "layers": "With layers"
+    },
+    "list": "List of projects",
+    "loading": "Loading projects…",
+    "name": "Name",
+    "name-placeholder": "Aguajales of Parinari 2025",
+    "nav-label": "Project navigation",
+    "new": "New",
+    "new-project": "New project",
+    "no-description": "No description",
+    "no-match": "No project matches the search.",
+    "none-text": "A project groups the layers (KMZ or GeoTIFF) and the PDF reports of an area.",
+    "none-title": "There are no projects yet",
+    "open-named": "Open the project {{name}}",
+    "search": "Search projects",
+    "search-placeholder": "Search project…",
+    "sort": "Sort",
+    "sort-by": "Sort by",
+    "sort-content": "Content",
+    "sort-name": "Name",
+    "sort-recent": "Recent",
+    "status": {
+      "chat-ready": "Chat ready",
+      "empty": "Empty",
+      "layers-only": "Layers only",
+      "no-report": "No report"
+    },
+    "title": "Projects"
+  },
+  "summary": {
+    "area": "Area",
+    "by-model": "Written by the local model · figures and places verified",
+    "by-system": "Written by the system",
+    "fit": "See the area",
+    "fit-hint": "Frame the map over this project",
+    "from-report": "according to the points of the report",
+    "outside-peru": "Its layers fall outside the boundaries of Peru. If that is not what you expected, check the coordinate system they were exported with.",
+    "resolution": "Resolution",
+    "title": "Summary",
+    "writing": "Writing the description with the local model…"
+  },
+  "titles": {
+    "home": "Aguajal geoportal",
+    "layer-detail": "Layer detail",
+    "page-not-found": "Page not found",
+    "viewer": "Orthophoto viewer"
+  },
+  "toasts": {
+    "close": "Close notification",
+    "region": "Notifications"
+  },
+  "units": {
+    "cm-per-pixel": "cm/pixel"
+  },
+  "upload": {
+    "choose": "Choose",
+    "intro": "Upload the PDF report of a flight, a layer (GeoTIFF or KMZ) or both at once. The flight is identified by reading the report.",
+    "layer": "Layer: GeoTIFF or KMZ",
+    "layer-format": "A layer is uploaded as GeoTIFF or KMZ ({{extensions}}).",
+    "none-chosen": "No file chosen",
+    "remove-layer": "Remove the layer",
+    "remove-report": "Remove the report",
+    "report": "PDF report",
+    "report-must-be-pdf": "The report must be a PDF file.",
+    "submit": "Upload to the project",
+    "suggested": "Suggested by the file name. Change it if it is not what you uploaded.",
+    "title": "Add files",
+    "too-large": "«{{name}}» weighs more than {{max}} MB, which is the maximum allowed.",
+    "uploading": "Uploading…",
+    "what-is-it": "What is this layer?"
+  },
+  "viewer": {
+    "ask": "Ask",
+    "chat-needs-report": "The chat is enabled when the project has the PDF report of a processed flight.",
+    "chat-ready": "The chat is now available to query the PDF of this flight.",
+    "chat-title": "Ask about the results of this project",
+    "chat-unavailable": "Chat unavailable",
+    "clear-measurements": "Clear measurements",
+    "close-panel": "Close the panel",
+    "confirm-failed": "The report could not be confirmed.",
+    "hide-panel": "Hide panel",
+    "hint-image": "Click on a point to see the metrics of that image.",
+    "hint-pixel": "Click on the map to query the pixel values.",
+    "layer-linked": "Layer linked to the flight.",
+    "link-failed": "The layer could not be linked.",
+    "management": "Project management",
+    "management-short": "Management",
+    "map": "Interactive orthophoto map",
+    "measure-area": "Measure area",
+    "measure-area-hint": "Click to draw the polygon; double click to close it.",
+    "measure-distance": "Measure distance",
+    "measure-distance-hint": "Click to mark points; double click to finish.",
+    "project-created": "Project «{{name}}» created.",
+    "report-confirmed": "Report confirmed. It is being processed and indexed for the chat.",
+    "report-failed": "The report could not be processed.",
+    "report-processed": "Report processed correctly.",
+    "report-processed-unreadable": "Report processed. {{count}} field(s) came corrupted from the PDF and were left without a value.",
+    "report-unreadable": "The report could not be read.",
+    "results-failed": "The results of this flight could not be loaded.",
+    "sections": "Project sections",
+    "show-panel": "Show management panel",
+    "still-processing": "The report is still being processed. Check it again in a few moments.",
+    "tabs": {
+      "flights": "Flights",
+      "layers": "Layers",
+      "summary": "Summary",
+      "upload": "Upload"
+    },
+    "tools": "Map tools",
+    "tracking": "Live tracking",
+    "tracking-on": "Live tracking on: the values update when the cursor stops.",
+    "tracking-title": "Live tracking of pixel values",
+    "unknown-template": "The PDF does not have the expected template. No data was extracted.",
+    "upload-failed": "The file could not be uploaded to the project."
+  }
+}

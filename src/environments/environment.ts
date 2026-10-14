@@ -1,31 +1,31 @@
 /**
- * Entorno de la aplicación.
+ * Environment of the application.
  *
- * <p>Uno solo para desarrollo y despliegue, porque las rutas son las mismas: son
- * RELATIVAS a propósito. En desarrollo `proxy.conf.json` redirige /api y
- * /geoserver a los servicios locales; en despliegue lo hace Nginx. Así el
- * desarrollo se comporta como el despliegue —mismo origen, sin CORS— y la CSP
- * puede mantener `connect-src 'self'` en ambos.
+ * <p>A single one for development and deployment, because the paths are the
+ * same: they are RELATIVE on purpose. In development `proxy.conf.json` forwards
+ * /api and /geoserver to the local services; when deployed, Nginx does it. So
+ * development behaves like the deployment —same origin, no CORS— and the CSP can
+ * keep `connect-src 'self'` in both.
  */
 export const environment = {
-  /** API del backend. */
+  /** Backend API. */
   apiUrl: '/api/v1',
 
   geoserver: {
-    /** Proxy del dev-server o de Nginx. GeoServer nunca se expone directamente (ADR-01). */
+    /** Proxy of the dev server or of Nginx. GeoServer is never exposed directly. */
     wmsUrl: '/geoserver/wms',
-    /** WMS 1.1.1: en EPSG:4326 el orden de ejes es (lon, lat), sin ambigüedad (ADR-06). */
+    /** WMS 1.1.1: in EPSG:4326 the axis order is (lon, lat), without ambiguity. */
     version: '1.1.1',
   },
 
-  // El mapa base (imagen satelital, ADR-02) vive en
-  // contextos/geovisor/infrastructure/mapa-base.config.ts. Es la única
-  // dependencia de internet en ejecución; las capas ráster se sirven del propio
-  // origen y funcionan en una red aislada.
+  // The base map (satellite imagery) lives in
+  // map-viewer/infrastructure/base-map.config.ts. It is the only internet
+  // dependency at run time; the raster layers are served from the same origin
+  // and work in an isolated network.
 
-  /** Vista inicial: Perú completo. */
-  vistaInicial: {
-    centroLonLat: [-75.02, -9.19] as [number, number],
+  /** Initial view: the whole of Peru. */
+  initialView: {
+    centerLonLat: [-75.02, -9.19] as [number, number],
     zoom: 5.5,
   },
 };

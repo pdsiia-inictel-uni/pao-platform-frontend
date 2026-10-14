@@ -1,0 +1,204 @@
+<!--
+  role="dialog" and not "tooltip": the panel holds actionable controls (close,
+  pin, copy), so a screen reader must be able to enter it and go through them.
+  tabindex="-1" allows focusing it when opened without adding it to the natural
+  tab order.
+-->
+<section
+  class="floating"
+  [class.floating--pinned]="pinned()"
+  [style.transform]="transform()"
+  role="dialog"
+  aria-labelledby="floating-title"
+  tabindex="-1"
+>
+  <!-- ── Header: it is also the drag handle ── -->
+  <header #handle class="floating__header" (pointerdown)="startDrag($event)">
+    <app-icon name="colorize" />
+    <h2 id="floating-title" class="floating__title">
+      {{ (pinned() ? 'pixel.pinned-reading' : 'pixel.values') | translate }}
+    </h2>
+
+    <div class="floating__actions">
+      @if (allowsTracking()) {
+        <button
+          type="button"
+          class="action"
+          [class.action--active]="tracking()"
+          [attr.aria-pressed]="tracking()"
+          [title]="'pixel.tracking-hint' | translate"
+          (click)="toggleTracking()"
+          (pointerdown)="$event.stopPropagation()"
+        >
+          <app-icon name="my_location" [label]="'pixel.tracking' | translate" />
+        </button>
+      }
+
+      <button
+        type="button"
+        class="action"
+        [class.action--active]="pinned()"
+        [attr.aria-pressed]="pinned()"
+        [title]="(pinned() ? 'pixel.unpin-hint' : 'pixel.pin-hint') | translate"
+        (click)="togglePinned()"
+        (pointerdown)="$event.stopPropagation()"
+      >
+        <app-icon name="place" [label]="(pinned() ? 'pixel.unpin' : 'pixel.pin') | translate" />
+      </button>
+
+      <button
+        type="button"
+        class="action action--close"
+        [attr.aria-label]="'pixel.close' | translate"
+        [title]="'pixel.close-hint' | translate"
+        (click)="close()"
+        (pointerdown)="$event.stopPropagation()"
+      >
+        <app-icon name="close" />
+      </button>
+    </div>
+  </header>
+
+  <!-- ══ States ═══════════════════════════════════════════════════════════ -->
+
+  @if (state() === 'loading') {
+    <app-loading-indicator message="pixel.loading" />
+
+  } @else if (state() === 'error') {
+    <div class="notice notice--error" role="alert">
+      <app-icon name="error_outline" />
+      <div>
+        <strong>{{ 'pixel.error-title' | translate }}</strong>
+        <p>{{ 'pixel.error-text' | translate }}</p>
+      </div>
+    </div>
+
+  } @else if (sample(); as s) {
+
+    @if (layerTitle()) {
+      <p class="floating__layer">{{ layerTitle() }}</p>
+    }
+
+    <!-- ── No data: said in words, never with a black colour ── -->
+    @if (noData()) {
+      <div class="notice notice--no-data" role="status">
+        <app-icon name="info" />
+        <div>
+          <strong>{{ 'pixel.no-data' | translate }}</strong>
+          <p>{{ (zeroAlpha() ? 'pixel.no-data-alpha' : 'pixel.no-data-outside') | translate }}</p>
+        </div>
+      </div>
+
+    } @else if (indexValue() !== null) {
+
+      <!-- ── Vegetation index: the data IS the number, not the colour ── -->
+      <div class="index">
+        <div
+          class="index__color"
+          [style.background-color]="indexColor()"
+          role="img"
+          [attr.aria-label]="'pixel.index.color' | translate"
+        ></div>
+        <div class="index__data">
+          <span class="index__value">{{ formattedValue(indexValue()!) }}</span>
+          @if (indexOutOfRange()) {
+            <span class="index__note">{{ 'pixel.index.out-of-range' | translate }}</span>
+          } @else {
+            <span class="index__note">{{ indexInterpretation() | translate }} <em>({{ 'pixel.index.indicative' | translate }})</em></span>
+          }
+        </div>
+        <button
+          type="button"
+          class="action"
+          [title]="'pixel.copy.sample' | translate"
+          [attr.aria-label]="'pixel.copy.sample' | translate"
+          (click)="copy()"
+        >
+          <app-icon name="content_copy" />
+        </button>
+      </div>
+
+    } @else {
+
+      <!-- ── Resulting colour ── -->
+      @if (s.color; as color) {
+        <div class="color">
+          <!--
+            The colour is applied with a style binding, never with a literal
+            style="..." attribute with interpolated data.
+          -->
+          <div
+            class="color__swatch"
+            [style.background-color]="color.hex"
+            role="img"
+            [attr.aria-label]="'pixel.resulting-color' | translate: { hex: color.hex }"
+          ></div>
+          <div class="color__data">
+            <span class="color__hex">{{ color.hex }}</span>
+            <span class="color__rgb">{{ color.rgb }}</span>
+          </div>
+          <button
+            type="button"
+            class="action"
+            [title]="'pixel.copy.sample' | translate"
+            [attr.aria-label]="'pixel.copy.sample' | translate"
+            (click)="copy()"
+          >
+            <app-icon name="content_copy" />
+          </button>
+        </div>
+      }
+
+      <!-- ── Bands ── -->
+      <table class="bands">
+        <caption class="visually-hidden">{{ 'pixel.bands-caption' | translate }}</caption>
+        <tbody>
+          @for (band of sortedBands(); track band.name) {
+            <tr>
+              <th scope="row" [title]="band.name">{{ bandKey(band.name) ? (bandKey(band.name)! | translate) : band.name }}</th>
+              <td class="bands__num">{{ band.value }}</td>
+              <td class="bands__bar">
+                <span class="bar" aria-hidden="true">
+                  <span
+                    class="bar__fill"
+                    [style.width.%]="percent(band.value)"
+                    [style.background-color]="barColor(band.name)"
+                  ></span>
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    <!-- ── Coordinates ── -->
+    <dl class="coords">
+      <div class="coords__row">
+        <dt>{{ 'coordinates.lon-lat' | translate }}</dt>
+        <dd>{{ degrees(s.coordinate.wgs84.lon) }}, {{ degrees(s.coordinate.wgs84.lat) }}</dd>
+      </div>
+      <div class="coords__row">
+        <dt>UTM {{ s.coordinate.utm.zone }}</dt>
+        <dd>{{ metres(s.coordinate.utm.easting) }} E · {{ metres(s.coordinate.utm.northing) }} N</dd>
+      </div>
+      <div class="coords__row">
+        <dt>{{ 'pixel.crs' | translate }}</dt>
+        <dd>EPSG:{{ s.coordinate.utm.epsg }}</dd>
+      </div>
+    </dl>
+
+    @if (noData()) {
+      <button type="button" class="floating__copy" (click)="copy()">
+        <app-icon name="content_copy" />
+        {{ 'pixel.copy.button' | translate }}
+      </button>
+    }
+
+  } @else {
+    <div class="notice" role="status">
+      <app-icon name="colorize" />
+      <p>{{ 'pixel.hint' | translate }}</p>
+    </div>
+  }
+</section>
