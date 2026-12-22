@@ -2,35 +2,9 @@ import type ImageTile from 'ol/ImageTile';
 import type Tile from 'ol/Tile';
 import TileState from 'ol/TileState';
 
-/**
- * Loading of the base map tiles with fallback to lower levels.
- *
- * <p><strong>The problem.</strong> Esri World Imagery does not have the same detail
- * everywhere. Over the aguajales of Loreto its imagery reaches z17; from z18 the
- * server answers 200 with a tile saying «Map data not yet available». A small
- * drone orthophoto is framed at z19, so the viewer showed it surrounded by that
- * notice repeated on every tile.
- *
- * <p><strong>The solution.</strong> With `blankTile=false` in the URL
- * (`base-map.config.ts`) Esri answers 404 instead of the notice. On that 404 the
- * ancestor tile —the one of the lower level that contains it— is requested, the
- * quadrant that belongs to it is cropped and enlarged to tile size: the same
- * ground, less sharp, never a sign.
- *
- * <p>It is not solved with a fixed `maxZoom`: the available level changes from one
- * place to another, and any cap either wastes detail where it exists or leaves the
- * notice where it does not.
- *
- * <p><strong>Without touching the CSP.</strong> The images still come from the same
- * server (`img-src`) and the crop is done in an in-memory canvas, without `data:`
- * or `blob:`. Esri serves its tiles with `Access-Control-Allow-Origin: *`, so the
- * canvas is not tainted.
- */
+/** Loading of the base map tiles with fallback to lower levels. */
 
-/**
- * Cap of remembered missing tiles. When full it is emptied: it is a cache of saved
- * requests, not data that must be kept.
- */
+/** Cap of remembered missing tiles. */
 const MAX_REMEMBERED_MISSING = 4096;
 
 /** Tile of a lower level that contains another one. */
@@ -71,13 +45,7 @@ export function tileUrl(template: string, z: number, x: number, y: number): stri
     .replace('{x}', String(x));
 }
 
-/**
- * First fallback level worth requesting.
- *
- * <p>If a tile gave 404, every tile that fits inside it is missing too: Esri's
- * detail is extended by areas, not tile by tile. Skipping those requests turns
- * three trips to the server (z19, z18, z17) into one.
- */
+/** First fallback level worth requesting. */
 export function firstLevelToRequest(
   z: number,
   x: number,
@@ -95,20 +63,7 @@ export function firstLevelToRequest(
   return first;
 }
 
-/**
- * `tileLoadFunction` for an XYZ source whose server answers 404 where there is
- * no imagery.
- *
- * <p>Every call creates its own record of missing tiles: it lives as long as the
- * layer, which is as long as the viewer.
- *
- * <p>An `<img>` does not tell a 404 from a network cut, so a transient failure is
- * also recorded as missing. The effect is limited: that area is seen with the
- * lower level until the viewer is opened again.
- *
- * @param template URL with `{z}`, `{x}` and `{y}`.
- * @param maxLevels How many levels are descended before leaving the tile empty.
- */
+/** `tileLoadFunction` for an XYZ source whose server answers 404 where there is no imagery. */
 export function createFallbackTileLoader(template: string, maxLevels: number): (tile: Tile) => void {
   const missing = new Set<string>();
 

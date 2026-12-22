@@ -12,12 +12,7 @@ import es from '../../public/i18n/es.json';
 
 const CATALOGS: Record<'en' | 'es', TranslationObject> = { en, es };
 
-/**
- * Serves the REAL translation files, synchronously.
- *
- * <p>The real ones and not a hand written stub: a test that passes with a key that
- * does not exist in `en.json` proves nothing about what the user will read.
- */
+/** Serves the REAL translation files, synchronously. */
 class StaticTranslationLoader implements TranslateLoader {
   getTranslation(language: string): Observable<TranslationObject> {
     return of(CATALOGS[language as 'en' | 'es'] ?? en);

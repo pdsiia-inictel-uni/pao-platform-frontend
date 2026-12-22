@@ -2,17 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { LEGEND, colorForCoverage, colorForStatus } from './results-layer.factory';
 
-/**
- * The colour of a point is the only way this viewer communicates a processing
- * failure. If that mapping breaks, nothing visible breaks: the map keeps painting
- * and shows something different from what happened.
- */
+/** The colour of a point is the only way this viewer communicates a processing failure. */
 describe('colour of the results per image', () => {
 
   it('failure NEVER shares a colour with a coverage value', () => {
-    // The underlying check of the whole design of the scale. If some day a red
-    // band were added «because it looks good in the gradient», the point of
-    // highest coverage of the flight would read as an error.
+    // The underlying check of the whole design of the scale.
     const scale = new Set(LEGEND.coverage.map((b) => b.color));
     expect(scale.has(LEGEND.failed)).toBe(false);
     expect(scale.has(LEGEND.pending)).toBe(false);
@@ -31,8 +25,6 @@ describe('colour of the results per image', () => {
   });
 
   it('an OK without coverage does not take a colour of the scale', () => {
-    // It should not happen —the schema prevents it—, but if it did, choosing the
-    // first band would paint it as «very low coverage», which is a false reading.
     expect(colorForStatus('OK', null)).toBe(LEGEND.pending);
   });
 
@@ -53,8 +45,6 @@ describe('colour of the results per image', () => {
   });
 
   it('the legend leaves no gaps between bands', () => {
-    // A gap would mean there are coverages without a colour declared in the
-    // legend, and the user would see on the map a colour the legend does not explain.
     LEGEND.coverage.forEach((band, i) => {
       if (i === 0) {
         expect(band.from).toBe(0);

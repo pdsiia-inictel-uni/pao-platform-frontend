@@ -1,16 +1,6 @@
-/* =========================================================================
-   Floating panel of the pixel query.
-
-   It is anchored to a coordinate inside the map, so its background has to hold
-   on ANY base map: the satellite image of an aguajal is a very dark green. A
-   plain translucent panel would be unreadable. The solution is an almost opaque
-   background (0.96) with a backdrop blur, which keeps the feeling of floating
-   without sacrificing the contrast of the text.
-   ========================================================================= */
 
 :host {
-  /* The host IS the element of the ol/Overlay: without a width of its own, the
-     inner panel sets it. OpenLayers sets `position: absolute`. */
+  /* The host IS the element of the ol/Overlay: without a width of its own, the inner panel sets it. */
   display: block;
   /* The default cursor of the map is a crosshair; not inside the panel. */
   cursor: default;
@@ -24,7 +14,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-xl);
-  font-size: 13px;
+  font-size: var(--texto-sm);
   color: var(--ink);
   overflow: hidden;
   /* Without this, the panel inherits the line height of the map. */
@@ -62,8 +52,8 @@
 .floating__title {
   flex: 1;
   margin: 0;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
   white-space: nowrap;
 }
 
@@ -96,7 +86,7 @@
 .floating__layer {
   margin: 0;
   padding: 6px 12px 0;
-  font-size: 11px;
+  font-size: var(--texto-xs);
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -116,8 +106,8 @@
   color: var(--ink-secondary);
 
   app-icon { flex-shrink: 0; color: var(--muted); margin-top: 1px; }
-  strong { display: block; font-size: 13px; color: var(--ink); }
-  p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  strong { display: block; font-size: var(--texto-sm); color: var(--ink); }
+  p { margin: 2px 0 0; font-size: var(--texto-xs); color: var(--muted); }
 
   &--no-data {
     background: var(--pri-bg);
@@ -145,8 +135,6 @@
   height: 42px;
   flex-shrink: 0;
   border-radius: var(--radius-sm);
-  /* Inner border: an almost white colour needs a visible limit, and an almost
-     black one must not merge with the border of the panel. */
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
 }
 
@@ -158,22 +146,19 @@
 }
 
 .color__hex {
-  font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--texto-base);
+  font-weight: var(--peso-seminegrita);
   text-transform: uppercase;
 }
 
 .color__rgb {
-  font-family: var(--mono);
-  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--texto-xs);
   color: var(--muted);
 }
 
-/* ── Vegetation index ──────────────────────────────────────────────────────
-   Here the data IS the number: the colour only serves to recognize the point on
-   the map, so it goes small on the side and the value takes the place of the hex.
-*/
+/* Vegetation index */
 
 .index {
   display: grid;
@@ -197,16 +182,16 @@
 }
 
 .index__value {
-  font-family: var(--mono);
-  font-size: 19px;
-  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-negrita);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
 .index__note {
-  font-size: 11px;
+  font-size: var(--texto-xs);
   line-height: 1.35;
   color: var(--muted);
 
@@ -222,8 +207,8 @@
 
   th {
     text-align: left;
-    font-weight: 500;
-    font-size: 12px;
+    font-weight: var(--peso-medio);
+    font-size: var(--texto-xs);
     color: var(--ink-secondary);
     padding: 3px 0;
     white-space: nowrap;
@@ -233,9 +218,9 @@
 }
 
 .bands__num {
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
   text-align: right;
   padding-right: 8px !important;
   width: 44px;
@@ -277,14 +262,14 @@
   dt {
     flex-shrink: 0;
     width: 62px;
-    font-size: 11px;
+    font-size: var(--texto-xs);
     color: var(--muted);
   }
 
   dd {
     margin: 0;
-    font-family: var(--mono);
-    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--texto-xs);
     color: var(--ink-secondary);
     word-break: break-word;
   }
@@ -302,7 +287,7 @@
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink-secondary);
-  font-size: 12px;
+  font-size: var(--texto-xs);
   font-family: var(--font);
   cursor: pointer;
 
@@ -313,7 +298,7 @@
 /* ── Responsive ────────────────────────────────────────────────────────── */
 
 @media (max-width: 480px) {
-  .floating { width: 260px; font-size: 12px; }
+  .floating { width: 260px; font-size: var(--texto-xs); }
   .color__swatch { width: 34px; height: 34px; }
 }
 

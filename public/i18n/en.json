@@ -1,4 +1,26 @@
 {
+  "account": {
+    "change-password": "Change password",
+    "current-password": "Current password",
+    "edit-profile": "Edit profile",
+    "email-hint": "The email you sign in with.",
+    "first-names": "First names",
+    "last-names": "Last names",
+    "mismatch": "It does not match the new password.",
+    "new-password": "New password",
+    "password-changed": "The password was changed.",
+    "password-lead": "At least {{minimum}} characters.",
+    "password-title": "Password",
+    "personal-title": "Personal data",
+    "profile-lead": "This is how your name appears on the projects you publish.",
+    "profile-saved": "Your details were saved.",
+    "repeat-password": "Repeat the new password",
+    "role": "Role",
+    "save-profile": "Save changes",
+    "temporary-notice": "You are using a temporary password. Change it to start publishing.",
+    "temporary-password": "Temporary password",
+    "temporary-short": "Temporary password waiting to be changed"
+  },
   "app": {
     "subtitle": "Aguajal analysis",
     "title": "Geoportal INICTEL-UNI"
@@ -8,6 +30,19 @@
     "heatmap_visual": "Visual heatmap",
     "kml": "KML",
     "kmz": "KMZ"
+  },
+  "auth": {
+    "email": "Email",
+    "hide": "Hide",
+    "password": "Password",
+    "role-admin": "Administrator",
+    "role-publisher": "Publisher",
+    "session-ended": "Your session ended. Sign in again to keep publishing.",
+    "show": "Show",
+    "sign-in": "Sign in",
+    "sign-in-required": "Sign in as a publisher to do this.",
+    "sign-out": "Sign out",
+    "signing-in": "Signing in…"
   },
   "bands": {
     "ALPHA_BAND": "Alpha (opacity)",
@@ -52,7 +87,9 @@
     "confirm": "Confirm",
     "deleting": "Deleting…",
     "loading": "Loading…",
-    "optional": "optional"
+    "optional": "optional",
+    "saving": "Saving…",
+    "close": "Close"
   },
   "consistency": {
     "check-layer": "Check the layer",
@@ -70,12 +107,55 @@
   "coordinates": {
     "lon-lat": "Lon/Lat"
   },
+  "detail": {
+    "back": "Projects",
+    "data-title": "Project data",
+    "delete-text": "It deletes its layers, its PDF reports and the chat. It cannot be undone.",
+    "missing-title": "Project not found",
+    "missing-text": "It may have been deleted, or you cannot manage it."
+  },
   "errors": {
     "no-connection": "Could not connect to the server",
     "no-connection-check": "Could not connect to the server. Check your connection.",
     "service-unavailable": "The service is not available right now.",
     "too-many-requests": "You have made many requests in a row. Wait a few seconds before continuing.",
     "unexpected": "An unexpected error occurred."
+  },
+  "feature": {
+    "attributes": "Attributes",
+    "close": "Close",
+    "palm": {
+      "agreement": "Species agreement",
+      "confidence": "Detection confidence",
+      "crown": "Crown diameter",
+      "lat": "Latitude",
+      "level": {
+        "high": "High: the detection is reliable.",
+        "low": "Low: check it on the orthophoto before using it.",
+        "medium": "Medium: confirm it on the orthophoto."
+      },
+      "lon": "Longitude",
+      "source": "Inventory: {{title}}",
+      "views": "Seen in",
+      "views-value": "{{count}} photo(s)"
+    },
+    "untitled": "Feature without a name"
+  },
+  "files": {
+    "features": "{{count}} features",
+    "flight": "Flight {{code}}",
+    "kml-none": "This project has no KML or KMZ layers.",
+    "kml-preview": "Palms of «{{name}}» seen from above",
+    "kml-title": "Palm layer (KML or KMZ)",
+    "next": "Next page",
+    "page-alt": "Page {{page}} of {{total}} of the report",
+    "pages": "{{count}} pages",
+    "pdf-failed": "This PDF could not be read.",
+    "pdf-none": "This project has no PDF reports.",
+    "pdf-processing": "The server is reading the PDF. Open the card again in a few minutes.",
+    "pdf-title": "PDF report",
+    "previous": "Previous page",
+    "see-map": "See on the map"
   },
   "flights": {
     "images": "Images",
@@ -95,7 +175,7 @@
       "queued": "Queued",
       "ready": "With report"
     },
-    "title": "Flights and results",
+    "title": "Results report",
     "title-failed": "The report of this flight could not be processed",
     "title-no-report": "This flight has no PDF report loaded yet",
     "title-processing": "The report is being processed",
@@ -103,91 +183,63 @@
     "unprocessed": "Not processed",
     "upload-report": "Upload the PDF report of {{flight}}"
   },
+  "footer": {
+    "about": "Geoportal of INICTEL-UNI, part of its remote sensing research. Telepalma, a computer vision model, recognizes every aguajal palm and its species in drone photos, and the geoportal places them on the map.",
+    "site": "Geoportal",
+    "sign-in": "Sign in as publisher",
+    "sources": "Sources",
+    "source-model": "Palm count: Telepalma, our own detection model.",
+    "source-basemap": "Base map: © Esri, Maxar, Earthstar Geographics.",
+    "source-boundaries": "Boundaries: geoBoundaries, IGN Peru and OCHA ROLAC.",
+    "rights": "© {{year}} INICTEL-UNI. Remote sensing research project."
+  },
   "home": {
     "catalog": {
       "capture": "Capture",
       "card": "Card",
-      "empty": "There are no orthophotos in the institutional catalog yet. The layers of your projects are queried from the viewer.",
-      "loading": "Querying the catalog…",
       "resolution": "Resolution",
       "see-on-map": "See on the map",
       "subtitle": "Institutional layers published for public consultation.",
       "title": "Catalog orthophotos"
     },
-    "create-project": "Create a project",
-    "eyebrow": "INICTEL-UNI · Geospatial analysis",
-    "figures": {
-      "flights": "Flights",
-      "layers": "Published layers",
-      "project": "Project",
-      "projects": "Projects",
-      "reports": "Reports with chat"
+    "cover": {
+      "legend-label": "Palms recognized in the photo, by species",
+      "show-only": "Show only {{name}}: {{count}} palms",
+      "tag": "{{name}}, confidence {{confidence}} %"
     },
-    "highlights": {
-      "chat": {
-        "text": "Questions in English or Spanish about the PDF of a flight, answered with semantic search and citing the pages they come from. It is enabled when the report is reviewed and confirmed.",
-        "title": "Chat about the PDF report"
+    "journey": {
+      "crowns": {
+        "text": "In this corner it finds {{count}} palms and records their species, the confidence and the size of the crown.",
+        "title": "Telepalma recognizes every crown"
       },
-      "layer-types": {
-        "text": "Drone orthomosaics, vegetation indexes, heatmaps and satellite images, in GeoTIFF or KMZ. Each one is validated and represented according to what it is.",
-        "title": "Four layer types"
+      "map": {
+        "text": "Every palm arrives as a point of the KML: it can be filtered by species and, with a click, shows its card.",
+        "title": "The geoportal places them on the map"
       },
-      "local": {
-        "text": "Local language models and its own map server: the data of the project does not leave the institution. Only the base map is downloaded from the internet.",
-        "title": "Works on the local network"
+      "photo": {
+        "text": "The drone flies over the area and takes hundreds of photos of the canopy, each with its GPS position.",
+        "title": "The drone photo"
       },
-      "measure": {
-        "text": "Distance and area tools with geodesic computation, expressed in working units: metres, kilometres and hectares.",
-        "title": "Measurement on the ground"
-      },
-      "pixel": {
-        "text": "A click returns the values of the exact pixel —the colour bands, or the value of the vegetation index— with its coordinate in WGS84 and UTM.",
-        "title": "Pixel query"
-      },
-      "subtitle": "GIS tools, without installing anything.",
-      "summary": {
-        "text": "Even without a report, every project says where it was made —department and province—, which layers it has and how much area they cover.",
-        "title": "Project summary"
-      },
-      "title": "What it lets you do"
+      "subtitle": "The same corner of the photo, from drone image to map points.",
+      "title": "From the photo to the map"
     },
-    "in-this-geoportal": "In this geoportal",
-    "lead": "Organize by projects the drone flights over Amazonian aguajales: publish their KMZ or GeoTIFF layers, review the plant count report and ask it questions in natural language, all on the same map.",
-    "open-viewer": "Open the viewer",
-    "recent": {
-      "create": "Create project",
-      "loading": "Loading projects…",
-      "none-text": "Create the first one from the viewer and upload its layers and its PDF report.",
-      "none-title": "There are no projects yet",
-      "offline": "The list of projects could not be queried. Check that the backend is running.",
-      "open": "Open the project {{name}} in the viewer",
-      "see-all": "See the {{count}} projects",
-      "subtitle": "Your most recent projects, ready to open in the viewer.",
-      "title": "Continue working"
-    },
-    "service-down": "Service not available",
-    "status-label": "Status of the geoportal",
-    "steps": {
-      "create": {
-        "text": "A working folder per area or campaign. Every project is independent.",
-        "title": "Create a project"
+    "species": {
+      "title": "The three palms of the study",
+      "subtitle": "From the drone they are told apart by the shape of their crown. Each keeps its colour on the cover, on the map and in the viewer.",
+      "aguaje": {
+        "crown": "Large crown of fan-shaped leaves",
+        "text": "It forms the aguajales, the palm swamps of the Amazon. Its fruit is among the most eaten and sold in the Peruvian Amazon, and the aguajales hold large carbon stocks in their peat."
       },
-      "explore": {
-        "text": "Query pixels, measure on the ground and ask the report in the chat.",
-        "title": "Explore and ask"
+      "ungurahui": {
+        "crown": "Crown of long, upright pinnate leaves",
+        "text": "It grows in flooded areas and on dry land. Its fruit yields an edible oil of a quality comparable to olive oil."
       },
-      "review": {
-        "text": "See the pages and what was read from the count report before registering it.",
-        "title": "Review and confirm the PDF"
-      },
-      "subtitle": "From the flight to the analysis in four steps.",
-      "title": "How it works",
-      "upload": {
-        "text": "Orthomosaics, indexes, heatmaps or satellite scenes in GeoTIFF or KMZ.",
-        "title": "Upload your layers"
+      "huasai": {
+        "crown": "Small crown of drooping pinnate leaves",
+        "text": "A palm with a single slender stem. Its fruit, similar to açaí, and its palm heart are harvested."
       }
     },
-    "title": "Aguajal Geoportal"
+    "title": "Every palm in the swamp, in its place on the map"
   },
   "image": {
     "area": "Aguajal area",
@@ -196,6 +248,9 @@
     "failed": "The flight covered this point, but the processing could not measure it. There is no coverage, area or tree count.",
     "title": "Image {{index}}",
     "trees": "Trees"
+  },
+  "inventory": {
+    "reset": "Clear filters"
   },
   "language": {
     "en": "English",
@@ -236,14 +291,59 @@
     "index-note": "High values (green) mean dense and vigorous vegetation; low ones, bare soil or water. Areas without data are not painted.",
     "index-scale": "Scale of the index, from −1 to 1",
     "loading": "Loading layers…",
-    "none": "This project has no layers yet. Upload them from «Add files»: orthomosaics, vegetation indexes, heatmaps or satellite images.",
+    "none": "This project has no layers yet. Upload them from «Add files»: orthomosaics, vegetation indexes, heatmaps, satellite images or KML layers (parcels, tracks, points).",
+    "opacity": "Opacity",
     "show": "Show the layer on the map",
-    "title": "Layers"
+    "species-hide": "Hide {{name}}",
+    "species-legend": "Species of {{title}}",
+    "species-show": "Show {{name}}",
+    "species-total": "{{count}} of {{total}} palms on the map",
+    "title": "Layers",
+    "vector-lines": "{{count}} line(s)",
+    "vector-points": "{{count}} point(s)",
+    "palms-count": "{{count}} palms",
+    "vector-polygons": "{{count}} polygon(s)",
+    "vector-title": "Vector layers (KML)"
+  },
+  "manage": {
+    "title-all": "Projects",
+    "title-mine": "My projects",
+    "none-title": "No projects yet",
+    "none-text": "Publish the first one: upload its palm layer (KML or KMZ) and, if you have it, the PDF report.",
+    "search-placeholder": "Search by name, description or publisher",
+    "status": "Status",
+    "status-all": "All statuses",
+    "status-published": "Published",
+    "status-draft": "Drafts",
+    "count": "{{shown}} of {{total}}",
+    "col-project": "Project",
+    "col-status": "Status",
+    "col-owner": "Publisher",
+    "col-created": "Created",
+    "col-actions": "Actions",
+    "details": "See details",
+    "published-on": "Published on",
+    "edit": "Edit",
+    "edit-title": "Edit project",
+    "publish-title": "Publish project",
+    "unpublish-title": "Back to draft",
+    "publish-message": "“{{name}}” will be visible to anyone who opens the geoportal.",
+    "unpublish-message": "“{{name}}” will no longer be visible to the public. You will still see it.",
+    "consequence-layers": "Layers on the map: {{count}}.",
+    "consequence-flights": "Flights: {{flights}}. PDF reports: {{reports}}.",
+    "consequence-chat": "The chat about its reports and its conversations."
   },
   "nav": {
     "home": "Home",
     "label": "Main navigation",
-    "viewer": "Viewer"
+    "users": "Users",
+    "viewer": "Viewer",
+    "publish": "Publish",
+    "account-menu": "Account menu for {{name}}",
+    "my-account": "My profile",
+    "projects-all": "Projects",
+    "projects-mine": "My projects",
+    "pending": "Pending"
   },
   "page-not-found": {
     "content": "The requested address does not exist in this geoportal.",
@@ -252,13 +352,13 @@
     "title": "Page not found"
   },
   "pixel": {
-    "bands-caption": "Values per band of the queried pixel",
     "bands": {
       "ALPHA_BAND": "Alpha",
       "BLUE_BAND": "Blue",
       "GREEN_BAND": "Green",
       "RED_BAND": "Red"
     },
+    "bands-caption": "Values per band of the queried pixel",
     "close": "Close panel",
     "close-hint": "Close (Esc)",
     "copy": {
@@ -349,74 +449,91 @@
   },
   "projects": {
     "clear-filters": "Clear filters",
-    "consequences": {
-      "flights": "Its <strong>{{flights}} flight(s)</strong> and <strong>{{reports}} report(s)</strong> with their extracted data",
-      "index": "The <strong>chat index</strong> (fragments and vectors) and its conversations",
-      "layers": "Its <strong>{{layers}} layer(s)</strong>, which are withdrawn from GeoServer with their files",
-      "pdfs": "The <strong>PDF files</strong> of its reports, including the replaced ones"
-    },
-    "count-one": "{{count}} project",
-    "count-other": "{{count}} projects",
-    "create": "Create project",
-    "create-first": "Create the first project",
-    "created-on": "Created on {{date}}",
-    "creating": "Creating…",
     "delete": "Delete",
     "delete-message": "«{{name}}» and everything in it will be deleted. This action cannot be undone.",
-    "delete-named": "Delete the project {{name}}",
     "delete-title": "Delete project",
     "description": "Description",
-    "description-placeholder": "December campaign over zone 1…",
-    "filter": "Filter projects",
-    "filters": {
-      "all": "All",
-      "chat": "With chat",
-      "empty": "Empty",
-      "layers": "With layers"
-    },
+    "draft": "Draft",
+    "draft-hint": "Not visible to the public.",
     "list": "List of projects",
     "loading": "Loading projects…",
     "name": "Name",
-    "name-placeholder": "Aguajales of Parinari 2025",
-    "nav-label": "Project navigation",
-    "new": "New",
-    "new-project": "New project",
     "no-description": "No description",
     "no-match": "No project matches the search.",
-    "none-text": "A project groups the layers (KMZ or GeoTIFF) and the PDF reports of an area.",
-    "none-title": "There are no projects yet",
+    "none-public-text": "When a publisher publishes a project, it will appear here.",
+    "none-public-title": "No published projects yet",
     "open-named": "Open the project {{name}}",
+    "publish": "Publish",
+    "published": "Published",
+    "published-hint": "Anyone sees it, without being able to change it.",
     "search": "Search projects",
     "search-placeholder": "Search project…",
-    "sort": "Sort",
-    "sort-by": "Sort by",
-    "sort-content": "Content",
-    "sort-name": "Name",
-    "sort-recent": "Recent",
-    "status": {
-      "chat-ready": "Chat ready",
-      "empty": "Empty",
-      "layers-only": "Layers only",
-      "no-report": "No report"
-    },
-    "title": "Projects"
+    "title": "Projects",
+    "unpublish": "Back to draft",
+    "manage": "Manage",
+    "by": "Published by {{name}}",
+    "back-to-all": "All projects",
+    "back-to-all-hint": "Back to the list of published projects"
   },
-  "summary": {
-    "area": "Area",
-    "by-model": "Written by the local model · figures and places verified",
-    "by-system": "Written by the system",
-    "fit": "See the area",
-    "fit-hint": "Frame the map over this project",
-    "from-report": "according to the points of the report",
-    "outside-peru": "Its layers fall outside the boundaries of Peru. If that is not what you expected, check the coordinate system they were exported with.",
-    "resolution": "Resolution",
-    "title": "Summary",
-    "writing": "Writing the description with the local model…"
+  "publish": {
+    "change": "Change",
+    "choose-layer": "Choose a KML, KMZ or TIF file",
+    "choose-report": "Choose a PDF file",
+    "confirm-draft-text": "Only you and the administrator will see «{{name}}».",
+    "confirm-draft-title": "Save as a draft?",
+    "confirm-published-text": "«{{name}}» will be visible in the viewer to every visitor.",
+    "confirm-published-title": "Publish the project?",
+    "details-title": "Project details",
+    "done-draft": "Draft saved: «{{name}}».",
+    "done-published": "Project published: «{{name}}».",
+    "draft-hint": "Only you and the administrator see it. You can publish it later from “Projects”, in your account menu.",
+    "draft-left": "The project already exists as a draft; you can retry or finish it from “Projects”, in your account menu.",
+    "draft-option": "Save as draft",
+    "drop": "or drop it here",
+    "failed": "Could not complete: {{step}}.",
+    "files-title": "Flight files",
+    "layer-label": "Palm layer",
+    "name-required": "Write the name of the project.",
+    "need-file": "Choose at least one file: the palm layer or the report.",
+    "open-viewer": "See it in the viewer",
+    "published-hint": "Any visitor will see it in the viewer, no account needed.",
+    "published-option": "Publish now",
+    "remove": "Remove the file",
+    "report-label": "Results report",
+    "retry": "Retry",
+    "submit-draft": "Save draft",
+    "submit-published": "Publish project",
+    "task": {
+      "create": "Create the project",
+      "layer": "Upload the palm layer",
+      "report": "Review and register the report",
+      "publish": "Publish"
+    },
+    "title": "Publish a project",
+    "too-big": "The file is {{size}}; the maximum is {{max}} MB.",
+    "visibility": "Who will see it?",
+    "working": "Publishing…",
+    "wrong-layer": "That file is not a KML, a KMZ or a TIF.",
+    "wrong-report": "That file is not a PDF."
+  },
+  "reader": {
+    "toolbar": "Reader tools",
+    "go-to": "Go to page",
+    "zoom-in": "Zoom in",
+    "zoom-out": "Zoom out",
+    "fit": "Fit to width",
+    "document": "Pages of the report"
   },
   "titles": {
+    "account": "My account",
     "home": "Aguajal geoportal",
     "layer-detail": "Layer detail",
     "page-not-found": "Page not found",
+    "project": "Project",
+    "projects": "Projects",
+    "publish": "Publish a project",
+    "sign-in": "Sign in",
+    "users": "Users",
     "viewer": "Orthophoto viewer"
   },
   "toasts": {
@@ -428,9 +545,9 @@
   },
   "upload": {
     "choose": "Choose",
-    "intro": "Upload the PDF report of a flight, a layer (GeoTIFF or KMZ) or both at once. The flight is identified by reading the report.",
-    "layer": "Layer: GeoTIFF or KMZ",
-    "layer-format": "A layer is uploaded as GeoTIFF or KMZ ({{extensions}}).",
+    "intro": "Upload the PDF report of a flight, a layer (GeoTIFF, KMZ or KML) or both at once. The flight is identified by reading the report.",
+    "layer": "Layer: GeoTIFF, KMZ or KML",
+    "layer-format": "A layer is uploaded as GeoTIFF, KMZ or KML ({{extensions}}).",
     "none-chosen": "No file chosen",
     "remove-layer": "Remove the layer",
     "remove-report": "Remove the report",
@@ -441,7 +558,53 @@
     "title": "Add files",
     "too-large": "«{{name}}» weighs more than {{max}} MB, which is the maximum allowed.",
     "uploading": "Uploading…",
+    "vector-note": "A KML is added as a vector layer: its points, lines and polygons are drawn over the map as they come in the file, so there is no type to choose.",
     "what-is-it": "What is this layer?"
+  },
+  "users": {
+    "consequence-account": "Their account: they will no longer sign in.",
+    "consequence-files": "The layers, KML, PDF and chat of those projects.",
+    "consequence-projects": "Their projects, published or draft: {{count}}.",
+    "copied": "Copied",
+    "copy": "Copy",
+    "delete": "Delete publisher",
+    "delete-message": "{{name}} will be deleted with everything they published. This cannot be undone.",
+    "delete-title": "Delete publisher",
+    "deleted": "{{name}} was deleted. Projects deleted: {{projects}}.",
+    "issued-created": "Account created for {{name}}",
+    "issued-dismiss": "Done, I handed it over",
+    "issued-lead": "Hand it to the person with their email ({{email}}). It is shown only now: it cannot be seen again later.",
+    "issued-reset": "New temporary password for {{name}}",
+    "loading": "Loading users…",
+    "new": "New publisher",
+    "new-lead": "The system generates a temporary password that you hand over. They must change it when they sign in.",
+    "none": "There are no publishers yet. Create the first one so they can start uploading projects.",
+    "reset": "Reset password",
+    "reset-message": "{{name}} will get a new temporary password and their open sessions will end.",
+    "reset-title": "Reset password",
+    "temporary-pending": "Temporary password",
+    "title": "Users",
+    "type-email": "Type the email exactly as shown.",
+    "type-email-label": "To confirm, type their email: {{email}}",
+    "search": "Search users",
+    "search-placeholder": "Search by name or email",
+    "count": "Publishers: {{count}}",
+    "no-match": "No user matches the search.",
+    "col-person": "Person",
+    "col-role": "Role",
+    "col-projects": "Projects",
+    "col-account": "Account",
+    "projects-short": "{{total}} ({{published}} published)",
+    "active": "Active",
+    "published": "Published",
+    "admin-note": "The administrator account cannot be deleted. Its details are changed in “My profile”.",
+    "fill-all": "Fill in the first names, last names and email.",
+    "bad-email": "Type a valid email, for example name@inictel-uni.edu.pe.",
+    "email-hint": "This is the email they will sign in with.",
+    "continue": "Continue",
+    "confirm-title": "Confirm new account",
+    "confirm-lead": "Check the details. Accepting creates the account and its temporary password.",
+    "accept": "Accept"
   },
   "viewer": {
     "ask": "Ask",
@@ -464,7 +627,9 @@
     "measure-area-hint": "Click to draw the polygon; double click to close it.",
     "measure-distance": "Measure distance",
     "measure-distance-hint": "Click to mark points; double click to finish.",
-    "project-created": "Project «{{name}}» created.",
+    "project-published": "«{{name}}» is published: anyone can see it now.",
+    "project-unpublished": "«{{name}}» is a draft again: no longer visible to the public.",
+    "project-updated": "Project updated.",
     "report-confirmed": "Report confirmed. It is being processed and indexed for the chat.",
     "report-failed": "The report could not be processed.",
     "report-processed": "Report processed correctly.",
@@ -475,16 +640,16 @@
     "show-panel": "Show management panel",
     "still-processing": "The report is still being processed. Check it again in a few moments.",
     "tabs": {
-      "flights": "Flights",
-      "layers": "Layers",
-      "summary": "Summary",
-      "upload": "Upload"
+      "flights": "Report",
+      "layers": "Layers"
     },
     "tools": "Map tools",
     "tracking": "Live tracking",
     "tracking-on": "Live tracking on: the values update when the cursor stops.",
     "tracking-title": "Live tracking of pixel values",
     "unknown-template": "The PDF does not have the expected template. No data was extracted.",
-    "upload-failed": "The file could not be uploaded to the project."
+    "upload-failed": "The file could not be uploaded to the project.",
+    "vector-failed": "The KML layer could not be loaded.",
+    "hide-panel-title": "Hide the panel and see the whole map"
   }
 }

@@ -5,15 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { PixelSample } from '../domain/model/pixel-sample.entity';
 
-/**
- * Pixel query against the backend.
- *
- * <p>The client never talks to GeoServer for this: it sends a slug and some
- * coordinates, and the backend resolves the layer against its catalog. Besides
- * the security, the answer arrives with the composed colour and the UTM
- * coordinate computed by the server — the viewer does not reinterpret the raw
- * output of GeoServer.
- */
+/** Pixel query against the backend. */
 @Injectable({ providedIn: 'root' })
 export class PixelApi {
   private readonly http = inject(HttpClient);

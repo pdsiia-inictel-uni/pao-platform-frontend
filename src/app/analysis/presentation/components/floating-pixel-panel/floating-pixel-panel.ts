@@ -25,23 +25,7 @@ import { BandValue, PixelSample } from '../../../domain/model/pixel-sample.entit
 /** State of the reading being shown. */
 export type ReadingState = 'loading' | 'ready' | 'error';
 
-/**
- * Floating panel of the pixel query, anchored to the coordinate of the click.
- *
- * <p>Reading the value of a pixel requires seeing the number and the point it came
- * from at the same time; with the result 380 px away, that correspondence had to
- * be rebuilt from memory on every click.
- *
- * <p><strong>Purely presentational.</strong> It knows nothing about OpenLayers and
- * makes no requests: it receives the already resolved sample and emits events.
- * {@link MapService} anchors it to the map, taking its host element into an
- * `ol/Overlay`. So it can be tested by passing it literal objects.
- *
- * <p><strong>CSP.</strong> Not a single inline handler. Closing with Escape uses
- * `@HostListener`, dragging uses `Renderer2.listen` —which registers the listeners
- * at run time, not in the markup— and the colour of the sample is applied with a
- * style binding. Nothing here would require `unsafe-inline` in `script-src`.
- */
+/** Floating panel of the pixel query, anchored to the coordinate of the click. */
 @Component({
   selector: 'app-floating-pixel-panel',
   imports: [Icon, LoadingIndicator, TranslatePipe],
@@ -59,11 +43,7 @@ export class FloatingPixelPanel {
   readonly sample = input<PixelSample | null>(null);
   readonly state = input<ReadingState>('ready');
   readonly layerTitle = input<string>('');
-  /**
-   * How the queried layer is painted. With `INDEX_RAMP`, what the server returns
-   * is not colour components but the value of the index, and showing it as one
-   * more band («GRAY_INDEX 0.73») would force translating it from memory.
-   */
+  /** How the queried layer is painted. */
   readonly representation = input<Representation | undefined>(undefined);
   /** A pinned reading is not replaced when another point is queried. */
   readonly pinned = input<boolean>(false);
@@ -97,11 +77,7 @@ export class FloatingPixelPanel {
     });
   });
 
-  /**
-   * Zero alpha is the case that must be announced in words. The backend already
-   * marks it with `noData`, but a pixel can come with bands and ALPHA_BAND = 0
-   * anyway; then the colour would be black and read as a measurement.
-   */
+  /** Zero alpha is the case that must be announced in words. */
   protected readonly zeroAlpha = computed(() => {
     const alpha = this.sortedBands().find((b) => b.name.toUpperCase() === 'ALPHA_BAND');
     return alpha !== undefined && alpha.value === 0;
@@ -123,23 +99,12 @@ export class FloatingPixelPanel {
   /** The same colour that value is painted with on the map. */
   protected readonly indexColor = computed(() => indexColor(this.indexValue() ?? NaN));
 
-  /**
-   * A value outside −1…1 is not an index: it is the filler the file uses to mark
-   * «no data» (−9999 is the usual one). Saying it avoids reading it as a measurement.
-   */
   protected readonly indexOutOfRange = computed(() => {
     const value = this.indexValue();
     return value !== null && (value < -1 || value > 1);
   });
 
-  /**
-   * Indicative reading of the value (translation key).
-   *
-   * <p>The bands commonly used for NDVI. Labelled as indicative on purpose: the
-   * exact threshold between «sparse» and «moderate» depends on the species, the
-   * date and the sensor, and presenting it as a verdict would give the number a
-   * precision it does not have.
-   */
+  /** Indicative reading of the value (translation key). */
   protected readonly indexInterpretation = computed(() => {
     const value = this.indexValue();
     if (value === null || this.indexOutOfRange()) {
@@ -163,12 +128,7 @@ export class FloatingPixelPanel {
     return known.includes(name.toUpperCase()) ? `pixel.bands.${name.toUpperCase()}` : null;
   }
 
-  /**
-   * Width of the bar proportional to the value, in percent.
-   *
-   * <p>Capped at 100: a 16-bit scene brings values up to 65,535, and without the cap
-   * the bar would go out of the panel.
-   */
+  /** Width of the bar proportional to the value, in percent. */
   protected percent(value: number): number {
     return Math.max(0, Math.min(100, Math.round((value / 255) * 100)));
   }
@@ -194,15 +154,9 @@ export class FloatingPixelPanel {
     this.closed.emit();
   }
 
-  /**
-   * Escape closes the panel. It is listened to on the host itself and not on the
-   * document: with several pinned readings at once, a global listener would close
-   * all of them, when whoever presses Escape expects to close the one they are in.
-   */
+  /** Escape closes the panel. */
   @HostListener('keydown.escape', ['$event'])
   protected onEscape(event: Event): void {
-    // Angular types the `$event` of a keyboard pseudo-event as Event, not as
-    // KeyboardEvent: here only stopping the propagation is needed.
     event.stopPropagation();
     this.close();
   }
@@ -217,17 +171,7 @@ export class FloatingPixelPanel {
 
   // ── Dragging ──────────────────────────────────────────────────────────────
 
-  /**
-   * Manual repositioning with the pointer.
-   *
-   * <p>It moves the panel, NOT the anchor: the reading still belongs to the
-   * coordinate where the click was made, so the offset is a simple visual
-   * transformation. On release, the panel stays where it was left and keeps
-   * following the point during the zoom and pan of the map.
-   *
-   * <p>`setPointerCapture` makes the drag survive taking the cursor out of the
-   * panel: without it, a quick movement «drops» it half way.
-   */
+  /** Manual repositioning with the pointer. */
   protected startDrag(event: PointerEvent): void {
     // Main button only, and never from an interactive control.
     if (event.button !== 0) {
@@ -258,13 +202,7 @@ export class FloatingPixelPanel {
     });
   }
 
-  /**
-   * Keeps the panel from staying outside the window after a long drag.
-   *
-   * <p>It is corrected on release and not during the movement: clamping on every
-   * `pointermove` produces a panel that «sticks» to the edge and feels like the
-   * drag broke.
-   */
+  /** Keeps the panel from staying outside the window after a long drag. */
   private keepInViewport(): void {
     const box = this.host.nativeElement.getBoundingClientRect();
     const margin = 8;
@@ -311,8 +249,7 @@ export class FloatingPixelPanel {
       await navigator.clipboard.writeText(lines.join('\n'));
       this.toasts.success(t('pixel.copy.done'));
     } catch {
-      // Without clipboard permission (or a non secure context): it is said instead
-      // of failing silently.
+      // Without clipboard permission (or a non secure context): it is said instead of failing silently.
       this.toasts.warning(t('pixel.copy.denied'));
     }
   }

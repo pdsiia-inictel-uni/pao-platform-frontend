@@ -35,9 +35,7 @@ describe('raster layer of the viewer', () => {
   });
 
   it('and has NO TILED: a cached tile was generated with the default style', () => {
-    // With TILED, GeoServer can serve the tile from GeoWebCache. The request
-    // would carry the style, the response would arrive in greyscale, and nothing
-    // on the way would give it away: the index would read as if it had no ramp.
+    // With TILED, GeoServer can serve the tile from GeoWebCache.
     expect(params({ ...LAYER, representation: 'INDEX_RAMP' })['TILED']).toBeUndefined();
   });
 });

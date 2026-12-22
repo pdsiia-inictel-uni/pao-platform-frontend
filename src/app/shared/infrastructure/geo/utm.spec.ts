@@ -3,12 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { formatNumber } from '../i18n/formatting';
 import { formatArea, formatDistance, formatMetres, toUtm, utmZoneOf } from './utm';
 
-/**
- * These cases are deliberately the same as the ones of the `UtmConverter` of the
- * backend. The UTM conversion exists twice —in Python for the pixel sample and
- * in TypeScript for the reading under the cursor— and that duplication is only
- * acceptable while both give the same result.
- */
+/** These cases are deliberately the same as the ones of the `UtmConverter` of the backend. */
 describe('UTM conversion', () => {
 
   it('assigns the zone that corresponds to the longitude', () => {
@@ -58,8 +53,6 @@ describe('format of magnitudes', () => {
   });
 
   it('expresses the area in hectares from one hectare on', () => {
-    // The hectare is the unit of the domain; below it square metres are used
-    // because «0.02 ha» is not a figure people work with in the field.
     expect(formatArea(2500)).toBe('2500.00 m²');
     expect(formatArea(10_000)).toBe('1.0000 ha');
     expect(formatArea(42_350)).toBe('4.2350 ha');

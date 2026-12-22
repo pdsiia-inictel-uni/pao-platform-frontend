@@ -1,27 +1,6 @@
-/**
- * Styles the viewer sends with every WMS request.
- *
- * <p><strong>Why the style travels in the request.</strong> A vegetation index is
- * a single band of values between −1 and 1; without a style, GeoServer draws it
- * in greyscale and a healthy aguajal looks as dark as bare soil. The alternative
- * was creating the style inside GeoServer, but the account the backend publishes
- * with only has permission over the data stores —on purpose—, and widening it to
- * write styles would give the anonymous upload more reach than it needs.
- * `SLD_BODY` solves the same without touching that permission or adding a manual
- * step to the deployment.
- *
- * <p>No injection risk: the only variable data is the name of the layer, which
- * the server generated and which is checked here again against the OGC
- * identifier pattern before embedding it.
- */
+/** Styles the viewer sends with every WMS request. */
 
-/**
- * Ramp of the vegetation index, from −1 to 1.
- *
- * <p>The usual NDVI scale: red for water and bare soil, yellow for sparse
- * vegetation and green for dense. The same list feeds the legend of the panel,
- * so what is seen on the map and what the legend explains cannot diverge.
- */
+/** Ramp of the vegetation index, from −1 to 1. */
 export const INDEX_RAMP: readonly { readonly value: number; readonly color: string }[] = [
   { value: -1.0, color: '#A50026' },
   { value: 0.0, color: '#D73027' },
@@ -38,17 +17,7 @@ export const INDEX_RAMP: readonly { readonly value: number; readonly color: stri
 /** OGC layer identifier: `workspace:layer`, which is what the server generates. */
 const LAYER_NAME = /^[A-Za-z][A-Za-z0-9_-]*(:[A-Za-z][A-Za-z0-9_-]*)?$/;
 
-/**
- * SLD that paints a vegetation index with the ramp.
- *
- * <p>The two transparent bands at the ends are not decoration: an NDVI GeoTIFF
- * marks «no data» with an impossible value —−9999 or the float32 minimum—, and
- * without them that filler would be painted with the colour of the first band,
- * that is, as if it were water. With the ramp opened in transparent at both ends,
- * what is not an index is not drawn.
- *
- * @returns the SLD, or `null` if the layer name is not a valid identifier
- */
+/** SLD that paints a vegetation index with the ramp. */
 export function indexSld(wmsLayer: string): string | null {
   if (!LAYER_NAME.test(wmsLayer)) {
     return null;
@@ -72,12 +41,7 @@ export function indexSld(wmsLayer: string): string | null {
   );
 }
 
-/**
- * Colour of the ramp for a given value, interpolating between steps.
- *
- * <p>The pixel panel uses it to show the number together with the colour that
- * point is painted with on the map.
- */
+/** Colour of the ramp for a given value, interpolating between steps. */
 export function indexColor(value: number): string {
   if (!Number.isFinite(value) || value < -1 || value > 1) {
     return '#94A3B8';

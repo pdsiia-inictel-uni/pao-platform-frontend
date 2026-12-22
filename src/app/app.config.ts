@@ -1,6 +1,7 @@
 import {
   ApplicationConfig,
   provideAppInitializer,
+  inject,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
@@ -15,22 +16,13 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
+import { SessionStore } from './identity/application/session.store';
 import { httpErrorInterceptor } from './shared/infrastructure/http-error.interceptor';
 import { DEFAULT_LANGUAGE, initializeLanguage } from './shared/infrastructure/i18n/language';
 import { languageInterceptor } from './shared/infrastructure/i18n/language.interceptor';
 import { TranslatedTitleStrategy } from './shared/infrastructure/i18n/translated-title.strategy';
 
-/**
- * Composition of the application.
- *
- * <p>Zoneless: change detection is triggered by signals, which fits OpenLayers
- * especially well: its handlers (map click, pointer move) run outside Angular,
- * and writing the state into signals refreshes the view by itself.
- *
- * <p>Translations: `@ngx-translate` with one JSON per language in `public/i18n`
- * (English by default). The language interceptor sends it to the backend, so
- * the server messages arrive in the same language.
- */
+/** Composition of the application. */
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
@@ -51,5 +43,6 @@ export const appConfig: ApplicationConfig = {
       fallbackLang: DEFAULT_LANGUAGE,
     }),
     provideAppInitializer(initializeLanguage),
+    provideAppInitializer(() => inject(SessionStore).load()),
   ],
 };

@@ -1,16 +1,4 @@
-/**
- * WGS84 → UTM projection and coordinate formatting.
- *
- * <p>Equivalent line by line to the `UtmConverter` of the backend.
- *
- * <p>Why this and not proj4: the viewer only needs UTM for the live reading under
- * the cursor —the reprojection of the layers is done by GeoServer—, so a full
- * projection library would be ~40 kB for a forty line formula. More important:
- * sharing the algorithm with the backend, the coordinate seen while moving the
- * mouse and the one returned by the pixel query match exactly. With two
- * different implementations they would differ in the last decimals, and that
- * discrepancy is the kind that makes people distrust the whole system.
- */
+/** WGS84 → UTM projection and coordinate formatting. */
 
 import { formatNumber } from '../i18n/formatting';
 
@@ -109,10 +97,7 @@ export function formatDistance(metres: number): string {
   return `${(metres / 1000).toFixed(3)} km`;
 }
 
-/**
- * Readable area. Below one hectare it is shown in square metres; from there on,
- * in hectares, which is the unit of the domain.
- */
+/** Readable area. */
 export function formatArea(squareMetres: number): string {
   if (squareMetres < 10_000) {
     return `${squareMetres.toFixed(2)} m²`;

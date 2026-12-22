@@ -1,11 +1,4 @@
-/**
- * Raster layer models.
- *
- * <p>An exact mirror of the ubiquitous language of the backend: the same names,
- * the same units. When the vocabulary of client and server diverge, the
- * translation ends up being made from memory in every component; keeping them
- * aligned, reading a template is reading the domain.
- */
+/** Raster layer models. */
 
 /** Envelope in WGS84. */
 export interface Extent {
@@ -15,6 +8,20 @@ export interface Extent {
   readonly maxLat: number;
 }
 
+/** Smallest extent holding all of them; `null` if there is none. */
+export function unionExtent(extents: readonly (Extent | null | undefined)[]): Extent | null {
+  const present = extents.filter((e): e is Extent => !!e);
+  if (present.length === 0) {
+    return null;
+  }
+  return {
+    minLon: Math.min(...present.map((e) => e.minLon)),
+    minLat: Math.min(...present.map((e) => e.minLat)),
+    maxLon: Math.max(...present.map((e) => e.maxLon)),
+    maxLat: Math.max(...present.map((e) => e.maxLat)),
+  };
+}
+
 /** The four products uploaded to the geoportal. */
 export type ProductType =
   | 'ORTHOMOSAIC'
@@ -22,13 +29,7 @@ export type ProductType =
   | 'HEATMAP'
   | 'SATELLITE_IMAGE';
 
-/**
- * How a layer is painted.
- *
- * <p>The SERVER decides it from the type and the bands, not the viewer: it is
- * the same decision that governs what is accepted when uploading it, and taking
- * it twice —once on each side— is the sure way for them to end up disagreeing.
- */
+/** How a layer is painted. */
 export type Representation = 'COLOR' | 'INDEX_RAMP';
 
 /** Entry of the catalog: `GET /api/v1/layers`. */

@@ -5,13 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { LayerDetail, LayerSummary } from '../domain/model/raster-layer.entity';
 
-/**
- * Access to the catalog of layers.
- *
- * <p>Separate from {@link PixelApi} on purpose (ISP): the catalog is a cacheable
- * and occasional read; the pixel query is interactive and not cacheable. They
- * have different rhythms and failure modes.
- */
+/** Access to the catalog of layers. */
 @Injectable({ providedIn: 'root' })
 export class LayersApi {
   private readonly http = inject(HttpClient);

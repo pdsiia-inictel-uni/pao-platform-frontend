@@ -1,0 +1,82 @@
+<div class="manage">
+  <header class="manage__head">
+    <h1>{{ (session.isAdmin() ? 'manage.title-all' : 'manage.title-mine') | translate }}</h1>
+    <a routerLink="/projects/new" class="btn btn--primary">
+      <app-icon name="add" /> {{ 'nav.publish' | translate }}
+    </a>
+  </header>
+
+  @if (loading()) {
+    <app-loading-indicator message="projects.loading" />
+  } @else if (mine().length === 0) {
+    <div class="empty-state">
+      <p class="empty-state__title">{{ 'manage.none-title' | translate }}</p>
+      <p class="empty-state__text">{{ 'manage.none-text' | translate }}</p>
+      <a routerLink="/projects/new" class="btn btn--primary">
+        <app-icon name="add" /> {{ 'nav.publish' | translate }}
+      </a>
+    </div>
+  } @else {
+    <div class="query">
+      <input type="search" [attr.aria-label]="'projects.search' | translate"
+             [placeholder]="'manage.search-placeholder' | translate"
+             [ngModel]="query()" (ngModelChange)="query.set($event)" autocomplete="off" />
+      <select [attr.aria-label]="'manage.status' | translate" [ngModel]="status()" (ngModelChange)="status.set($event)">
+        <option value="all">{{ 'manage.status-all' | translate }}</option>
+        <option value="PUBLISHED">{{ 'manage.status-published' | translate }}</option>
+        <option value="DRAFT">{{ 'manage.status-draft' | translate }}</option>
+      </select>
+      <span class="query__count">{{ 'manage.count' | translate: { shown: visible().length, total: mine().length } }}</span>
+    </div>
+
+    @if (visible().length === 0) {
+      <div class="empty-state">
+        <p class="empty-state__text">{{ 'projects.no-match' | translate }}</p>
+        <button type="button" class="btn btn--soft btn--compact" (click)="query.set(''); status.set('all')">
+          {{ 'projects.clear-filters' | translate }}
+        </button>
+      </div>
+    } @else {
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'manage.col-project' | translate }}</th>
+            <th scope="col">{{ 'manage.col-status' | translate }}</th>
+            @if (session.isAdmin()) {
+              <th scope="col">{{ 'manage.col-owner' | translate }}</th>
+            }
+            <th scope="col">{{ 'manage.col-created' | translate }}</th>
+            <th scope="col"><span class="visually-hidden">{{ 'manage.col-actions' | translate }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of visible(); track p.id) {
+            <tr>
+              <td>
+                <span class="table__main">{{ p.name }}</span>
+                @if (p.description) {
+                  <span class="table__sub" [title]="p.description">{{ p.description }}</span>
+                }
+              </td>
+              <td [attr.data-label]="'manage.col-status' | translate">
+                <span class="badge" [class.badge--published]="p.status === 'PUBLISHED'"
+                      [class.badge--draft]="p.status === 'DRAFT'">
+                  {{ (p.status === 'PUBLISHED' ? 'projects.published' : 'projects.draft') | translate }}
+                </span>
+              </td>
+              @if (session.isAdmin()) {
+                <td class="table__muted" [attr.data-label]="'manage.col-owner' | translate">{{ p.ownerName }}</td>
+              }
+              <td class="table__muted" [attr.data-label]="'manage.col-created' | translate">{{ date(p.createdAt) }}</td>
+              <td>
+                <a class="btn btn--soft btn--compact" [routerLink]="['/projects', p.id]">
+                  {{ 'manage.details' | translate }}
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</div>

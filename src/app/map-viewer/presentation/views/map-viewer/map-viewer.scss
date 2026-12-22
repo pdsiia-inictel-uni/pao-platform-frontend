@@ -1,6 +1,4 @@
-/* Orthophoto viewer.
-   The component takes all the height the application container gives it
-   (1fr row of the grid of App). */
+/* Orthophoto viewer. */
 
 :host {
   display: block;
@@ -8,8 +6,6 @@
   min-height: 0;
 }
 
-/* Management panel on the LEFT and map on the right: first it is read which
-   project and which layer, and then the territory. */
 .viewer {
   position: relative;
   display: grid;
@@ -96,24 +92,25 @@
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(28, 25, 23, 0.9);
   color: #fff;
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-lg);
-  font-size: 12.5px;
-  font-weight: 500;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
   max-width: calc(100% - 24px);
 }
 
 .mode-notice app-icon { font-size: 17px; }
 
 /* ── Coordinates ──────────────────────────────────────────────────────────── */
+/* It leaves the bottom right corner to the «i» of the map attribution. */
 .coordinates {
   position: absolute;
-  right: 12px;
+  right: 40px;
   bottom: 12px;
   z-index: 5;
-  max-width: calc(100% - 24px);
+  max-width: calc(100% - 52px);
 }
 
 /* ── Management panel ─────────────────────────────────────────────────────── */
@@ -136,14 +133,57 @@
   transform: translateX(-100%);
 }
 
+/* Edge control of the panel (wide screens) */
+.panel-toggle {
+  position: absolute;
+  top: 50%;
+  left: var(--panel-w);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 18px;
+  color: var(--texto-secundario);
+  background: var(--blanco);
+  border: 1px solid var(--gris-300);
+  border-radius: 50%;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: left .25s ease, transform .25s ease, background .15s, color .15s, border-color .15s;
+}
+
+.panel-toggle::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
+
+.panel-toggle:hover {
+  color: var(--blanco);
+  background: var(--marca-700);
+  border-color: var(--marca-700);
+  box-shadow: var(--shadow-lg);
+}
+
+.panel-toggle:focus-visible { outline: 2px solid var(--marca-600); outline-offset: 3px; }
+
+.viewer--panel-closed .panel-toggle {
+  left: 0;
+  width: 28px;
+  height: 44px;
+  border-left: 0;
+  border-radius: 0 var(--radio-md) var(--radio-md) 0;
+  transform: translate(0, -50%);
+}
+
+.viewer--panel-closed .panel-toggle::before { border-radius: 0; }
+
 /* Only in the drawer (tablet/phone): header with the close button. */
 .side__mobile-header { display: none; }
 
 .backdrop { display: none; }
 
-/* ── Project tabs ──
-   Stuck to the top while scrolling: the user always sees where they are and
-   can jump between sections without going back to the top of the panel. */
+/* Project tabs */
 .tabs {
   position: sticky;
   top: 0;
@@ -164,8 +204,8 @@
   min-height: 42px;
   padding: 0 6px;
   font: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
   color: var(--muted);
   background: transparent;
   border: 0;
@@ -189,7 +229,7 @@
 .tab__count {
   min-width: 16px;
   padding: 0 4px;
-  font-size: 10.5px;
+  font-size: var(--texto-xs);
   line-height: 16px;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -220,7 +260,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--texto-xs);
   line-height: 1.4;
   color: var(--muted);
 }
@@ -231,11 +271,7 @@
   color: var(--pri);
 }
 
-/* ── Chat ─────────────────────────────────────────────────────────────────
-   Anchored at the bottom right of the MAP AREA, above the coordinate bar.
-   When the side panel folds the map widens and the button moves with its
-   edge, which is where it is expected.
-*/
+/* Chat */
 .floating-chat {
   position: absolute;
   right: 12px;
@@ -254,14 +290,14 @@
   gap: 8px;
   padding: 11px 18px;
   font: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
   color: #fff;
   cursor: pointer;
   border: 0;
   border-radius: var(--radius-full);
   background: var(--pri);
-  box-shadow: 0 6px 20px rgba(0, 87, 168, 0.35);
+  box-shadow: 0 6px 20px rgba(15, 109, 122, 0.3);
   transition: transform 0.15s ease, background 0.15s ease;
 }
 
@@ -274,9 +310,7 @@
 
 .chat-fab:active { transform: translateY(0); }
 
-/* Without a processed report there is nothing to ask. The button is still a
-   button —pressing it explains what is missing—, but it does not invite like
-   the active one. */
+/* Without a processed report there is nothing to ask. */
 .chat-fab--locked {
   color: var(--ink-secondary);
   background: var(--card);
@@ -290,8 +324,7 @@
   transform: none;
 }
 
-/* Green dot: there is at least one flight with a report, so there is something
-   to ask. Without it, the button invites the same when there is nothing to answer. */
+/* Green dot: there is at least one flight with a report, so there is something to ask. */
 .chat-fab__dot {
   width: 8px;
   height: 8px;
@@ -307,17 +340,21 @@
 
 /* ── Responsive ─────────────────────────────────────────────────────────── */
 
-/* Tablet: the panel becomes a drawer over the map. The map keeps the whole
-   width —it is the content— and the panel opens when needed. */
+/* Tablet: the panel becomes a drawer over the map. */
+/* The drawer control of the toolbar is for tablet and phone only. */
+@media (min-width: 1024px) {
+  .tools__drawer { display: none; }
+}
+
 @media (max-width: 1023.98px) {
+  .panel-toggle { display: none; }
+
   .viewer,
   .viewer--panel-closed {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "map";
   }
 
-  /* Above the chat button and the map tools (z 30): the open drawer is the
-     only thing being interacted with. */
   .side {
     position: absolute;
     inset: 0 auto 0 0;
@@ -340,11 +377,9 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
+    font-size: var(--texto-sm);
+    font-weight: var(--peso-seminegrita);
+    color: var(--ink-secondary);
   }
 
   .side__brand app-icon { font-size: 16px; color: var(--pri); }
@@ -358,20 +393,18 @@
     animation: fade-in 0.2s ease;
   }
 
-  .coordinates { bottom: 8px; right: 8px; }
+  .coordinates { bottom: 8px; right: 36px; }
 }
 
-/* Phone: the drawer takes the whole width; the tabs show only icon and count
-   if they do not fit, and the floating controls get 44 px touch targets. */
 @media (max-width: 639.98px) {
   .side { width: 100%; }
 
-  .tab { flex-direction: column; gap: 1px; min-height: 52px; font-size: 11px; }
+  .tab { flex-direction: column; gap: 1px; min-height: 52px; font-size: var(--texto-xs); }
 
   .tools { top: 8px; right: 8px; }
   .tool { width: 40px; height: 40px; }
 
-  .coordinates { left: 8px; right: 8px; bottom: 8px; }
+  .coordinates { left: 8px; right: 36px; bottom: 8px; max-width: none; }
   .floating-chat { right: 8px; left: 8px; bottom: 56px; }
   .chat-fab { padding: 12px 16px; }
 }
@@ -379,6 +412,6 @@
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .viewer, .side { transition: none; }
+  .viewer, .side, .panel-toggle { transition: none; }
   .backdrop { animation: none; }
 }

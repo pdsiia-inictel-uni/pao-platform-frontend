@@ -3,10 +3,6 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { LANGUAGES, Language, rememberLanguage, supportedLanguage } from '../../../infrastructure/i18n/language';
 
-/**
- * Switches the active language of the interface (and of the backend messages,
- * which follow it through `Accept-Language`).
- */
 @Component({
   selector: 'app-language-switcher',
   imports: [TranslatePipe],
@@ -29,8 +25,8 @@ import { LANGUAGES, Language, rememberLanguage, supportedLanguage } from '../../
     .switcher {
       display: inline-flex;
       padding: 2px;
-      background: var(--bg-alt);
-      border: 1px solid var(--border);
+      background: var(--gris-50);
+      border: 1px solid var(--gris-200);
       border-radius: var(--radius-full);
     }
 
@@ -38,8 +34,8 @@ import { LANGUAGES, Language, rememberLanguage, supportedLanguage } from '../../
       min-width: 34px;
       padding: 4px 8px;
       font: inherit;
-      font-size: 11.5px;
-      font-weight: 700;
+      font-size: var(--texto-xs);
+      font-weight: var(--peso-seminegrita);
       letter-spacing: 0.04em;
       color: var(--muted);
       background: transparent;
@@ -49,12 +45,14 @@ import { LANGUAGES, Language, rememberLanguage, supportedLanguage } from '../../
       transition: background var(--transition), color var(--transition);
     }
 
-    .switcher__option:hover { color: var(--ink); }
+    .switcher__option:hover { color: var(--marca-700); }
 
+    /* The language in use: a white chip lifted from the track, in teal. */
     .switcher__option--active,
     .switcher__option--active:hover {
-      color: #fff;
-      background: var(--pri);
+      color: var(--marca-600);
+      background: var(--blanco);
+      box-shadow: 0 1px 2px rgba(28, 25, 23, .08), 0 0 0 1px var(--marca-100);
     }
   `,
 })

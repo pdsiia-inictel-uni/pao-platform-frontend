@@ -1,0 +1,49 @@
+:host { display: block; }
+
+/* ── From the photo to the map: three figures read left to right ── */
+.journey {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  list-style: none;
+}
+
+.stage { display: flex; flex-direction: column; gap: 18px; }
+
+.stage__figure {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  background: var(--canopy);
+  box-shadow: var(--shadow-md);
+}
+
+/* The map: the ground goes quiet and every palm is a point of its species. */
+.ground { fill: #E4ECE8; }
+.point { stroke: #fff; stroke-width: 5; }
+
+.halo { fill: none; stroke: rgba(255, 255, 255, .8); stroke-width: 10; }
+.ring { fill: none; stroke-width: 5; }
+
+/* Numbered because they ARE a sequence. */
+.stage__text { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; }
+
+.stage__marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-weight: var(--peso-negrita);
+  color: var(--pri);
+  border: 3px solid var(--pri);
+  border-radius: 50%;
+}
+
+.stage__title { font-size: var(--texto-lg); }
+.stage__body { margin-top: 4px; font-size: var(--texto-base); color: var(--ink-secondary); }
+
+@media (max-width: 1023.98px) {
+  .journey { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+}

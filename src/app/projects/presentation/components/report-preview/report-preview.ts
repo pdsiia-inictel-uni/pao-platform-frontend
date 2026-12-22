@@ -16,21 +16,7 @@ import { formatDate, formatFigure, formatNumber } from '../../../../shared/infra
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/project.entity';
 
-/**
- * Preview of a PDF report BEFORE registering it.
- *
- * <p>The user sees the pages as they are in the PDF and, next to them, what the
- * system read from them: the flight, the figures of the summary —the unreadable
- * ones, marked as such— and the warnings. It is the moment to notice that the PDF
- * of another flight was chosen, before anything is registered.
- *
- * <p>Only when confirmed does the report belong to the flight; when it finishes
- * being extracted and indexed, the chat about the PDF is enabled.
- *
- * <p>The pages arrive as PNG rendered by the server: the CSP forbids embedding a
- * PDF viewer (`frame-src` and `object-src` set to `'none'`), and an image from
- * the same origin fits in `img-src 'self'` without opening anything.
- */
+/** Preview of a PDF report BEFORE registering it. */
 @Component({
   selector: 'app-report-preview',
   imports: [Icon, TranslatePipe],
@@ -186,8 +172,8 @@ import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/proj
                        background: var(--bg-alt); }
     .preview__icon { font-size: 26px; color: var(--danger); }
     .preview__titles { min-width: 0; }
-    .preview__header h2 { margin: 0; font-size: 1rem; }
-    .preview__file { margin: .1rem 0 0; font-size: .78rem; color: var(--muted);
+    .preview__header h2 { margin: 0; font-size: var(--texto-base); }
+    .preview__file { margin: .1rem 0 0; font-size: var(--texto-xs); color: var(--muted);
                      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .preview__body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -200,53 +186,52 @@ import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/proj
                     background: #f1f5f9; }
     .pages__frame img { display: block; width: 100%; height: auto; }
     .pages__nav { display: flex; align-items: center; justify-content: center; gap: .75rem; }
-    .pages__indicator { font-size: .8rem; color: var(--ink-secondary); }
+    .pages__indicator { font-size: var(--texto-sm); color: var(--ink-secondary); }
 
     .data { display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
     .data-card { padding: .7rem .8rem; border: 1px solid var(--border);
                  border-radius: var(--radius-sm); background: var(--card); }
-    .data-card h3 { margin: 0 0 .45rem; font-size: .72rem; font-weight: 700; color: var(--muted);
-                    text-transform: uppercase; letter-spacing: .06em; }
-    .flight__code { margin: 0 0 .35rem; font-size: .95rem; font-weight: 700; }
+    .data-card h3 { margin: 0 0 .45rem; font-size: var(--texto-sm); font-weight: var(--peso-seminegrita); color: var(--ink-secondary); }
+    .flight__code { margin: 0 0 .35rem; font-size: var(--texto-base); font-weight: var(--peso-seminegrita); }
 
     .pairs { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .7rem;
-             margin: 0; font-size: .8rem; }
+             margin: 0; font-size: var(--texto-sm); }
     .pairs dt { color: var(--muted); }
     .pairs dd { margin: 0; }
     .wrap { overflow-wrap: anywhere; }
 
     .counts { display: flex; flex-wrap: wrap; gap: .4rem .9rem; margin: 0; padding: 0;
-              list-style: none; font-size: .8rem; color: var(--ink-secondary); }
-    .counts strong { color: var(--ink); font-size: .95rem; }
+              list-style: none; font-size: var(--texto-sm); color: var(--ink-secondary); }
+    .counts strong { color: var(--ink); font-size: var(--texto-base); }
     .counts--ok strong { color: var(--success); }
     .counts--failed strong { color: var(--danger); }
 
-    .facts { width: 100%; border-collapse: collapse; font-size: .78rem; }
+    .facts { width: 100%; border-collapse: collapse; font-size: var(--texto-xs); }
     .facts th, .facts td { padding: .28rem .2rem; border-bottom: 1px solid var(--border);
                            text-align: left; vertical-align: top; }
-    .facts th { font-weight: 500; color: var(--ink-secondary); }
+    .facts th { font-weight: var(--peso-medio); color: var(--ink-secondary); }
     .facts td { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .facts tr:last-child th, .facts tr:last-child td { border-bottom: 0; }
     .facts--unreadable { background: rgba(217, 119, 6, .08); }
     .unreadable { display: inline-flex; align-items: center; gap: .25rem;
-                  color: #b45309; font-weight: 600; cursor: help; }
+                  color: #b45309; font-weight: var(--peso-seminegrita); cursor: help; }
 
     .list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column;
-            gap: .3rem; font-size: .78rem; }
+            gap: .3rem; font-size: var(--texto-xs); }
     .list__key { color: var(--muted); margin-right: .3rem; }
 
     .alert { display: flex; gap: .4rem; align-items: flex-start; margin: 0;
-             font-size: .78rem; line-height: 1.45; }
+             font-size: var(--texto-xs); line-height: 1.45; }
     .alert app-icon { flex: 0 0 auto; font-size: 16px; color: var(--warning); }
     .alert--info { padding: .5rem .65rem; border-radius: var(--radius-sm); background: var(--pri-bg); }
     .alert--info app-icon { color: var(--pri); }
     .alert--severe { padding: .6rem .7rem; border-radius: var(--radius-sm);
-                     background: var(--danger-bg); color: #991b1b; font-weight: 600; }
+                     background: var(--danger-bg); color: #991b1b; font-weight: var(--peso-seminegrita); }
     .alert--severe app-icon { color: var(--danger); }
 
     .preview__actions { display: flex; align-items: center; gap: .6rem; padding: .8rem 1.1rem;
                         border-top: 1px solid var(--border); background: var(--bg-alt); }
-    .preview__note { flex: 1 1 auto; margin: 0; font-size: .75rem; color: var(--muted); }
+    .preview__note { flex: 1 1 auto; margin: 0; font-size: var(--texto-xs); color: var(--muted); }
     @media (max-width: 600px) {
       .preview__actions { flex-wrap: wrap; }
       .preview__note { flex-basis: 100%; }

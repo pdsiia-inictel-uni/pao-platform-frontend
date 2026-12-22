@@ -1,14 +1,8 @@
-/**
- * The project: the user's working folder.
- *
- * <p>It groups everything about one area —its flights, its reports and its
- * layers— and it is the only unit that is named and chosen. The flight exists
- * below it but is deduced from the PDF itself, so the user never types it.
- *
- * <p>Texts that come from the server (notes, warnings, summaries) are already
- * written in the language of the interface: the request carries `Accept-Language`.
- */
+/** The project: the user's working folder. */
 import { Extent, ProductType, Representation } from '../../../catalog/domain/model/raster-layer.entity';
+
+/** DRAFT: seen only by its owner and the administrator, while it is prepared. */
+export type ProjectStatus = 'DRAFT' | 'PUBLISHED';
 
 export interface Project {
   readonly id: number;
@@ -16,14 +10,27 @@ export interface Project {
   readonly name: string;
   readonly description: string | null;
   readonly createdAt: string | null;
+  readonly status: ProjectStatus;
+  readonly publishedAt: string | null;
+  /** Who publishes it: the owner's name is public, their email is not. */
+  readonly ownerName: string | null;
+  /** The server's answer to «can the current user change it?»: the owner and the administrator. */
+  readonly canEdit: boolean;
   readonly flights: number;
   readonly withReport: number;
   readonly layers: number;
+  /** Vector layers (KML): points, lines and polygons. Counted apart from the rasters. */
+  readonly vectorLayers: number;
 }
 
 export interface CreateProject {
   readonly name: string;
   readonly description?: string;
+}
+
+/** Name and description of an existing project; its URL identifier stays. */
+export interface UpdateProject extends CreateProject {
+  readonly id: number;
 }
 
 /** Result of uploading the report, the layer, or both at once. */
@@ -41,6 +48,10 @@ export interface ProjectUpload {
   readonly layer: {
     readonly slug: string;
     readonly title: string | null;
+    /** `RASTER` (GeoTIFF/KMZ, in GeoServer) or `VECTOR` (KML, in PostGIS). */
+    readonly kind: 'RASTER' | 'VECTOR';
+    /** Only for a vector layer: how many features it brought. */
+    readonly features?: number;
     readonly warnings: readonly string[];
   } | null;
   readonly notes: readonly string[];
@@ -50,6 +61,7 @@ export interface ProjectUpload {
 export interface ProjectDeletion {
   readonly deleted: boolean;
   readonly withdrawnLayers: number;
+  readonly vectorLayers: number;
   readonly flights: number;
   readonly reports: number;
   readonly deletedPdfs: number;
@@ -58,12 +70,7 @@ export interface ProjectDeletion {
   readonly message: string;
 }
 
-/**
- * A layer of the project, ready to be mounted on the map.
- *
- * <p>Same shape as the catalog `LayerSummary` on purpose: the viewer mounts them
- * with the same code and without a conditional branch telling them apart.
- */
+/** A layer of the project, ready to be mounted on the map. */
 export interface ProjectLayer {
   readonly slug: string;
   readonly title: string;
@@ -85,6 +92,27 @@ export interface ProjectLayer {
   readonly dataType: string;
 }
 
+/** A vector layer of the project (KML): points, lines and polygons. */
+export interface VectorLayer {
+  readonly slug: string;
+  readonly title: string;
+  readonly kind: 'VECTOR';
+  readonly featureCount: number;
+  readonly pointCount: number;
+  readonly lineCount: number;
+  readonly polygonCount: number;
+  readonly extent: Extent;
+  readonly createdAt: string;
+  readonly featuresUrl: string;
+}
+
+/** Properties of a feature of a vector layer, as the server sends them. */
+export interface VectorFeatureProperties {
+  readonly name: string | null;
+  readonly description: string | null;
+  readonly attributes: Readonly<Record<string, string>>;
+}
+
 export type ChatStateCode = 'AVAILABLE' | 'PROCESSING' | 'NO_REPORT' | 'ERROR' | 'UNAVAILABLE';
 
 export interface ChatState {
@@ -93,12 +121,7 @@ export interface ChatState {
   readonly message: string;
 }
 
-/**
- * Card of the project: where it is, what it has and whether there is a chat.
- *
- * <p>It replaces the chat when the project only has images: it is read without
- * asking anything, and it says explicitly what is missing to have a chat.
- */
+/** Card of the project: where it is, what it has and whether there is a chat. */
 export interface ProjectSummary {
   readonly projectId: number;
   readonly name: string;
@@ -129,14 +152,6 @@ export interface ProjectSummary {
   readonly text: string;
 }
 
-/** The same summary in prose, written by the local model if it passes the verification. */
-export interface ProjectNarrative {
-  readonly text: string;
-  /** `MODEL` or `SYSTEM`. */
-  readonly author: string;
-  readonly verified: boolean;
-  readonly reason: string | null;
-}
 
 /** A figure of the report, as read from the PDF. */
 export interface ReportFact {
@@ -149,13 +164,7 @@ export interface ReportFact {
   readonly rawText: string | null;
 }
 
-/**
- * Preview of a PDF report NOT confirmed yet.
- *
- * <p>The server keeps it in a waiting area and reads it completely, but
- * registers nothing: no flight, no data, no index. Only when confirmed does it
- * become the report of the flight and, once processed, the chat is enabled.
- */
+/** Preview of a PDF report NOT confirmed yet. */
 export interface ReportPreview {
   readonly token: string;
   readonly fileName: string;

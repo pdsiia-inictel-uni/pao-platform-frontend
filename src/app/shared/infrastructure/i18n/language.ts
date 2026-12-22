@@ -15,14 +15,7 @@ export function supportedLanguage(tag: string | null | undefined): Language {
   return (LANGUAGES as readonly string[]).includes(primary) ? (primary as Language) : DEFAULT_LANGUAGE;
 }
 
-/**
- * Language at startup: the one the person chose last time or, the first time,
- * the one of the browser.
- *
- * <p>The choice is a per-browser convenience, so it lives in `localStorage`. It
- * can be unavailable (private mode, blocked storage): then the browser language
- * is used and nothing breaks.
- */
+/** Language at startup: the one the person chose last time or, the first time, the one of the browser. */
 export function initialLanguage(): Language {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -43,10 +36,6 @@ export function rememberLanguage(language: Language): void {
   }
 }
 
-/**
- * Applies the initial language and keeps `<html lang>` in sync, so screen
- * readers and the browser hyphenation use the right language.
- */
 export function initializeLanguage(): void {
   const translate = inject(TranslateService);
   const document = inject(DOCUMENT);

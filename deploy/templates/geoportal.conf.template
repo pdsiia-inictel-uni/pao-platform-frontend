@@ -1,0 +1,102 @@
+# Nginx: the only public entry point. The backend and GeoServer stay internal.
+# ${GEOPORTAL_*} values come from the container environment (see .env.production.example).
+
+limit_req_zone  $binary_remote_addr zone=api:10m     rate=10r/s;
+limit_req_zone  $binary_remote_addr zone=uploads:10m rate=6r/m;
+limit_conn_zone $binary_remote_addr zone=connections:10m;
+
+map $sent_http_content_type $static_cache {
+    default                      "no-cache";
+    ~image/                      "public, max-age=2592000, immutable";
+    ~font/                       "public, max-age=2592000, immutable";
+    ~application/javascript      "public, max-age=31536000, immutable";
+    ~text/css                    "public, max-age=31536000, immutable";
+}
+
+server {
+    listen 80;
+    server_name ${GEOPORTAL_SERVER_NAME};
+
+    root  /usr/share/nginx/html;
+    index index.html;
+
+    server_tokens off;
+    client_max_body_size 1m;
+    limit_conn connections 24;
+
+    gzip              on;
+    gzip_vary         on;
+    gzip_min_length   1024;
+    gzip_proxied      any;
+    gzip_types        text/plain text/css application/javascript application/json
+                      image/svg+xml application/manifest+json;
+
+    include /etc/nginx/conf.d/security-headers.inc;
+
+    # Raster/KML uploads: the only large bodies.
+    location ~ ^/api/v1/projects/[0-9]+/uploads$ {
+        limit_req zone=uploads burst=3 nodelay;
+        client_max_body_size ${GEOPORTAL_UPLOAD_MAX_BODY};
+        client_body_buffer_size 1m;
+        client_body_timeout 300s;
+        proxy_read_timeout    300s;
+        proxy_send_timeout    300s;
+        proxy_request_buffering on;
+        proxy_pass ${GEOPORTAL_BACKEND_URL};
+        include /etc/nginx/conf.d/proxy-common.inc;
+    }
+
+    # PDF preview.
+    location ~ ^/api/v1/projects/[0-9]+/reports/previews$ {
+        limit_req zone=uploads burst=3 nodelay;
+        client_max_body_size ${GEOPORTAL_REPORT_MAX_BODY};
+        proxy_pass ${GEOPORTAL_BACKEND_URL};
+        include /etc/nginx/conf.d/proxy-common.inc;
+    }
+
+    # Chat answers stream (SSE): no buffering.
+    location ~ ^/api/v1/projects/[0-9]+/flights/[0-9]+/chat$ {
+        limit_req zone=api burst=20 nodelay;
+        proxy_buffering    off;
+        proxy_read_timeout 200s;
+        proxy_pass ${GEOPORTAL_BACKEND_URL};
+        include /etc/nginx/conf.d/proxy-common.inc;
+    }
+
+    location /api/ {
+        limit_req zone=api burst=20 nodelay;
+        proxy_pass ${GEOPORTAL_BACKEND_URL};
+        include /etc/nginx/conf.d/proxy-common.inc;
+    }
+
+    # GeoServer: only WMS reaches the outside, never its console or REST API.
+    location ^~ /geoserver/web  { return 404; }
+    location ^~ /geoserver/rest { return 404; }
+    location ^~ /geoserver/j_spring_security_check { return 404; }
+    location ^~ /geoserver/gwc/rest { return 404; }
+
+    location /geoserver/ {
+        limit_req zone=api burst=40 nodelay;
+        proxy_pass ${GEOPORTAL_GEOSERVER_URL};
+        include /etc/nginx/conf.d/proxy-common.inc;
+        add_header Cache-Control "public, max-age=3600";
+        include /etc/nginx/conf.d/security-headers.inc;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control $static_cache;
+        include /etc/nginx/conf.d/security-headers.inc;
+    }
+
+    # A fresh CSP nonce per response.
+    location = /index.html {
+        sub_filter 'geoportal-csp-nonce' '$request_id';
+        sub_filter_once off;
+        add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+        include /etc/nginx/conf.d/security-headers.inc;
+    }
+
+    location ~ /\. { deny all; }
+    location ~ ~$  { deny all; }
+}

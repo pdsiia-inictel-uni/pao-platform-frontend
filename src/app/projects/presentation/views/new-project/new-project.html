@@ -1,0 +1,161 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>{{ 'publish.title' | translate }}</h1>
+    </div>
+    @if (!started()) {
+      <a routerLink="/viewer" class="btn btn--soft btn--compact">
+        <app-icon name="arrow_back" /> {{ 'common.cancel' | translate }}
+      </a>
+    }
+  </header>
+
+  <!-- Everything on one page: data, files and who sees it. -->
+  <form class="sheet" (submit)="$event.preventDefault(); submit()" novalidate>
+    <!-- While it is sent nothing is edited: the whole form is locked at once. -->
+    <fieldset class="lock" [disabled]="started()">
+    <section class="group" aria-labelledby="np-details-title">
+      <h2 id="np-details-title">{{ 'publish.details-title' | translate }}</h2>
+
+      <div class="text-field">
+        <label for="np-name">{{ 'projects.name' | translate }}<span class="field__required" aria-hidden="true">*</span></label>
+        <input #nameField id="np-name" type="text" name="name" [(ngModel)]="name" maxlength="120" placeholder=" "
+               autocomplete="off" required [attr.aria-invalid]="!!nameError()"
+               [attr.aria-describedby]="nameError() ? 'np-name-error' : null" />
+        <span class="field-foot">
+          @if (nameError(); as e) {
+            <span id="np-name-error" class="text-field__error">{{ e }}</span>
+          }
+          <span class="field-count">{{ name.length }}/120</span>
+        </span>
+      </div>
+
+      <div class="text-field">
+        <label for="np-description">{{ 'projects.description' | translate }}
+          <span class="text-field__hint">({{ 'common.optional' | translate }})</span></label>
+        <textarea id="np-description" name="description" [(ngModel)]="description" rows="3" maxlength="2000"
+                  placeholder=" "></textarea>
+      </div>
+    </section>
+
+    <section class="group" aria-labelledby="np-files-title">
+      <h2 id="np-files-title">{{ 'publish.files-title' | translate }}</h2>
+
+      @for (kind of ['layer', 'report']; track kind) {
+        @let file = kind === 'layer' ? layer() : report();
+        @let error = kind === 'layer' ? layerError() : reportError();
+        <div class="field" [class.field--invalid]="error">
+          <span class="field__label" [id]="'np-' + kind + '-label'">
+            <span>{{ 'publish.' + kind + '-label' | translate }}
+              @if (kind === 'report') { <em>({{ 'common.optional' | translate }})</em> }
+            </span>
+          </span>
+
+          @if (file) {
+            <div class="chosen">
+              <span class="chosen__icon" [class.chosen__icon--pdf]="kind === 'report'">
+                <app-icon [name]="kind === 'layer' ? 'place' : 'picture_as_pdf'" />
+              </span>
+              <span class="chosen__data">
+                <span class="chosen__name" [title]="file.name">{{ file.name }}</span>
+                <span class="chosen__size">{{ size(file) }}</span>
+              </span>
+              <label class="btn btn--soft btn--compact">
+                <input class="visually-hidden" type="file"
+                       [accept]="kind === 'layer' ? layerAccept : 'application/pdf,.pdf'"
+                       (change)="onPicked($any(kind), $event)" />
+                {{ 'publish.change' | translate }}
+              </label>
+              <button type="button" class="btn-icon btn-icon--danger"
+                      [title]="'publish.remove' | translate" (click)="remove($any(kind))">
+                <app-icon name="close" [label]="'publish.remove' | translate" />
+              </button>
+            </div>
+          } @else {
+            <label class="drop" [class.drop--active]="dragging() === kind"
+                   (dragover)="onDragOver($any(kind), $event)" (dragleave)="dragging.set(null)"
+                   (drop)="onDrop($any(kind), $event)">
+              <input class="visually-hidden" type="file"
+                     [accept]="kind === 'layer' ? layerAccept : 'application/pdf,.pdf'"
+                     [attr.aria-labelledby]="'np-' + kind + '-label'"
+                     (change)="onPicked($any(kind), $event)" />
+              <span class="drop__icon"><app-icon name="upload_file" /></span>
+              <span class="drop__text">
+                <strong>{{ 'publish.choose-' + kind | translate }}</strong>
+                <span>{{ 'publish.drop' | translate }}</span>
+              </span>
+            </label>
+          }
+          @if (error) {
+            <span class="field__error" role="alert">{{ error }}</span>
+          }
+        </div>
+      }
+
+      @if (filesError(); as e) {
+        <p class="form-alert" role="alert"><app-icon name="error_outline" /> {{ e }}</p>
+      }
+    </section>
+
+    <section class="group">
+      <fieldset class="choice">
+        <legend class="group__title">{{ 'publish.visibility' | translate }}</legend>
+        @for (option of ['published', 'draft']; track option) {
+          <label class="option" [class.option--checked]="visibility() === option">
+            <input type="radio" name="visibility" [value]="option"
+                   [checked]="visibility() === option" (change)="visibility.set($any(option))" />
+            <span class="option__text">
+              <strong>{{ 'publish.' + option + '-option' | translate }}</strong>
+              <span>{{ 'publish.' + option + '-hint' | translate }}</span>
+            </span>
+          </label>
+        }
+      </fieldset>
+    </section>
+
+    </fieldset>
+
+    @if (failure(); as message) {
+      <div class="form-alert" role="alert">
+        <app-icon name="error_outline" />
+        <span>{{ message }} {{ 'publish.draft-left' | translate }}</span>
+      </div>
+    }
+
+    <div class="actions">
+      @if (failure()) {
+        <button type="button" class="btn btn--soft" (click)="openInViewer()">
+          <app-icon name="map" /> {{ 'publish.open-viewer' | translate }}
+        </button>
+        <button type="button" class="btn btn--primary" (click)="retry()">
+          <app-icon name="refresh" /> {{ 'publish.retry' | translate }}
+        </button>
+      } @else {
+        <button type="submit" class="btn btn--primary" [disabled]="started()">
+          <app-icon [name]="started() ? 'hourglass_empty' : visibility() === 'published' ? 'public' : 'lock'" />
+          {{ (started() ? 'publish.working' : visibility() === 'published' ? 'publish.submit-published' : 'publish.submit-draft') | translate }}
+        </button>
+      }
+    </div>
+  </form>
+
+  <!-- One last check before anything is sent. -->
+  <app-confirmation-dialog
+    [open]="confirming()"
+    [title]="(visibility() === 'published' ? 'publish.confirm-published-title' : 'publish.confirm-draft-title') | translate"
+    [message]="(visibility() === 'published' ? 'publish.confirm-published-text' : 'publish.confirm-draft-text') | translate: { name: name.trim() }"
+    [confirmText]="(visibility() === 'published' ? 'publish.submit-published' : 'publish.submit-draft') | translate"
+    (confirm)="start()"
+    (cancel)="confirming.set(false)"
+  />
+</div>
+
+@if (preview(); as p) {
+  <app-report-preview
+    [preview]="p"
+    [pageUrl]="previewPageUrl"
+    [confirming]="confirmingPreview()"
+    (confirm)="confirmReport()"
+    (discard)="discardReport()"
+  />
+}

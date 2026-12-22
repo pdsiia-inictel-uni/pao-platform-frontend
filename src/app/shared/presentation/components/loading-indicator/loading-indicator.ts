@@ -20,7 +20,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       gap: 10px;
       padding: 16px;
       color: var(--muted);
-      font-size: 13px;
+      font-size: var(--texto-sm);
     }
 
     .spinner {

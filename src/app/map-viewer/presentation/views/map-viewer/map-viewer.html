@@ -1,13 +1,6 @@
 <div class="viewer" [class.viewer--panel-closed]="!sidePanelOpen()">
 
-  <!-- ══ Management panel (left) ══════════════════════════════════════════
-       The project is the first thing to decide: layers, points and chat hang
-       from it. With a project open, its content is organized in tabs so that
-       every task has its place.
-
-       ≥ 1024 px it is a fixed column sharing the screen with the map; below,
-       a drawer opening over the map, closed with Esc or the backdrop.
-  ═══════════════════════════════════════════════════════════════════════ -->
+  <!-- Management panel (left) -->
   @if (sidePanelOpen()) {
     <div class="backdrop" aria-hidden="true" (click)="closePanelIfFloating()"></div>
   }
@@ -26,18 +19,15 @@
     <app-project-panel
       [projects]="projects()"
       [loading]="loadingProjects()"
-      [saving]="creatingProject()"
-      [deleting]="deletingProject()"
+      [canCreate]="session.canPublish()"
       (open)="openProject($event)"
       (close)="closeProject()"
-      (createProject)="onCreateProject($event)"
-      (deleteProject)="onDeleteProject($event)"
     />
 
     @if (activeProject.project()) {
       <div class="tabs" role="tablist" [attr.aria-label]="'viewer.sections' | translate"
            (keydown)="onTabsKeydown($event)">
-        @for (t of tabs; track t.id) {
+        @for (t of tabs(); track t.id) {
           <button type="button" role="tab" class="tab"
                   [id]="'tab-' + t.id"
                   [class.tab--active]="tab() === t.id"
@@ -57,26 +47,31 @@
       <div class="side__content" role="tabpanel"
            [id]="'tabpanel-' + tab()" [attr.aria-labelledby]="'tab-' + tab()">
         @switch (tab()) {
-          @case ('summary') {
-            <!-- In a project without a report it is the only thing answering «what is this?». -->
-            <app-project-summary
-              [summary]="summary()"
-              [narrative]="narrative()"
-              [loadingNarrative]="loadingNarrative()"
-              (fit)="fitProject()"
-            />
-          }
           @case ('layers') {
             <app-layer-selector
               [layers]="layers()"
               [loading]="loadingLayers()"
               [activeSlug]="activeLayer()?.slug ?? null"
+              [opacity]="rasterOpacity()"
+              (opacityChange)="onRasterOpacity($event)"
+              [vectorLayers]="vectorLayers()"
+              [visibleVectors]="visibleVectors()"
+              [vectorSpecies]="vectorSpecies()"
+              [hiddenSpecies]="hiddenSpecies()"
               (select)="onLayerSelected($event)"
+              (toggleVector)="onToggleVector($event)"
+              (toggleSpecies)="onToggleSpecies($event)"
+              (resetPalms)="onResetPalms($event)"
             />
+            @if (editable()) {
+              <app-project-upload
+                [uploading]="uploadingToProject()"
+                [open]="uploadOpen()"
+                (upload)="onUploadToProject($event)"
+              />
+            }
           }
           @case ('flights') {
-            <!-- The points are read OVER the layer: the layer is the ground and the
-                 points what the processing managed to measure on it. -->
             <app-flight-selector
               [flights]="flights()"
               [loading]="loadingFlights()"
@@ -84,6 +79,7 @@
               [totalPoints]="totalPoints()"
               [failed]="failedImages()"
               [uploading]="uploadingReport()"
+              [editable]="editable()"
               (select)="onFlightSelected($event)"
               (uploadReport)="onUploadReport($event)"
             />
@@ -92,16 +88,10 @@
                 [validation]="validation()"
                 [layers]="layers()"
                 [linking]="linkingLayer()"
+                [editable]="editable()"
                 (link)="onLinkLayer($event)"
               />
             }
-          }
-          @case ('upload') {
-            <app-project-upload
-              [uploading]="uploadingToProject()"
-              [open]="true"
-              (upload)="onUploadToProject($event)"
-            />
           }
         }
       </div>
@@ -136,22 +126,22 @@
     }
   </aside>
 
+  <button type="button" class="panel-toggle"
+          aria-controls="management-panel"
+          [attr.aria-expanded]="sidePanelOpen()"
+          [attr.aria-label]="(sidePanelOpen() ? 'viewer.hide-panel' : 'viewer.show-panel') | translate"
+          [title]="(sidePanelOpen() ? 'viewer.hide-panel-title' : 'viewer.show-panel') | translate"
+          (click)="toggleSidePanel()">
+    <app-icon [name]="sidePanelOpen() ? 'chevron_left' : 'chevron_right'" />
+  </button>
+
   <!-- ══ Map ═══════════════════════════════════════════════════════════════ -->
   <div class="map">
-    <!--
-      OpenLayers mounts its canvas inside this container. It is referenced with
-      viewChild and its native element is passed: it is never looked up by id nor
-      is the DOM manipulated from outside the component.
-    -->
+    <!-- OpenLayers mounts its canvas inside this container. -->
     <div #mapContainer class="map__canvas" role="application"
          [attr.aria-label]="'viewer.map' | translate"></div>
 
-    <!-- ══ Floating panels ═════════════════════════════════════════════════
-         Angular renders them here, with their bindings, and MapService takes
-         their host element and puts it into an ol/Overlay. That is why they
-         stay anchored to their coordinate while zooming and panning without a
-         single line of hand built HTML.
-    ═══════════════════════════════════════════════════════════════════════ -->
+    <!-- Floating panels -->
     @if (activeReading(); as reading) {
       <app-floating-pixel-panel
         #activePanel
@@ -190,6 +180,17 @@
         [lon]="selection.lon"
         [lat]="selection.lat"
         (close)="closeImage()"
+      />
+    }
+
+    <!-- Name, description and attributes of a KML feature, anchored like the rest. -->
+    @if (selectedFeature(); as feature) {
+      <app-vector-feature-panel
+        #featurePanel
+        [data]="feature.properties"
+        [slug]="feature.slug"
+        [layerTitle]="feature.layerTitle"
+        (close)="closeFeature()"
       />
     }
 
@@ -239,11 +240,12 @@
         <app-icon name="my_location" [label]="'viewer.tracking' | translate" />
       </button>
 
-      <span class="tools__separator" aria-hidden="true"></span>
+      <!-- Tablet and phone only: there the panel is a drawer over the map. -->
+      <span class="tools__separator tools__drawer" aria-hidden="true"></span>
 
       <button
         type="button"
-        class="tool"
+        class="tool tools__drawer"
         aria-controls="management-panel"
         [attr.aria-expanded]="sidePanelOpen()"
         [title]="(sidePanelOpen() ? 'viewer.hide-panel' : 'viewer.show-panel') | translate"
@@ -269,11 +271,7 @@
       <app-coordinate-bar [reading]="cursorReading()" />
     </div>
 
-    <!-- ══ Chat ════════════════════════════════════════════════════════════
-         Floating button always visible over the map, and the conversation as a
-         card anchored to it. It lives INSIDE the map area: outside it would
-         cover the footer of the side panel.
-    ═════════════════════════════════════════════════════════════════════ -->
+    <!-- Chat -->
     @if (activeProject.hasProject()) {
       <div class="floating-chat">
         @if (chatOpen()) {
@@ -287,11 +285,6 @@
             (flyTo)="flyToPoint($event)"
           />
         } @else {
-          <!--
-            A single button for both states: without a report it does not open
-            the chat but says what is missing. Disabling it would leave it mute
-            and out of the keyboard path, right when there is something to explain.
-          -->
           <button type="button" class="chat-fab" [class.chat-fab--locked]="!hasReports()"
                   [attr.aria-disabled]="!hasReports()"
                   [title]="hasReports() ? ('viewer.chat-title' | translate) : noChatReason()"

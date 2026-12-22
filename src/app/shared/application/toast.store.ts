@@ -9,13 +9,7 @@ export interface Toast {
   message: string;
 }
 
-/**
- * Global visual notifications (instead of `alert()`).
- *
- * <p>`errorMessage()` is coupled to the error contract of the backend
- * —{@code {message, details[]}}—, whose `message` already arrives in the language
- * of the interface (the request carries `Accept-Language`).
- */
+/** Global visual notifications (instead of `alert()`). */
 @Injectable({ providedIn: 'root' })
 export class ToastStore {
   private readonly translate = inject(TranslateService);

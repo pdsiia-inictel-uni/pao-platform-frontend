@@ -1,17 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/**
- * Local icon.
- *
- * <p>Wraps the CSS mask system (`.material-icons` + `.mi-*`, defined in
- * `src/fonts/fonts.css`). The SVGs are served from `assets/icons/`: no icon
- * travels through a CDN, so the interface looks the same with or without
- * internet access.
- *
- * <p>Accessibility: without `label` the icon is decorative and hidden from
- * screen readers; with it, it is announced as an image. It matters because
- * several controls of the viewer are icon-only.
- */
+/** Local icon. */
 @Component({
   selector: 'app-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,

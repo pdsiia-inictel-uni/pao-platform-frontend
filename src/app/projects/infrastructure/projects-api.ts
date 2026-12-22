@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -9,10 +9,11 @@ import {
   Project,
   ProjectDeletion,
   ProjectLayer,
-  ProjectNarrative,
   ProjectSummary,
   ProjectUpload,
   ReportPreview,
+  UpdateProject,
+  VectorLayer,
 } from '../domain/model/project.entity';
 
 @Injectable({ providedIn: 'root' })
@@ -24,8 +25,23 @@ export class ProjectsApi {
     return this.http.get<Project[]>(this.base);
   }
 
-  create(project: CreateProject): Observable<Project> {
-    return this.http.post<Project>(this.base, project);
+  create(project: CreateProject, context?: HttpContext): Observable<Project> {
+    return this.http.post<Project>(this.base, project, { context });
+  }
+
+  update(project: UpdateProject): Observable<Project> {
+    return this.http.put<Project>(`${this.base}/${project.id}`,
+                                  { name: project.name, description: project.description ?? null });
+  }
+
+  /** From now on everyone sees it, read only. */
+  publish(id: number, context?: HttpContext): Observable<Project> {
+    return this.http.put<Project>(`${this.base}/${id}/publication`, {}, { context });
+  }
+
+  /** Back to draft: only its owner and the administrator see it. */
+  unpublish(id: number): Observable<Project> {
+    return this.http.delete<Project>(`${this.base}/${id}/publication`);
   }
 
   /** Layers of THIS project, from the server. */
@@ -33,67 +49,47 @@ export class ProjectsApi {
     return this.http.get<ProjectLayer[]>(`${this.base}/${projectId}/layers`);
   }
 
-  /**
-   * Card of the project: location, layers, area and chat state.
-   *
-   * <p>It comes from the database in milliseconds. The prose version is asked
-   * separately because it goes through the language model and takes seconds: if
-   * they were a single request, the card would take as long as the model.
-   */
+  /** Vector layers (KML) of THIS project: points, lines and polygons. */
+  getVectorLayers(projectId: number): Observable<VectorLayer[]> {
+    return this.http.get<VectorLayer[]>(`${this.base}/${projectId}/vector-layers`);
+  }
+
+  /** GeoJSON of a vector layer. */
+  vectorFeaturesUrl(projectId: number, slug: string): string {
+    return `${this.base}/${projectId}/vector-layers/${encodeURIComponent(slug)}/features.geojson`;
+  }
+
+  /** Card of the project: location, layers, area and chat state. */
   getSummary(projectId: number): Observable<ProjectSummary> {
     return this.http.get<ProjectSummary>(`${this.base}/${projectId}/summary`);
   }
 
-  /** The summary written by the local model, with its figures and places verified. */
-  getNarrative(projectId: number): Observable<ProjectNarrative> {
-    return this.http.get<ProjectNarrative>(`${this.base}/${projectId}/summary/narrative`);
-  }
-
-  /**
-   * Deletes the project with everything in it.
-   *
-   * <p>It answers with a body and not 204: the user has just confirmed a deletion
-   * and deserves to know what it took away —how many layers were also withdrawn
-   * from GeoServer—.
-   */
+  /** Deletes the project with everything in it. */
   delete(id: number): Observable<ProjectDeletion> {
     return this.http.delete<ProjectDeletion>(`${this.base}/${id}`);
   }
 
-  /**
-   * Uploads the report, the layer, or both at once.
-   *
-   * <p>No flight code is sent: it is written INSIDE the PDF and the server reads
-   * it from there.
-   */
+  /** Uploads the report, the layer, or both at once. */
   upload(projectId: number, report: File | null, layer: File | null,
-         type: ProductType = 'ORTHOMOSAIC'): Observable<ProjectUpload> {
+         type: ProductType = 'ORTHOMOSAIC', context?: HttpContext): Observable<ProjectUpload> {
     const body = new FormData();
     if (report) {
       body.append('report', report);
     }
     if (layer) {
       body.append('layer', layer);
-      // What the layer represents: the server cannot deduce it from the file —an
-      // RGB GeoTIFF can be an orthomosaic or a satellite scene— and both what is
-      // accepted and how it is painted depend on it.
       body.append('type', type);
     }
-    return this.http.post<ProjectUpload>(`${this.base}/${projectId}/uploads`, body);
+    return this.http.post<ProjectUpload>(`${this.base}/${projectId}/uploads`, body, { context });
   }
 
   // ── Preview of the PDF report ─────────────────────────────────────────────
 
-  /**
-   * Uploads the PDF to the waiting area and returns what the server read in it.
-   *
-   * <p>It registers nothing: the user reviews the pages and the figures and
-   * decides. A PDF without the report template is rejected here (400) and not kept.
-   */
-  createPreview(projectId: number, report: File): Observable<ReportPreview> {
+  /** Uploads the PDF to the waiting area and returns what the server read in it. */
+  createPreview(projectId: number, report: File, context?: HttpContext): Observable<ReportPreview> {
     const body = new FormData();
     body.append('report', report);
-    return this.http.post<ReportPreview>(`${this.base}/${projectId}/reports/previews`, body);
+    return this.http.post<ReportPreview>(`${this.base}/${projectId}/reports/previews`, body, { context });
   }
 
   /** Page N (from 1) rendered as PNG by the server: it fits in `img-src 'self'`. */
@@ -102,9 +98,9 @@ export class ProjectsApi {
   }
 
   /** Confirms the reviewed PDF: creates the flight if needed and starts extraction and indexing. */
-  confirmPreview(projectId: number, token: string): Observable<ProjectUpload> {
+  confirmPreview(projectId: number, token: string, context?: HttpContext): Observable<ProjectUpload> {
     return this.http.post<ProjectUpload>(
-      `${this.base}/${projectId}/reports/previews/${encodeURIComponent(token)}/confirm`, {});
+      `${this.base}/${projectId}/reports/previews/${encodeURIComponent(token)}/confirm`, {}, { context });
   }
 
   /** Discards the preview: the file is deleted without a trace. */

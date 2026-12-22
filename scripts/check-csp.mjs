@@ -1,19 +1,4 @@
 #!/usr/bin/env node
-/**
- * Checks that the production bundle and the declared policies comply with the
- * strict CSP of the geoportal:
- *
- *   script-src 'self'                without 'unsafe-inline' or 'unsafe-eval'
- *   style-src  'self' 'nonce-...'    without 'unsafe-inline'
- *
- * It runs after `ng build --configuration production` and turns into a build
- * error what would otherwise only be detected in the browser console
- * (typically: an app without CSS or a blank app).
- *
- * It is the mechanical guarantee of the CSP requirement: without it, compliance
- * would depend on nobody writing an onclick, a style="" or an 'unsafe-inline'
- * by mistake.
- */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -26,10 +11,7 @@ if (!existsSync(DIST)) {
   process.exit(1);
 }
 
-// ---- 1) index.html: no inline scripts or event attributes ----
-//
-// HTML comments are discarded BEFORE analysing: the browser does not run a
-// comment and it cannot violate the CSP.
+// 1) index.html: no inline scripts or event attributes
 const rawIndex = readFileSync(join(DIST, 'index.html'), 'utf8');
 const index = rawIndex.replace(/<!--[\s\S]*?-->/g, '');
 
@@ -62,8 +44,6 @@ if (/javascript:/i.test(index)) {
   errors.push('index.html contains a javascript: URL (blocked by the CSP).');
 }
 
-// Without the nonce, Angular injects the component styles in <style> without it
-// and the CSP blocks them: the application would show no component styles.
 if (!/<app-root\b[^>]*\bngCspNonce\s*=\s*["'][^"']+["']/i.test(index)) {
   errors.push('index.html does not declare ngCspNonce on <app-root>: style-src would block the component styles.');
 }
@@ -81,9 +61,7 @@ for (const f of bundles) {
   }
 }
 
-// ---- 3) stylesheets: remote origins ----
-// Icons and fonts must be served from the same origin. A remote url() in the
-// CSS would go unnoticed with network access and fail on an isolated network.
+// 3) stylesheets: remote origins
 const stylesheets = readdirSync(DIST).filter((f) => f.endsWith('.css'));
 for (const f of stylesheets) {
   const css = readFileSync(join(DIST, f), 'utf8');
@@ -92,11 +70,7 @@ for (const f of stylesheets) {
   }
 }
 
-// ---- 4) declared policies: none relaxes the CSP ----
-// There are two: the development server one (angular.json) and the Nginx one.
-// If either allowed 'unsafe-*', the guarantee of this script would be on paper
-// only. The header VALUE is analysed, not the whole file: the comments that
-// explain why there is no 'unsafe-inline' must not raise the alarm.
+// 4) declared policies: none relaxes the CSP
 const angular = JSON.parse(readFileSync('angular.json', 'utf8'));
 const nginx = readFileSync('deploy/security-headers.inc', 'utf8')
   .match(/^\s*add_header\s+Content-Security-Policy\s+"([^"]+)"/m);
@@ -126,8 +100,7 @@ if (!existsSync(iconsPath)) {
   }
 }
 
-// The translation catalogs are fetched at start-up: without them every text
-// would show its key.
+// The translation catalogs are fetched at start-up: without them every text would show its key.
 for (const language of ['en', 'es']) {
   if (!existsSync(join(DIST, 'i18n', `${language}.json`))) {
     errors.push(`i18n/${language}.json was not copied: the interface would show translation keys.`);

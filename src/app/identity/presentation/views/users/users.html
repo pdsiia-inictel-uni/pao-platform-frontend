@@ -1,0 +1,212 @@
+<div class="manage">
+  <header class="manage__head">
+    <h1>{{ 'users.title' | translate }}</h1>
+    <button type="button" class="btn btn--primary" (click)="openCreation()">
+      <app-icon name="add" /> {{ 'users.new' | translate }}
+    </button>
+  </header>
+
+  @if (loading()) {
+    <app-loading-indicator message="users.loading" />
+  } @else {
+    <div class="query">
+      <input type="search" [attr.aria-label]="'users.search' | translate"
+             [placeholder]="'users.search-placeholder' | translate"
+             [ngModel]="query()" (ngModelChange)="query.set($event)" autocomplete="off" />
+      <span class="query__count">{{ 'users.count' | translate: { count: publishers() } }}</span>
+    </div>
+
+    @if (visible().length === 0) {
+      <div class="empty-state">
+        <p class="empty-state__text">{{ 'users.no-match' | translate }}</p>
+        <button type="button" class="btn btn--soft btn--compact" (click)="query.set('')">
+          {{ 'projects.clear-filters' | translate }}
+        </button>
+      </div>
+    } @else {
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'users.col-person' | translate }}</th>
+            <th scope="col">{{ 'users.col-role' | translate }}</th>
+            <th scope="col">{{ 'users.col-projects' | translate }}</th>
+            <th scope="col">{{ 'users.col-account' | translate }}</th>
+            <th scope="col"><span class="visually-hidden">{{ 'manage.col-actions' | translate }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of visible(); track u.id) {
+            <tr>
+              <td>
+                <div class="who">
+                  <span class="who__avatar" aria-hidden="true">{{ initialsOf(u) }}</span>
+                  <span>
+                    <span class="table__main">{{ fullName(u) }}</span>
+                    <span class="table__sub">{{ u.email }}</span>
+                  </span>
+                </div>
+              </td>
+              <td [attr.data-label]="'users.col-role' | translate">
+                <span class="badge" [class.badge--admin]="u.role === 'ADMIN'" [class.badge--publisher]="u.role === 'PUBLISHER'">
+                  {{ (u.role === 'ADMIN' ? 'auth.role-admin' : 'auth.role-publisher') | translate }}
+                </span>
+              </td>
+              <td class="table__muted" [attr.data-label]="'users.col-projects' | translate">
+                {{ 'users.projects-short' | translate: { total: u.projects, published: u.publishedProjects } }}
+              </td>
+              <td [attr.data-label]="'users.col-account' | translate">
+                @if (u.mustChangePassword) {
+                  <span class="badge badge--pending">{{ 'users.temporary-pending' | translate }}</span>
+                } @else {
+                  <span class="badge badge--ok">{{ 'users.active' | translate }}</span>
+                }
+              </td>
+              <td>
+                <button type="button" class="btn btn--soft btn--compact" (click)="openCard(u)">
+                  {{ 'manage.details' | translate }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (publishers() === 0) {
+        <p class="hint">{{ 'users.none' | translate }}</p>
+      }
+    }
+  }
+</div>
+
+<!-- ══ Card of a person ══ -->
+@if (selected(); as u) {
+  <app-modal [open]="window() === 'card'" [title]="fullName(u)" [subtitle]="u.email" (closed)="closeAll()">
+    <dl class="attributes">
+      <div>
+        <dt>{{ 'users.col-role' | translate }}</dt>
+        <dd>{{ (u.role === 'ADMIN' ? 'auth.role-admin' : 'auth.role-publisher') | translate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'users.col-account' | translate }}</dt>
+        <dd>{{ (u.mustChangePassword ? 'users.temporary-pending' : 'users.active') | translate }}</dd>
+      </div>
+      <div><dt>{{ 'users.col-projects' | translate }}</dt><dd>{{ u.projects }}</dd></div>
+      <div><dt>{{ 'users.published' | translate }}</dt><dd>{{ u.publishedProjects }}</dd></div>
+    </dl>
+    @if (u.role === 'ADMIN') {
+      <p class="hint">{{ 'users.admin-note' | translate }}</p>
+    }
+
+    <ng-container actions>
+      @if (u.role === 'PUBLISHER') {
+        <button type="button" class="btn btn--soft actions-split delete-link" (click)="askDelete()">
+          <app-icon name="delete" /> {{ 'users.delete' | translate }}
+        </button>
+        <button type="button" class="btn btn--soft" (click)="window.set('reset')">
+          <app-icon name="vpn_key" /> {{ 'users.reset' | translate }}
+        </button>
+      }
+      <button type="button" class="btn btn--primary" (click)="closeAll()">{{ 'common.close' | translate }}</button>
+    </ng-container>
+  </app-modal>
+}
+
+<!-- ══ New publisher: form, then its confirmation ══ -->
+<app-modal [open]="window() === 'create'" [title]="'users.new' | translate" [subtitle]="'users.new-lead' | translate"
+           (closed)="closeAll()">
+  <form id="new-user" (submit)="reviewCreation($event)" novalidate>
+    @if (formError(); as e) {
+      <p class="form-alert" role="alert"><app-icon name="error_outline" /> {{ e }}</p>
+    }
+    <div class="text-field">
+      <label for="nu-first">{{ 'account.first-names' | translate }}</label>
+      <input placeholder=" " id="nu-first" type="text" name="firstNames" [(ngModel)]="firstNames" maxlength="100" autocomplete="off" />
+    </div>
+    <div class="text-field">
+      <label for="nu-last">{{ 'account.last-names' | translate }}</label>
+      <input placeholder=" " id="nu-last" type="text" name="lastNames" [(ngModel)]="lastNames" maxlength="100" autocomplete="off" />
+    </div>
+    <div class="text-field">
+      <label for="nu-email">{{ 'auth.email' | translate }}</label>
+      <input placeholder=" " id="nu-email" type="email" name="email" [(ngModel)]="email" maxlength="254" autocomplete="off" inputmode="email" />
+      <span class="text-field__hint">{{ 'users.email-hint' | translate }}</span>
+    </div>
+  </form>
+  <ng-container actions>
+    <button type="button" class="btn btn--soft" (click)="closeAll()">{{ 'common.cancel' | translate }}</button>
+    <button type="submit" form="new-user" class="btn btn--primary">{{ 'users.continue' | translate }}</button>
+  </ng-container>
+</app-modal>
+
+<app-modal [open]="window() === 'create-confirm'" [title]="'users.confirm-title' | translate"
+           [subtitle]="'users.confirm-lead' | translate" (closed)="backToForm()">
+  <dl class="attributes">
+    <div><dt>{{ 'account.first-names' | translate }}</dt><dd>{{ firstNames.trim() }}</dd></div>
+    <div><dt>{{ 'account.last-names' | translate }}</dt><dd>{{ lastNames.trim() }}</dd></div>
+    <div><dt>{{ 'auth.email' | translate }}</dt><dd>{{ email.trim() }}</dd></div>
+    <div><dt>{{ 'users.col-role' | translate }}</dt><dd>{{ 'auth.role-publisher' | translate }}</dd></div>
+  </dl>
+  <ng-container actions>
+    <button type="button" class="btn btn--soft" [disabled]="busy()" (click)="backToForm()">{{ 'common.cancel' | translate }}</button>
+    <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="create()">
+      {{ (busy() ? 'common.saving' : 'users.accept') | translate }}
+    </button>
+  </ng-container>
+</app-modal>
+
+<!-- ══ The temporary password, once ══ -->
+@if (issued(); as i) {
+  <app-modal [open]="window() === 'issued'"
+             [title]="(i.reason === 'created' ? 'users.issued-created' : 'users.issued-reset') | translate: { name: fullName(i.user) }"
+             (closed)="closeIssued()">
+    <p class="issued-lead">{{ 'users.issued-lead' | translate: { email: i.user.email } }}</p>
+    <div class="issued-code">
+      <span class="issued-code__value">{{ i.temporaryPassword }}</span>
+      <button type="button" class="btn btn--soft btn--compact" (click)="copy()">
+        <app-icon [name]="copied() ? 'check_circle' : 'content_copy'" />
+        {{ (copied() ? 'users.copied' : 'users.copy') | translate }}
+      </button>
+    </div>
+    <ng-container actions>
+      <button type="button" class="btn btn--primary" (click)="closeIssued()">{{ 'users.issued-dismiss' | translate }}</button>
+    </ng-container>
+  </app-modal>
+}
+
+<!-- ══ Confirmations: they replace the card while deciding ══ -->
+<app-confirmation-dialog
+  [open]="window() === 'reset'"
+  [title]="'users.reset-title' | translate"
+  [message]="message('users.reset-message')"
+  [confirmText]="'users.reset' | translate"
+  [busy]="busy()"
+  [busyText]="'common.saving' | translate"
+  (confirm)="reset()"
+  (cancel)="backToCard()"
+/>
+
+<app-confirmation-dialog
+  [open]="window() === 'delete'"
+  [title]="'users.delete-title' | translate"
+  [message]="message('users.delete-message')"
+  [confirmText]="'users.delete' | translate"
+  [dangerous]="true"
+  [busy]="busy()"
+  [blocked]="!canConfirmDelete()"
+  (confirm)="remove()"
+  (cancel)="backToCard()"
+>
+  @if (selected(); as u) {
+    <ul class="consequence-list">
+      <li>{{ 'users.consequence-account' | translate }}</li>
+      <li>{{ 'users.consequence-projects' | translate: { count: u.projects } }}</li>
+      <li>{{ 'users.consequence-files' | translate }}</li>
+    </ul>
+    <p class="confirm-email">{{ 'users.type-email-label' | translate: { email: u.email } }}</p>
+    <div class="text-field">
+      <label for="del-email">{{ 'auth.email' | translate }}</label>
+      <input placeholder=" " id="del-email" type="email" name="confirmEmail" [(ngModel)]="confirmEmail" autocomplete="off"
+             [attr.aria-invalid]="!!deleteError()" />
+      @if (deleteError(); as e) { <span class="text-field__error" role="alert">{{ e }}</span> }
+    </div>
+  }
+</app-confirmation-dialog>

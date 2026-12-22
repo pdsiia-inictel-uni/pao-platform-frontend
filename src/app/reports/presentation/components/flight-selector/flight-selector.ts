@@ -7,31 +7,13 @@ import { LoadingIndicator } from '../../../../shared/presentation/components/loa
 import { Flight } from '../../../domain/model/flight.entity';
 import { LEGEND } from '../../../infrastructure/results-layer.factory';
 
-/**
- * Flights of the project and legend of the results layer.
- *
- * <p><strong>One flight at a time.</strong> Two flights of the same area overlap
- * almost point by point on the ground, so overlaying them would produce a cloud
- * where it cannot be told which mark is which. Comparing versions is a question
- * —«did the coverage improve between v4 and v5?»— answered with figures, not by
- * stacking two layers.
- *
- * <p><strong>Flights without a report are listed anyway</strong>, disabled and with
- * their state. Hiding them would suggest they do not exist; showing them makes it
- * clear that they exist and that the PDF is missing.
- */
+/** Flights of the project and legend of the results layer. */
 @Component({
   selector: 'app-flight-selector',
   imports: [Icon, LoadingIndicator, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="panel-section" aria-labelledby="flights-title">
-      <header class="panel-section__header">
-        <h2 id="flights-title" class="panel-section__title">{{ 'flights.title' | translate }}</h2>
-        @if (!loading()) {
-          <span class="panel-section__count">{{ flights().length }}</span>
-        }
-      </header>
+    <section class="panel-section" [attr.aria-label]="'flights.title' | translate">
 
       @if (loading()) {
         <app-loading-indicator message="flights.loading" />
@@ -65,19 +47,18 @@ import { LEGEND } from '../../../infrastructure/results-layer.factory';
                 </span>
               </button>
 
-              <!--
-                The upload of the PDF lives NEXT to the flight. It is independent
-                of the layer: the PDF is optional and can be attached later.
-              -->
-              <label class="btn-icon" [title]="uploadKey(flight) | translate: { flight: flight.flightCode }">
-                <input class="visually-hidden" type="file" accept="application/pdf,.pdf"
-                       [attr.aria-label]="uploadKey(flight) | translate: { flight: flight.flightCode }"
-                       [disabled]="uploading() === flight.flightId"
-                       (change)="onFileChosen(flight, $event)" />
-                <app-icon [name]="uploading() === flight.flightId
-                    ? 'hourglass_empty'
-                    : (flight.reportStatus ? 'refresh' : 'upload_file')" />
-              </label>
+              <!-- The upload of the PDF lives NEXT to the flight. -->
+              @if (editable()) {
+                <label class="btn-icon" [title]="uploadKey(flight) | translate: { flight: flight.flightCode }">
+                  <input class="visually-hidden" type="file" accept="application/pdf,.pdf"
+                         [attr.aria-label]="uploadKey(flight) | translate: { flight: flight.flightCode }"
+                         [disabled]="uploading() === flight.flightId"
+                         (change)="onFileChosen(flight, $event)" />
+                  <app-icon [name]="uploading() === flight.flightId
+                      ? 'hourglass_empty'
+                      : (flight.reportStatus ? 'refresh' : 'upload_file')" />
+                </label>
+              }
             </li>
           }
         </ul>
@@ -135,8 +116,8 @@ import { LEGEND } from '../../../infrastructure/results-layer.factory';
 
     .legend__title {
       margin: 0 0 8px;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: var(--texto-xs);
+      font-weight: var(--peso-seminegrita);
       color: var(--ink-secondary);
     }
 
@@ -152,7 +133,7 @@ import { LEGEND } from '../../../infrastructure/results-layer.factory';
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       margin-top: 4px;
-      font-size: 10.5px;
+      font-size: var(--texto-xs);
       font-variant-numeric: tabular-nums;
       color: var(--muted);
     }
@@ -170,12 +151,12 @@ import { LEGEND } from '../../../infrastructure/results-layer.factory';
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      font-size: 12px;
+      font-size: var(--texto-xs);
       line-height: 1.4;
       color: var(--muted);
     }
 
-    .legend__categories ::ng-deep strong { font-weight: 600; color: var(--ink); }
+    .legend__categories ::ng-deep strong { font-weight: var(--peso-seminegrita); color: var(--ink); }
 
     .dot {
       flex-shrink: 0;
@@ -198,6 +179,8 @@ export class FlightSelector {
   readonly failed = input(0);
   /** Flight whose report is being uploaded, to disable its button. */
   readonly uploading = input<number | null>(null);
+  /** Only the owner and the administrator upload or replace a PDF. */
+  readonly editable = input(false);
 
   /** `null` means «turn the layer off». */
   readonly select = output<Flight | null>();
@@ -210,11 +193,7 @@ export class FlightSelector {
     return formatDate(iso, this.translate.getCurrentLang());
   }
 
-  /**
-   * Only a READY report has points to paint: the button of the others is
-   * disabled. A PROCESSING one has not written them yet and a FAILED one never
-   * will; leaving it active would show an empty map without explaining why.
-   */
+  /** Only a READY report has points to paint: the button of the others is disabled. */
   protected toggle(flight: Flight): void {
     this.select.emit(flight.flightId === this.activeFlightId() ? null : flight);
   }
@@ -225,8 +204,6 @@ export class FlightSelector {
     if (file) {
       this.uploadReport.emit({ flight, file });
     }
-    // Cleared so that choosing the SAME file again fires the event again: without
-    // it, retrying after a failure would do nothing.
     field.value = '';
   }
 

@@ -4,13 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ToastKind, ToastStore } from '../../../application/toast.store';
 import { Icon } from '../icon/icon';
 
-/**
- * Stack of notifications.
- *
- * <p>Closing is bound with `(click)`, never with an `onclick` attribute: the
- * production CSP (`script-src 'self'`) would block the latter, and the build
- * would reject it earlier with `check-csp.mjs`.
- */
+/** Stack of notifications. */
 @Component({
   selector: 'app-toast-stack',
   imports: [Icon, TranslatePipe],
@@ -77,7 +71,7 @@ import { Icon } from '../icon/icon';
 
     .message {
       flex: 1;
-      font-size: 13.5px;
+      font-size: var(--texto-sm);
       line-height: 1.45;
       color: var(--ink);
     }
@@ -90,7 +84,7 @@ import { Icon } from '../icon/icon';
       color: var(--subtle);
       cursor: pointer;
       border-radius: 4px;
-      font-size: 18px;
+      font-size: var(--texto-lg);
     }
 
     .close:hover { color: var(--ink); background: var(--bg-alt); }

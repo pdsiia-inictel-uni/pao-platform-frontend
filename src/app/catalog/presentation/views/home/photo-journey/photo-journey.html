@@ -1,0 +1,32 @@
+<ol class="journey">
+  @for (s of steps; track s; let i = $index) {
+    <li class="stage">
+      <svg class="stage__figure" [attr.viewBox]="detailBox" preserveAspectRatio="xMidYMid slice"
+           aria-hidden="true" focusable="false">
+        @if (s === 'map') {
+          <rect class="ground" [attr.x]="detail.x" [attr.y]="detail.y" [attr.width]="detail.width" [attr.height]="detail.height" />
+          @for (c of detailCrowns; track $index) {
+            <circle class="point" [attr.cx]="c.x * photo.width" [attr.cy]="c.y * photo.height"
+                    [attr.r]="pointRadius" [style.fill]="colorOf(c)" />
+          }
+        } @else {
+          <image [attr.href]="photoSrc" x="0" y="0" [attr.width]="photo.width" [attr.height]="photo.height" />
+          @if (s === 'crowns') {
+            @for (c of detailCrowns; track $index) {
+              <circle class="halo" [attr.cx]="c.x * photo.width" [attr.cy]="c.y * photo.height" [attr.r]="c.r * photo.width" />
+              <circle class="ring" [attr.cx]="c.x * photo.width" [attr.cy]="c.y * photo.height"
+                      [attr.r]="c.r * photo.width" [style.stroke]="colorOf(c)" />
+            }
+          }
+        }
+      </svg>
+      <div class="stage__text">
+        <span class="stage__marker" aria-hidden="true">{{ i + 1 }}</span>
+        <div>
+          <h3 class="stage__title">{{ 'home.journey.' + s + '.title' | translate }}</h3>
+          <p class="stage__body">{{ 'home.journey.' + s + '.text' | translate: { count: detailCrowns.length } }}</p>
+        </div>
+      </div>
+    </li>
+  }
+</ol>

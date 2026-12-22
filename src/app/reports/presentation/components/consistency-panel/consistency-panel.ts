@@ -5,19 +5,7 @@ import { ProjectLayer } from '../../../../projects/domain/model/project.entity';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { Severity, Validation } from '../../../domain/model/flight.entity';
 
-/**
- * Consistency between the report and the layer of the flight.
- *
- * <p><strong>Which error it makes visible.</strong> That the layer published for a
- * flight is the one of another flight. Nothing breaks: the map is painted, the
- * points are painted, everything works — and what is being looked at is not the
- * ground the report talks about. Without this panel there would be no way to
- * find out.
- *
- * <p><strong>The correct state takes one line.</strong> A flashy «all correct»
- * becomes invisible in a week, and then the day it says something else is not
- * seen either. The warnings, on the other hand, take room.
- */
+/** Consistency between the report and the layer of the flight. */
 @Component({
   selector: 'app-consistency-panel',
   imports: [Icon, TranslatePipe],
@@ -49,12 +37,7 @@ import { Severity, Validation } from '../../../domain/model/flight.entity';
             </div>
           </div>
 
-          <!--
-            Linking from here: it is where the user finds out it is missing, and
-            forcing them to look for another screen to solve it is where the task
-            gets abandoned.
-          -->
-          @if (needsLink() && candidates().length > 0) {
+          @if (editable() && needsLink() && candidates().length > 0) {
             <p class="panel-text link">{{ 'consistency.link-hint' | translate }}</p>
             <ul class="panel-list">
               @for (l of candidates(); track l.slug) {
@@ -79,8 +62,7 @@ import { Severity, Validation } from '../../../domain/model/flight.entity';
           }
         }
 
-        <!-- What was compared, always available: a warning that cannot be
-             checked forces people to believe it. -->
+        <!-- What was compared, always available: a warning that cannot be checked forces people to believe it. -->
         <details class="compared">
           <summary>{{ 'consistency.see-compared' | translate }}</summary>
           <dl>
@@ -107,7 +89,7 @@ import { Severity, Validation } from '../../../domain/model/flight.entity';
       align-items: center;
       gap: 8px;
       margin: 0;
-      font-size: 12.5px;
+      font-size: var(--texto-sm);
       color: var(--success);
     }
 
@@ -135,8 +117,8 @@ import { Severity, Validation } from '../../../domain/model/flight.entity';
 
     .notice__title {
       margin: 0;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: var(--texto-sm);
+      font-weight: var(--peso-seminegrita);
       color: var(--ink);
     }
 
@@ -148,17 +130,17 @@ import { Severity, Validation } from '../../../domain/model/flight.entity';
       padding-left: 16px;
     }
 
-    .notice__findings li { font-size: 12.5px; line-height: 1.45; }
+    .notice__findings li { font-size: var(--texto-sm); line-height: 1.45; }
 
     .link { margin: 12px 0 6px; }
 
     .link__action {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: var(--texto-xs);
+      font-weight: var(--peso-seminegrita);
       color: var(--pri);
     }
 
-    .compared { margin-top: 12px; font-size: 12px; }
+    .compared { margin-top: 12px; font-size: var(--texto-xs); }
 
     .compared summary {
       cursor: pointer;
@@ -171,10 +153,8 @@ import { Severity, Validation } from '../../../domain/model/flight.entity';
 
     .compared dt {
       margin-top: 4px;
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      font-size: var(--texto-xs);
+      font-weight: var(--peso-seminegrita);
       color: var(--muted);
     }
 
@@ -182,8 +162,8 @@ import { Severity, Validation } from '../../../domain/model/flight.entity';
 
     .compared dd span {
       padding: 1px 6px;
-      font-family: var(--mono);
-      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      font-size: var(--texto-xs);
       background: var(--bg-alt);
       border: 1px solid var(--border);
       border-radius: 4px;
@@ -205,6 +185,8 @@ export class ConsistencyPanel {
   readonly linking = input<string | null>(null);
 
   readonly link = output<string>();
+  /** Linking a layer changes the project: only for its owner and the administrator. */
+  readonly editable = input(false);
 
   /** The worst severity rules: it decides the colour and the headline. */
   protected readonly worst = computed<Severity>(() => {

@@ -30,7 +30,7 @@ import { Icon } from '../../components/icon/icon';
 
     app-icon { font-size: 56px; color: var(--subtle); }
 
-    h1 { font-size: 24px; }
+    h1 { font-size: var(--texto-2xl); }
 
     p { color: var(--muted); }
   `,

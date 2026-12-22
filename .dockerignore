@@ -1,9 +1,9 @@
-# Everything not needed to build. Without this, the build context uploads the
-# whole node_modules and the build becomes minutes slower.
 node_modules
 dist
 .angular
 .git
 .idea
 .vscode
+.env
+.env.*
 *.log

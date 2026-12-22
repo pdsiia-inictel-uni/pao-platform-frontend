@@ -1,0 +1,45 @@
+<!-- Cover: a drone photo of an aguajal, read by Telepalma -->
+<section class="cover" [attr.aria-label]="'home.cover.legend-label' | translate">
+  <div class="cover__media">
+    <svg class="cover__photo" [attr.viewBox]="'0 0 ' + photo.width + ' ' + photo.height"
+         preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <image [attr.href]="photoSrc" x="0" y="0" [attr.width]="photo.width" [attr.height]="photo.height" />
+      <g class="crowns">
+        @for (c of crowns; track $index) {
+          <g class="crown" [class.crown--dim]="focus() && focus() !== c.species" [style.--i]="$index"
+             (pointerenter)="inspected.set(c)" (pointerleave)="inspected.set(null)">
+            <circle class="crown__halo" [attr.cx]="c.x * photo.width" [attr.cy]="c.y * photo.height"
+                    [attr.r]="c.r * photo.width" />
+            <circle class="crown__ring" [attr.cx]="c.x * photo.width" [attr.cy]="c.y * photo.height"
+                    [attr.r]="c.r * photo.width" [style.stroke]="colorOf(c)" />
+          </g>
+        }
+      </g>
+      <!-- What the model decided about the crown under the pointer. -->
+      @if (inspected(); as c) {
+        <text class="tag" [attr.x]="c.x * photo.width" [attr.y]="(c.y - c.r * photo.width / photo.height) * photo.height - 16"
+              text-anchor="middle">{{ 'home.cover.tag' | translate: { name: nameOf(c), confidence: percent(c) } }}</text>
+      }
+    </svg>
+
+    <figure class="reading" [attr.aria-label]="'home.cover.legend-label' | translate">
+      <ul class="reading__species">
+        @for (s of coverSpecies; track s.key) {
+          <li>
+            <button type="button" class="species-key" [attr.aria-pressed]="focus() === s.key"
+                    [class.species-key--off]="focus() && focus() !== s.key"
+                    [attr.aria-label]="'home.cover.show-only' | translate: { name: s.label, count: s.count }"
+                    (click)="toggleFocus(s.key)">
+              <span class="species-key__ring" [style.border-color]="s.color" aria-hidden="true"></span>
+              <span class="species-key__name">{{ s.label }}</span>
+              <span class="species-key__count">{{ s.count }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </figure>
+  </div>
+
+  <!-- The page keeps its title for screen readers; on screen the photo speaks. -->
+
+</section>

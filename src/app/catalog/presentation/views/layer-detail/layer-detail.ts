@@ -9,14 +9,7 @@ import { LoadingIndicator } from '../../../../shared/presentation/components/loa
 import { LayerDetail as LayerDetailEntity } from '../../../domain/model/raster-layer.entity';
 import { LayersApi } from '../../../infrastructure/layers-api';
 
-/**
- * Detailed card of a raster layer.
- *
- * <p>The 404 is handled here, in the view, and not as a floating notice: whoever
- * opens an old link needs a page explaining what happened and offering a way
- * back, not a notification that vanishes in five seconds. So the interceptor
- * lets the 404 through without notifying it.
- */
+/** Detailed card of a raster layer. */
 @Component({
   selector: 'app-layer-detail',
   imports: [RouterLink, Icon, LoadingIndicator, TranslatePipe],
@@ -37,8 +30,6 @@ export class LayerDetail {
   protected readonly notFound = signal(false);
 
   constructor() {
-    // It also reacts when navigating from one card to another without recreating
-    // the component (the router reuses the instance when only the param changes).
     effect(() => {
       const slug = this.slug();
       this.loading.set(true);

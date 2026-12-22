@@ -22,23 +22,7 @@ import { AnswerPoint, ChatSource, ResultEvent, Turn, pointOf } from '../../../do
 import { Flight, chatReady } from '../../../domain/model/flight.entity';
 import { ChatApi } from '../../../infrastructure/chat-api';
 
-/**
- * Chat about a flight, as a floating card over the map.
- *
- * <p><strong>Why floating and not a third column.</strong> As a card anchored at
- * the bottom right, the chat takes room only while it is used and the map —the
- * context of what is asked— stays whole behind it.
- *
- * <p><strong>The flight selector lives INSIDE the chat.</strong> The chat opens
- * and, if there is no active flight, the first thing it offers is choosing one.
- *
- * <p><strong>The scope is always visible</strong>: the same question has
- * different answers depending on the flight, and a correct answer about the
- * wrong flight is indistinguishable from a correct answer.
- *
- * <p>The answer comes in the language of the interface: the request carries
- * `Accept-Language`.
- */
+/** Chat about a flight, as a floating card over the map. */
 @Component({
   selector: 'app-chat-panel',
   imports: [FormsModule, Icon, TranslatePipe],
@@ -140,11 +124,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
                 }
 
                 @if (turn.result; as r) {
-                  <!--
-                    The footer is not decoration: it says where the figure came from
-                    and whether the wording of the model passed the verification.
-                    Without it, a fallback answer and a model answer read the same.
-                  -->
                   <footer class="footer">
                     @if (r.sourceType === 'NO_CONTEXT') {
                       <span class="tag">{{ 'chat.not-in-report' | translate }}</span>
@@ -166,8 +145,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
                   </footer>
 
                   @if (r.sources?.length) {
-                    <!-- Where the answer comes from: the fragments of the PDF given to
-                         the model, with their page to check it in the original. -->
                     <details class="sources">
                       <summary>{{ 'chat.sources' | translate: { count: r.sources!.length } }}</summary>
                       <ol>
@@ -236,11 +213,10 @@ import { ChatApi } from '../../../infrastructure/chat-api';
                  background: var(--success); box-shadow: 0 0 0 3px rgba(22,163,74,.18); }
     .chat__title-icon { font-size: 18px; color: var(--pri); }
     .chat__scope { flex: 1 1 auto; min-width: 0; }
-    .chat__header h2 { margin: 0; font-size: .62rem; font-weight: 700; color: var(--muted);
-                       text-transform: uppercase; letter-spacing: .08em; }
-    .chat__flight { margin: 0; font-size: .85rem; font-weight: 600; color: var(--ink);
+    .chat__header h2 { margin: 0; font-size: var(--texto-xs); font-weight: var(--peso-seminegrita); color: var(--muted); }
+    .chat__flight { margin: 0; font-size: var(--texto-sm); font-weight: var(--peso-seminegrita); color: var(--ink);
                     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .chat__date { font-weight: 400; color: var(--muted); }
+    .chat__date { font-weight: var(--peso-normal); color: var(--muted); }
 
     .chat__icon { flex: 0 0 auto; background: transparent; border: 0; cursor: pointer;
                   color: var(--muted); padding: .3rem; line-height: 0; font-size: 18px;
@@ -251,33 +227,33 @@ import { ChatApi } from '../../../infrastructure/chat-api';
     .chat__body { flex: 1 1 auto; overflow-y: auto; padding: .75rem;
                   display: flex; flex-direction: column; gap: .55rem; }
 
-    .chat__instruction { margin: .25rem 0 .1rem; font-size: .82rem; color: var(--ink-secondary); }
+    .chat__instruction { margin: .25rem 0 .1rem; font-size: var(--texto-sm); color: var(--ink-secondary); }
 
     .choice { list-style: none; margin: 0; padding: 0;
               display: flex; flex-direction: column; gap: .3rem; }
     .choice button { width: 100%; display: flex; align-items: center; gap: .55rem;
-                     padding: .55rem .6rem; font: inherit; font-size: 18px; text-align: left;
+                     padding: .55rem .6rem; font: inherit; font-size: var(--texto-lg); text-align: left;
                      cursor: pointer; color: var(--muted);
                      border: 1px solid var(--border); border-radius: 8px;
                      background: var(--card); }
     .choice button:hover { background: var(--pri-bg); border-color: rgba(0,87,168,.35); }
     .choice span { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-    .choice strong { font-size: .85rem; color: var(--ink); }
-    .choice em { font-style: normal; font-size: .72rem; color: var(--muted); }
+    .choice strong { font-size: var(--texto-sm); color: var(--ink); }
+    .choice em { font-style: normal; font-size: var(--texto-xs); color: var(--muted); }
 
     .notice { display: flex; gap: .6rem; align-items: flex-start; margin: auto 0;
               padding: .8rem; border-radius: 8px; background: #FFFBEB;
-              border: 1px solid #FDE68A; font-size: .82rem; }
+              border: 1px solid #FDE68A; font-size: var(--texto-sm); }
     .notice app-icon { flex: 0 0 auto; font-size: 20px; color: var(--warning); }
     .notice p { margin: 0; }
 
     /* ── Welcome ── */
     .welcome { margin: auto 0; text-align: center; }
-    .welcome__title { margin: 0; font-size: .88rem; font-weight: 600; color: var(--ink); }
-    .welcome__note { margin: .3rem 0 0; font-size: .75rem; color: var(--muted); }
+    .welcome__title { margin: 0; font-size: var(--texto-base); font-weight: var(--peso-seminegrita); color: var(--ink); }
+    .welcome__note { margin: .3rem 0 0; font-size: var(--texto-xs); color: var(--muted); }
     .suggestions { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: center;
                    margin-top: .9rem; }
-    .suggestions button { padding: .35rem .6rem; font: inherit; font-size: .75rem;
+    .suggestions button { padding: .35rem .6rem; font: inherit; font-size: var(--texto-xs);
                           cursor: pointer; color: var(--pri); border-radius: 999px;
                           border: 1px solid rgba(0,87,168,.3);
                           background: var(--pri-bg); }
@@ -288,7 +264,7 @@ import { ChatApi } from '../../../infrastructure/chat-api';
     .turn--user { justify-content: flex-end; }
 
     .bubble { max-width: 92%; padding: .5rem .7rem; border-radius: .8rem;
-              background: var(--bg-alt); font-size: .83rem; line-height: 1.45;
+              background: var(--bg-alt); font-size: var(--texto-sm); line-height: 1.45;
               border-bottom-left-radius: .25rem; }
     .turn--user .bubble { background: var(--pri); color: #fff;
                           border-bottom-left-radius: .8rem;
@@ -301,8 +277,7 @@ import { ChatApi } from '../../../infrastructure/chat-api';
                      color: #b91c1c; }
     .bubble__error app-icon { flex: 0 0 auto; font-size: 16px; }
 
-    /* Three animated dots: without them, the seconds the model takes read as the
-       application having hung. */
+    /* Three animated dots: without them, the seconds the model takes read as the application having hung. */
     .typing { display: inline-flex; gap: .22rem; padding: .15rem 0; }
     .typing i { width: .35rem; height: .35rem; border-radius: 50%;
                 background: currentColor; opacity: .35;
@@ -316,40 +291,40 @@ import { ChatApi } from '../../../infrastructure/chat-api';
     /* ── Footer of the answer ── */
     .footer { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; }
     .tag { display: inline-flex; align-items: center; gap: .22rem;
-           font-size: .65rem; padding: .12rem .45rem; border-radius: 999px;
+           font-size: var(--texto-xs); padding: .12rem .45rem; border-radius: 999px;
            background: var(--border); color: var(--ink-secondary); }
-    .tag app-icon { font-size: .8rem; }
+    .tag app-icon { font-size: var(--texto-sm); }
     .tag--fallback { background: rgba(22,163,74,.15); color: #15803d; }
-    .tag--fly { cursor: pointer; border: 0; font: inherit; font-size: .65rem;
+    .tag--fly { cursor: pointer; border: 0; font: inherit; font-size: var(--texto-xs);
                 color: var(--pri); background: rgba(0,87,168,.12); }
     .tag--fly:hover { background: rgba(0,87,168,.22); }
 
     /* ── Cited sources ── */
-    .sources { margin-top: .4rem; font-size: .72rem; }
+    .sources { margin-top: .4rem; font-size: var(--texto-xs); }
     .sources summary { cursor: pointer; color: var(--pri); }
     .sources ol { margin: .35rem 0 0; padding: 0; list-style: none;
                   display: flex; flex-direction: column; gap: .35rem; }
     .sources li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .4rem;
                   align-items: start; }
-    .sources__ref { font-weight: 700; color: var(--pri); }
+    .sources__ref { font-weight: var(--peso-seminegrita); color: var(--pri); }
     .sources__text { display: flex; flex-direction: column; min-width: 0; }
     .sources__excerpt { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3;
                         -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
     .sources__page { display: inline-flex; align-items: center; gap: .15rem; white-space: nowrap;
                      color: var(--pri); text-decoration: none; }
-    .sources__page app-icon { font-size: .75rem; }
+    .sources__page app-icon { font-size: var(--texto-xs); }
 
     /* ── Input ── */
     .chat__input { display: flex; gap: .4rem; padding: .55rem;
                    border-top: 1px solid var(--border); }
     .chat__input input { flex: 1 1 auto; min-width: 0; padding: .5rem .7rem; font: inherit;
-                         font-size: .83rem; border-radius: 999px; color: var(--ink);
+                         font-size: var(--texto-sm); border-radius: 999px; color: var(--ink);
                          border: 1px solid var(--border); background: var(--card); }
     .chat__input input:focus { outline: none; border-color: var(--pri);
                                box-shadow: 0 0 0 3px var(--pri-bg); }
     .chat__input button { flex: 0 0 auto; width: 2.2rem; height: 2.2rem; cursor: pointer;
                           display: inline-flex; align-items: center; justify-content: center;
-                          font-size: 17px; border: 0; border-radius: 50%;
+                          font-size: var(--texto-lg); border: 0; border-radius: 50%;
                           background: var(--pri); color: #fff; }
     .chat__input button:hover:not(:disabled) { background: var(--pri-dark); }
     .chat__input button:disabled { opacity: .4; cursor: not-allowed; }
@@ -408,9 +383,7 @@ export class ChatPanel {
   private abort: AbortController | null = null;
 
   constructor() {
-    // Changing flight RESTARTS the conversation. Carrying it over would make a
-    // follow-up question be read against the history of the previous flight; the
-    // server would not allow it either, but it is better that it shows.
+    // Changing flight RESTARTS the conversation.
     effect(() => {
       this.flight();
       untracked(() => this.restart());
@@ -519,8 +492,6 @@ export class ChatPanel {
   }
 
   private scrollToEnd(): void {
-    // Outside the render cycle: the node has not grown yet when the signal
-    // changes, so measuring here would give the previous height.
     queueMicrotask(() => {
       const el = this.thread()?.nativeElement;
       if (el) {

@@ -1,8 +1,4 @@
-/**
- * Pixel sample models — the result of the pixel query.
- *
- * <p>It mirrors the resource of the backend literally.
- */
+/** Pixel sample models — the result of the pixel query. */
 
 export interface BandValue {
   /** Literal GeoServer name: RED_BAND, GREEN_BAND, BLUE_BAND, ALPHA_BAND. */
@@ -34,14 +30,6 @@ export interface Coordinates {
   readonly utm: UtmPosition;
 }
 
-/**
- * `GET /api/v1/layers/{slug}/pixel?lon=&lat=`
- *
- * <p>`noData: true` is not an error: it means the point falls outside the
- * orthophoto or on a pixel with ALPHA_BAND = 0. Then `color` is null and `bands`
- * comes empty, and the interface must say it in those words instead of showing a
- * black colour that would look like a measurement.
- */
 export interface PixelSample {
   readonly slug: string;
   readonly coordinate: Coordinates;

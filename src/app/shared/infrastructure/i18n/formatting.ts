@@ -24,11 +24,7 @@ export function formatNumber(value: number, language: string, fractionDigits?: n
   });
 }
 
-/**
- * A figure of the report as it arrives from the server («77288.57») written as the
- * language writes it. Texts («GPU NVIDIA / CUDA») are left untouched and a missing
- * value is a dash: nothing is invented where there is no value.
- */
+/** A figure of the report as it arrives from the server («77288.57») written as the language writes it. */
 export function formatFigure(value: string | null, language: string): string {
   if (value === null || value === '') {
     return '—';

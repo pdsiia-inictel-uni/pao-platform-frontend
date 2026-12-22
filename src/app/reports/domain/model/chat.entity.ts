@@ -49,15 +49,7 @@ export interface AnswerPoint {
   readonly imageIndex: number;
 }
 
-/**
- * Extracts the coordinate of a result, if it brings one.
- *
- * <p>It is what makes the map ↔ chat link possible: an answer mentioning a
- * concrete image must be able to take the map there. It is read from the DATA,
- * never from the text: parsing coordinates out of the prose of the model would
- * mean trusting it wrote them right, which is exactly what the system does not
- * assume anywhere else.
- */
+/** Extracts the coordinate of a result, if it brings one. */
 export function pointOf(result: ResultEvent | undefined): AnswerPoint | null {
   if (!result || !Array.isArray(result.data) || result.data.length === 0) {
     return null;

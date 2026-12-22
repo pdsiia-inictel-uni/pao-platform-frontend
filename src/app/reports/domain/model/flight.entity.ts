@@ -1,19 +1,9 @@
-/**
- * Model of the reports context.
- *
- * <p>It mirrors the contract of the backend: the same names, so there is no
- * second vocabulary for the same things.
- */
+/** Model of the reports context. */
 
 /** State of the processing of the report of a flight. */
 export type ReportStatus = 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED';
 
-/**
- * State of the semantic indexing of the report (fragments + embeddings).
- *
- * <p>Separate from the extraction one: a report can be extracted (READY) and
- * still being indexed. The chat about the PDF requires both.
- */
+/** State of the semantic indexing of the report (fragments + embeddings). */
 export type IndexStatus = 'PENDING' | 'INDEXING' | 'READY' | 'FAILED';
 
 /** State of the processing of ONE image of the flight. */
@@ -25,11 +15,6 @@ export interface Flight {
   readonly zone: string | null;
   readonly version: string | null;
   readonly capturedOn: string | null;
-  /**
-   * `null` means «this flight has no report yet», and it is NOT an error: it is
-   * the normal state of a newly created flight. The viewer shows it as «no
-   * report» instead of hiding it.
-   */
   readonly reportStatus: ReportStatus | null;
   readonly reportId: string | null;
   readonly indexStatus?: IndexStatus | null;
@@ -62,13 +47,7 @@ export interface ReportWarning {
   readonly detail?: Record<string, unknown>;
 }
 
-/**
- * Detailed state of the report of a flight, with its warnings.
- *
- * <p>Different from `ReportStatus`, which is only the label of the state. This
- * one also brings the ingestion warnings, which are what allows warning the user
- * that they uploaded the report of the wrong flight.
- */
+/** Detailed state of the report of a flight, with its warnings. */
 export interface ReportDetail {
   readonly flightId: number;
   readonly flightCode: string;
@@ -98,14 +77,7 @@ export interface Finding {
   readonly message: string;
 }
 
-/**
- * Consistency between what the report declares and the layer actually published.
- *
- * <p>The three things are returned —what is declared, what is published and the
- * findings— and not just the verdict: a notice saying «they do not match»
- * without showing what was compared forces people to believe it without being
- * able to check it.
- */
+/** Consistency between what the report declares and the layer actually published. */
 export interface Validation {
   readonly flightId: number;
   readonly flightCode: string | null;

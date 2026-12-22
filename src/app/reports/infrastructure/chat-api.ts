@@ -10,35 +10,12 @@ export interface SseEvent {
   readonly data: any;
 }
 
-/**
- * Client of the chat over Server-Sent Events.
- *
- * <p><strong>`fetch` and not `HttpClient`.</strong> It is not a matter of style:
- * `HttpClient` delivers the response when it has finished arriving. With it, the
- * user would see half a minute of silence and then the whole text at once —the
- * token by token effect would vanish in the last stretch.
- *
- * <p><strong>`fetch` and not `EventSource` either.</strong> The native SSE API
- * only does GET, and this conversation goes by POST with the question in the
- * body. Putting a 2000 character question in the URL would be worse in every
- * way: length limits, encoding, and the whole question written in the access
- * logs of every intermediate hop.
- *
- * <p>Since it does not go through `HttpClient`, the language interceptor does not
- * see it: `Accept-Language` is set here, so the answer arrives in the language
- * of the interface.
- */
+/** Client of the chat over Server-Sent Events. */
 @Injectable({ providedIn: 'root' })
 export class ChatApi {
   private readonly translate = inject(TranslateService);
 
-  /**
-   * Opens the conversation and yields events as they arrive.
-   *
-   * <p>The `AbortSignal` is not optional in practice: without it, changing flight
-   * or closing the panel would leave the previous stream writing over the state
-   * of a conversation that is no longer shown.
-   */
+  /** Opens the conversation and yields events as they arrive. */
   async *converse(
     projectId: number,
     flightId: number,
@@ -62,9 +39,7 @@ export class ChatApi {
     );
 
     if (!response.ok || !response.body) {
-      // The backend returns the usual error contract when it fails BEFORE the
-      // stream starts. Once started it cannot: then the failure arrives as an
-      // `error` event, which is what the consumer must expect.
+      // The backend returns the usual error contract when it fails BEFORE the stream starts.
       let message = this.translate.instant('chat.could-not-start');
       try {
         const body = await response.json();
@@ -85,14 +60,9 @@ export class ChatApi {
         if (done) {
           break;
         }
-        // `stream: true` is essential: a multibyte character —any accent— can be
-        // split between two network blocks, and without it would be decoded as
-        // garbage right in the middle of a word.
         pending += decoder.decode(value, { stream: true });
 
-        // SSE events are separated by a blank line. Only up to the last complete
-        // separator is processed; the rest is a half event that the next block
-        // will complete.
+        // SSE events are separated by a blank line.
         let cut: number;
         while ((cut = pending.indexOf('\n\n')) !== -1) {
           const raw = pending.slice(0, cut);
@@ -105,8 +75,6 @@ export class ChatApi {
         }
       }
     } finally {
-      // Releases the connection even if the consumer abandons the generator half
-      // way (a `break` in the for-await, or the component being destroyed).
       reader.cancel().catch(() => undefined);
     }
   }
@@ -121,8 +89,7 @@ export class ChatApi {
       } else if (line.startsWith('data:')) {
         dataLines.push(line.slice(5).trimStart());
       }
-      // Comments (leading `:`) and everything else are ignored, as the SSE
-      // specification says.
+      // Comments (leading `:`) and everything else are ignored, as the SSE specification says.
     }
 
     if (!name || dataLines.length === 0) {

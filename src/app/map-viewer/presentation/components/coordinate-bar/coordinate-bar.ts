@@ -10,13 +10,7 @@ export interface CursorReading {
   readonly utm: UtmCoordinate;
 }
 
-/**
- * Reading of the coordinates under the pointer, in WGS84 and UTM.
- *
- * <p>Computed in the client with the same algorithm the backend uses for the pixel
- * sample (`shared/infrastructure/geo/utm.ts`), so the value seen while moving the
- * mouse matches exactly the one returned by the query on click.
- */
+/** Reading of the coordinates under the pointer, in WGS84 and UTM. */
 @Component({
   selector: 'app-coordinate-bar',
   imports: [Icon, TranslatePipe],
@@ -47,7 +41,7 @@ export interface CursorReading {
       border: 1px solid var(--border);
       border-radius: var(--radius-full);
       box-shadow: var(--shadow-md);
-      font-size: 11.5px;
+      font-size: var(--texto-xs);
       white-space: nowrap;
     }
 
@@ -56,15 +50,13 @@ export interface CursorReading {
     .pair { display: flex; align-items: baseline; gap: 6px; }
 
     .key {
-      font-weight: 700;
+      font-weight: var(--peso-seminegrita);
       color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      font-size: 10px;
+      font-size: var(--texto-xs);
     }
 
     .value {
-      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
       color: var(--ink);
     }
 
@@ -74,8 +66,6 @@ export interface CursorReading {
       background: var(--border);
     }
 
-    /* On narrow screens the bar would take the whole width: only lon/lat is kept,
-       which is the reading needed almost always. */
     @media (max-width: 720px) {
       .separator, .pair:last-child { display: none; }
     }

@@ -12,13 +12,7 @@ export interface UploadFiles {
   readonly type: ProductType;
 }
 
-/**
- * The four products that reach the geoportal.
- *
- * <p>`pattern` only SUGGESTS the type from the file name —an «NDVI_parinari.tif»
- * is almost always an index—. It suggests, it does not decide: whoever exports
- * writes the name, and a wrong type changes how the layer is painted.
- */
+/** The four products that reach the geoportal. */
 const TYPES: readonly { readonly type: ProductType; readonly pattern: RegExp }[] = [
   { type: 'ORTHOMOSAIC', pattern: /orto|ortho|mosaic|rgb|dron|drone/i },
   { type: 'VEGETATION_INDEX', pattern: /ndvi|ndre|gndvi|savi|evi|[ií]ndice|index|vegeta/i },
@@ -29,25 +23,11 @@ const TYPES: readonly { readonly type: ProductType; readonly pattern: RegExp }[]
 /** The same caps the server applies; here only to warn before uploading. */
 const MAX_LAYER_MB = 200;
 const MAX_REPORT_MB = 25;
-const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz'];
+/** A vector KML is text: 25 MB are already hundreds of thousands of vertices. */
+const MAX_VECTOR_MB = 25;
+const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz', '.kml'];
 
-/**
- * Upload of files to the open project: the PDF report, a layer, or both.
- *
- * <p>A single action for what the user lives as a single gesture —both files come
- * out of the same folder of the processing software—. The flight code is not
- * asked: it is written inside the PDF and the server reads it from there.
- *
- * <p><strong>The layer type is asked</strong>, and it is the only thing asked.
- * The server cannot deduce it from the file: a three band GeoTIFF can be an
- * orthomosaic or a satellite scene, and a KMZ with a PNG can be a heatmap or an
- * orthomosaic exported to Google Earth. Both what is accepted —a single band only
- * makes sense in an index— and how the layer is painted depend on that answer.
- *
- * <p><strong>Collapsible.</strong> It is used once per campaign and the rest of the
- * time the project is queried, so it takes one row except when the project is
- * still empty: then it is the only thing that can be done and it opens by itself.
- */
+/** Upload of files to the open project: the PDF report, a layer, or both. */
 @Component({
   selector: 'app-project-upload',
   imports: [Icon, TranslatePipe],
@@ -98,7 +78,7 @@ const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz'];
           } @else {
             <label class="btn btn--soft btn--compact">
               {{ 'upload.choose' | translate }}
-              <input class="visually-hidden" type="file" accept=".kmz,.tif,.tiff"
+              <input class="visually-hidden" type="file" accept=".kmz,.kml,.tif,.tiff"
                      [disabled]="uploading()" (change)="choose('layer', $event)" />
             </label>
           }
@@ -106,7 +86,12 @@ const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz'];
       </ul>
 
       <!-- ── What the layer is. Only when there is one: without a file there is nothing to type. ── -->
-      @if (layer()) {
+      @if (vector()) {
+        <p class="vector-note">
+          <app-icon name="info" />
+          {{ 'upload.vector-note' | translate }}
+        </p>
+      } @else if (layer()) {
         <fieldset class="types">
           <legend class="types__title">{{ 'upload.what-is-it' | translate }}</legend>
           @for (option of types; track option.type) {
@@ -159,7 +144,7 @@ const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz'];
 
     .upload__arrow {
       margin-left: auto;
-      font-size: 18px;
+      font-size: var(--texto-lg);
       color: var(--muted);
       transition: transform var(--transition);
     }
@@ -199,15 +184,15 @@ const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz'];
     .file__text { display: flex; flex-direction: column; min-width: 0; }
 
     .file__type {
-      font-size: 12.5px;
-      font-weight: 600;
+      font-size: var(--texto-sm);
+      font-weight: var(--peso-seminegrita);
       line-height: 1.3;
       color: var(--ink);
     }
 
     .file__name {
       overflow: hidden;
-      font-size: 11.5px;
+      font-size: var(--texto-xs);
       line-height: 1.4;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -230,8 +215,8 @@ const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz'];
 
     .types__title {
       padding: 0 0 4px;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: var(--texto-xs);
+      font-weight: var(--peso-seminegrita);
       color: var(--ink-secondary);
     }
 
@@ -266,13 +251,13 @@ const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz'];
     .type__text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 
     .type__label {
-      font-size: 12.5px;
-      font-weight: 600;
+      font-size: var(--texto-sm);
+      font-weight: var(--peso-seminegrita);
       color: var(--ink);
     }
 
     .type__hint {
-      font-size: 11px;
+      font-size: var(--texto-xs);
       line-height: 1.35;
       color: var(--muted);
     }
@@ -282,11 +267,27 @@ const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz'];
       align-items: center;
       gap: 6px;
       margin: 2px 0 0;
-      font-size: 11px;
+      font-size: var(--texto-xs);
       color: var(--muted);
     }
 
     .types__suggestion app-icon { font-size: 14px; color: var(--pri); }
+
+    .vector-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 8px 10px;
+      font-size: var(--texto-xs);
+      line-height: 1.45;
+      color: var(--ink-secondary);
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .vector-note app-icon { flex-shrink: 0; margin-top: 1px; font-size: 16px; color: var(--pri); }
 
     .error {
       display: flex;
@@ -294,7 +295,7 @@ const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz'];
       gap: 8px;
       margin: 0 0 12px;
       padding: 8px 10px;
-      font-size: 12px;
+      font-size: var(--texto-xs);
       line-height: 1.45;
       color: var(--danger);
       background: var(--danger-bg);
@@ -325,11 +326,12 @@ export class ProjectUpload {
   private readonly typeSuggested = signal(false);
   protected readonly suggested = computed(() => this.typeSuggested() && this.layer() !== null);
 
+  /** The chosen layer is a vector KML: it has no type to ask. */
+  protected readonly vector = computed(() => this.layer()?.name.toLowerCase().endsWith('.kml') ?? false);
+
   protected choose(which: 'report' | 'layer', event: Event): void {
     const field = event.target as HTMLInputElement;
     const file = field.files?.[0] ?? null;
-    // Cleared so that choosing the SAME file again fires the event: without it,
-    // retrying after a failure would do nothing.
     field.value = '';
 
     if (file && this.reject(which, file)) {
@@ -352,20 +354,14 @@ export class ProjectUpload {
     this.typeSuggested.set(false);
   }
 
-  /**
-   * Local check: the server repeats it, because the name and size a client sends
-   * are not evidence of anything. Here it only avoids spending a 200 MB upload on
-   * something that will be rejected.
-   *
-   * @returns `true` if the file is not accepted
-   */
   private reject(which: 'report' | 'layer', file: File): boolean {
-    const maxMb = which === 'report' ? MAX_REPORT_MB : MAX_LAYER_MB;
+    const name = file.name.toLowerCase();
+    const maxMb = which === 'report' ? MAX_REPORT_MB
+      : name.endsWith('.kml') ? MAX_VECTOR_MB : MAX_LAYER_MB;
     if (file.size > maxMb * 1024 * 1024) {
       this.error.set(this.translate.instant('upload.too-large', { name: file.name, max: maxMb }));
       return true;
     }
-    const name = file.name.toLowerCase();
     const accepted = which === 'report'
       ? name.endsWith('.pdf')
       : LAYER_EXTENSIONS.some((extension) => name.endsWith(extension));

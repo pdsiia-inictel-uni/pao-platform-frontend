@@ -5,17 +5,10 @@
   <title>INICTEL-UNI Geoportal</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="INICTEL-UNI aguaje geoportal: orthophotos, per-pixel raster value queries and drone flight results.">
+  <meta name="description" content="INICTEL-UNI">
   <link rel="icon" type="image/png" href="assets/img/inictel-logo.png">
 </head>
 <body>
-  <!--
-    ngCspNonce: Angular injects the component styles in style tags, and the CSP
-    (style-src without 'unsafe-inline') only accepts them if they carry this
-    nonce. In the development server the value is fixed because the server is
-    local; in deployment, Nginx replaces it in every response with a random
-    value ($request_id). See angular.json and deploy/security-headers.inc.
-  -->
   <app-root ngCspNonce="geoportal-csp-nonce"></app-root>
 </body>
 </html>

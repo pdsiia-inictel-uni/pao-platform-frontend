@@ -5,13 +5,7 @@ import { provideTestTranslations } from '../../../../../testing/translations';
 import { PixelSample } from '../../../domain/model/pixel-sample.entity';
 import { FloatingPixelPanel } from './floating-pixel-panel';
 
-/**
- * Tests of the floating panel of raster values.
- *
- * <p>The rendered HTML is checked and not the internal state: what the requirement
- * asks for is that the user SEES the numbers. They run with the real translation
- * files, in English and in Spanish.
- */
+/** Tests of the floating panel of raster values. */
 describe('FloatingPixelPanel', () => {
 
   let fixture: ComponentFixture<FloatingPixelPanel>;
@@ -106,11 +100,6 @@ describe('FloatingPixelPanel', () => {
       expect(text).toContain('outside the area covered');
     });
 
-    /**
-     * The case a black colour would disguise as a measurement: the pixel exists,
-     * brings its four bands, but it is transparent. Without this notice, RGB(0,0,0)
-     * would read as «real black».
-     */
     it('says «No data» when ALPHA_BAND is 0, even if bands arrive', () => {
       const text = render({
         ...fullSample,

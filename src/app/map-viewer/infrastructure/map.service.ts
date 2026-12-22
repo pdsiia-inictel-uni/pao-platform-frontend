@@ -16,13 +16,28 @@ import type Feature from 'ol/Feature';
 
 import { environment } from '../../../environments/environment';
 import { Extent, LayerSummary } from '../../catalog/domain/model/raster-layer.entity';
+import { SpeciesCount, summarizeSpecies } from '../../projects/domain/model/palm-inventory';
+import {
+  ProjectVectorLayer,
+  SELECTED,
+  createVectorLayer,
+  setHiddenSpecies,
+} from '../../projects/infrastructure/vector-layer.factory';
 import { ResultsLayer, createResultsLayer } from '../../reports/infrastructure/results-layer.factory';
+import { SATELLITE_BASE_MAP } from './base-map.config';
 import { VIEW_CRS, createBaseLayer, createRasterLayer, extentToView } from './map.factory';
 
-/**
- * Interaction event of the map. OpenLayers 10 types `Map.on` with the union of
- * the DOM events that can originate it, so the handlers must accept that union.
- */
+/** With an orthophoto the raster is enlarged beyond its native resolution to inspect single pixels. */
+const DEEP_MAX_ZOOM = 24;
+
+/** How a floating panel is brought fully on screen: a short pan, with a margin. */
+const PAN_INTO_VIEW = { margin: 12, animation: { duration: 250 } } as const;
+
+function motion(ms: number): number {
+  return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : ms;
+}
+
+/** Interaction event of the map. */
 type MapEvent = MapBrowserEvent<PointerEvent | KeyboardEvent | WheelEvent>;
 
 /** Count of the results layer, once downloaded. */
@@ -32,35 +47,41 @@ export interface ResultsCount {
   readonly failed: number;
 }
 
+/** A feature of a vector layer under the cursor, and the layer it belongs to. */
+export interface VectorHit {
+  readonly slug: string;
+  readonly feature: Feature;
+}
+
+/** A vector layer whose GeoJSON arrived, and its palms per species if it is an inventory. */
+export interface VectorLoaded {
+  readonly slug: string;
+  /** `null` when the layer is not a Telepalma palm inventory. */
+  readonly species: SpeciesCount[] | null;
+}
+
 /** Point of the map in degrees, already converted from the CRS of the view. */
 export interface GeographicPoint {
   readonly lon: number;
   readonly lat: number;
 }
 
-/**
- * Owner of the `ol/Map`.
- *
- * <p><strong>Why a service and not the component.</strong> How a map is drawn and
- * what is shown on screen change for different reasons. EVERYTHING that knows
- * about OpenLayers stays here; the component only presents and reacts to signals.
- *
- * <p><strong>Scope.</strong> Provided in the viewer component, not in the root:
- * there is one map per viewer instance and its life cycle is the one of that
- * instance. A root service would survive navigation and leave an `ol/Map`
- * pointing to an element of the DOM already destroyed.
- *
- * <p><strong>Order of the layers.</strong> The satellite background is the first
- * layer of the map; the orthophoto, the flight results and the measurements are
- * added afterwards and always stay on top.
- */
+/** Owner of the `ol/Map`. */
 @Injectable()
 export class MapService implements OnDestroy {
 
   private map: Map | null = null;
+  /** Watches the size of each floating panel, to bring it on screen once drawn. */
+  private readonly overlaySizes = new globalThis.Map<Overlay, ResizeObserver>();
   private rasterLayer: TileLayer<TileWMS> | null = null;
 
   private resultsLayer: ResultsLayer | null = null;
+
+  /** Vector layers (KML) on the map, by slug. Several at once: they are outlines. */
+  private readonly vectorLayers = new globalThis.Map<string, ProjectVectorLayer>();
+  private selectedVector: Feature | null = null;
+  private readonly vectorFailedSubject = new Subject<string>();
+  private readonly vectorLoadedSubject = new Subject<VectorLoaded>();
 
   private readonly clicksSubject = new Subject<GeographicPoint>();
   private readonly movesSubject = new Subject<GeographicPoint>();
@@ -70,18 +91,14 @@ export class MapService implements OnDestroy {
   readonly clicks$ = this.clicksSubject.asObservable();
   /** Cursor over the map (without dragging), in degrees. */
   readonly moves$ = this.movesSubject.asObservable();
-  /**
-   * Count of the loaded points, or `null` if the download failed.
-   *
-   * <p>The vector source downloads the GeoJSON by itself and asynchronously, so
-   * whoever mounts the layer cannot know from the return value whether it
-   * worked. This is what tells them.
-   *
-   * <p>The count is made here, over the already parsed features, and not with a
-   * second request to the server: the data is already in memory, and asking for
-   * it separately would allow the figure of the panel and what is painted to differ.
-   */
+  /** Count of the loaded points, or `null` if the download failed. */
   readonly resultsLoaded$ = this.resultsLoadedSubject.asObservable();
+
+  /** Slug of a vector layer whose GeoJSON could not be downloaded; it was already removed. */
+  readonly vectorFailed$ = this.vectorFailedSubject.asObservable();
+
+  /** A vector layer whose features arrived. */
+  readonly vectorLoaded$ = this.vectorLoadedSubject.asObservable();
 
   // ── Life cycle ────────────────────────────────────────────────────────────
 
@@ -92,9 +109,7 @@ export class MapService implements OnDestroy {
       view: new View({
         center: fromLonLat(environment.initialView.centerLonLat, VIEW_CRS),
         zoom: environment.initialView.zoom,
-        // The raster is enlarged beyond its native resolution to inspect single
-        // pixels; without raising maxZoom, the viewer would stop earlier.
-        maxZoom: 24,
+        maxZoom: SATELLITE_BASE_MAP.maxZoom,
         constrainResolution: false,
       }),
       controls: defaultControls({ attributionOptions: { collapsible: true } })
@@ -113,12 +128,19 @@ export class MapService implements OnDestroy {
     if (this.rasterLayer) {
       this.map.addLayer(this.rasterLayer);
     }
+    this.vectorLayers.forEach((layer) => this.map?.addLayer(layer));
   }
 
   ngOnDestroy(): void {
+    this.overlaySizes.forEach((sized) => sized.disconnect());
+    this.overlaySizes.clear();
     this.map?.setTarget(undefined);
     this.map = null;
     this.resultsLayer = null;
+    this.vectorLayers.clear();
+    this.selectedVector = null;
+    this.vectorFailedSubject.complete();
+    this.vectorLoadedSubject.complete();
     this.clicksSubject.complete();
     this.movesSubject.complete();
     this.resultsLoadedSubject.complete();
@@ -136,6 +158,12 @@ export class MapService implements OnDestroy {
 
     this.rasterLayer = createRasterLayer(layer);
     this.map?.addLayer(this.rasterLayer);
+    this.allowDeepZoom(true);
+  }
+
+  /** Opacity of the visible raster, 0–1. Kept on the layer: nothing is downloaded again. */
+  setRasterOpacity(opacity: number): void {
+    this.rasterLayer?.setOpacity(Math.min(1, Math.max(0, opacity)));
   }
 
   unmountRaster(): void {
@@ -143,56 +171,57 @@ export class MapService implements OnDestroy {
       this.map?.removeLayer(this.rasterLayer);
       this.rasterLayer = null;
     }
+    this.allowDeepZoom(false);
+  }
+
+  /** How close the map can get. */
+  private allowDeepZoom(deep: boolean): void {
+    const view = this.map?.getView();
+    if (!view) {
+      return;
+    }
+    const max = deep ? DEEP_MAX_ZOOM : SATELLITE_BASE_MAP.maxZoom;
+    view.setMaxZoom(max);
+    const zoom = view.getZoom();
+    if (zoom !== undefined && zoom > max) {
+      view.animate({ zoom: max, duration: motion(250) });
+    }
   }
 
   /** Frames the orthophoto: otherwise it would have to be searched by hand over Peru. */
   fit(layer: LayerSummary): void {
     this.map?.getView().fit(extentToView(layer.extent), {
       padding: [70, 70, 70, 70],
-      duration: 450,
+      duration: motion(450),
       maxZoom: 19,
     });
   }
 
-  /**
-   * Frames any area: the one of all the layers of the project.
-   *
-   * <p>`maxZoom` lower than for a single layer: here the whole is being looked at,
-   * and zooming into the detail of one image would hide the rest.
-   */
+  /** Frames any area: the one of all the layers of the project. */
   fitArea(extent: Extent): void {
     this.map?.getView().fit(extentToView(extent), {
       padding: [70, 70, 70, 70],
-      duration: 450,
+      duration: motion(450),
       maxZoom: 16,
     });
   }
 
   // ── Layer of results per image ────────────────────────────────────────────
 
-  /**
-   * Mounts the results of the flight and frames the map over them.
-   *
-   * <p>It coexists with the orthophoto instead of replacing it: the point of this
-   * layer is seeing the processing gaps OVER the ground that was flown, and that
-   * needs both at once.
-   */
+  /** Mounts the results of the flight and frames the map over them. */
   mountResults(url: string): void {
     this.unmountResults();
 
     this.resultsLayer = createResultsLayer(url);
     this.map?.addLayer(this.resultsLayer);
 
-    // The framing can NOT be done here: the source downloads the GeoJSON
-    // asynchronously and its extent is empty until it finishes. The event is
-    // awaited instead of polling with a timer.
     const source = this.resultsLayer.getSource();
     source?.once('featuresloadend', () => {
       const extent = source.getExtent();
       if (extent && Number.isFinite(extent[0])) {
         this.map?.getView().fit(extent, {
           padding: [80, 80, 80, 80],
-          duration: 450,
+          duration: motion(450),
           maxZoom: 17,
         });
       }
@@ -217,13 +246,7 @@ export class MapService implements OnDestroy {
     return this.resultsLayer !== null;
   }
 
-  /**
-   * Results point under a screen pixel, if any.
-   *
-   * <p>`hitTolerance` in pixels: hitting a 5 px circle on a moving map is awkward
-   * without a margin. `layerFilter` limits the search to this layer so a click
-   * does not return geometry of the measurement.
-   */
+  /** Results point under a screen pixel, if any. */
   resultAt(pixel: [number, number]): Feature | null {
     if (!this.map || !this.resultsLayer) {
       return null;
@@ -237,13 +260,7 @@ export class MapService implements OnDestroy {
     return found ?? null;
   }
 
-  /**
-   * Results point by its image index.
-   *
-   * <p>The chat → map link needs it: the answer says «image 162» and THAT mark has
-   * to be located, not the one under a pixel. It is searched by the index of the
-   * PDF, which is the stable identity —the order of the features is not.
-   */
+  /** Results point by its image index. */
   resultByIndex(index: number): Feature | null {
     const source = this.resultsLayer?.getSource();
     if (!source) {
@@ -266,23 +283,92 @@ export class MapService implements OnDestroy {
     view.animate({
       center: this.toViewCoordinate(point),
       zoom: Math.max(view.getZoom() ?? minZoom, minZoom),
-      duration: 550,
+      duration: motion(550),
     });
+  }
+
+  // ── Vector layers (KML) ───────────────────────────────────────────────────
+
+  /** Shows a vector layer of the project. */
+  mountVector(slug: string, url: string, fit: boolean): void {
+    if (this.vectorLayers.has(slug)) {
+      return;
+    }
+    const layer = createVectorLayer(url, slug);
+    this.vectorLayers.set(slug, layer);
+    this.map?.addLayer(layer);
+
+    const source = layer.getSource();
+    source?.once('featuresloadend', () => {
+      const attributes = source.getFeatures().map((f) => f.get('attributes'));
+      this.vectorLoadedSubject.next({
+        slug,
+        species: summarizeSpecies(attributes),
+      });
+      const extent = source.getExtent();
+      if (fit && extent && Number.isFinite(extent[0])) {
+        this.map?.getView().fit(extent, { padding: [80, 80, 80, 80], duration: motion(450), maxZoom: 18 });
+      }
+    });
+    source?.once('featuresloaderror', () => {
+      this.unmountVector(slug);
+      this.vectorFailedSubject.next(slug);
+    });
+  }
+
+  unmountVector(slug: string): void {
+    const layer = this.vectorLayers.get(slug);
+    if (!layer) {
+      return;
+    }
+    if (this.selectedVector && layer.getSource()?.hasFeature(this.selectedVector)) {
+      this.selectVector(null);
+    }
+    this.map?.removeLayer(layer);
+    this.vectorLayers.delete(slug);
+  }
+
+  unmountVectors(): void {
+    [...this.vectorLayers.keys()].forEach((slug) => this.unmountVector(slug));
+  }
+
+  /** Vector feature under a screen pixel, if any. */
+  vectorAt(pixel: [number, number]): VectorHit | null {
+    if (!this.map || this.vectorLayers.size === 0) {
+      return null;
+    }
+    const layers = new Set<unknown>(this.vectorLayers.values());
+    let hit: VectorHit | null = null;
+    this.map.forEachFeatureAtPixel(
+      pixel,
+      (feature, layer) => {
+        hit = { slug: layer.get('slug') as string, feature: feature as Feature };
+        return true;
+      },
+      { layerFilter: (l) => layers.has(l), hitTolerance: 5 },
+    );
+    return hit;
+  }
+
+  /** Hides the palms of these species in a vector layer; the rest stay. */
+  setHiddenSpecies(slug: string, hidden: ReadonlySet<string>): void {
+    const layer = this.vectorLayers.get(slug);
+    if (layer) {
+      setHiddenSpecies(layer, hidden);
+    }
+  }
+
+  /** Highlights a feature (or none): it is the one the open panel talks about. */
+  selectVector(feature: Feature | null): void {
+    this.selectedVector?.set(SELECTED, false);
+    this.selectedVector = feature;
+    feature?.set(SELECTED, true);
   }
 
   // ── Overlays ──────────────────────────────────────────────────────────────
 
-  /**
-   * Anchors an element of the DOM to a coordinate.
-   *
-   * <p>`stopEvent: true` is essential: without it, a click inside the floating
-   * panel would also reach the map and trigger another pixel query right behind
-   * the panel itself.
-   */
+  /** Anchors an element of the DOM to a coordinate. */
   createOverlay(element: HTMLElement, positioning: Positioning): Overlay | null {
-    // Returns null and not a loose overlay if the map does not exist yet: an
-    // overlay without a map is never shown, and whoever kept it believing it valid
-    // would not try to create it again. Better that the caller sees it failed.
     if (!this.map) {
       return null;
     }
@@ -293,10 +379,30 @@ export class MapService implements OnDestroy {
       insertFirst: false,
     });
     this.map.addOverlay(overlay);
+    const sized = new ResizeObserver(() => {
+      if (overlay.getPosition() && element.offsetWidth > 0) {
+        overlay.panIntoView(PAN_INTO_VIEW);
+      }
+    });
+    sized.observe(element);
+    this.overlaySizes.set(overlay, sized);
     return overlay;
   }
 
+  /** Places a panel next to its point and brings it whole on screen. */
+  placeOverlay(overlay: Overlay, coordinate: Coordinate, positioning: Positioning): void {
+    overlay.setPositioning(positioning);
+    overlay.setPosition(coordinate);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (overlay.getPosition() && overlay.getElement()?.offsetWidth) {
+        overlay.panIntoView(PAN_INTO_VIEW);
+      }
+    }));
+  }
+
   removeOverlay(overlay: Overlay): void {
+    this.overlaySizes.get(overlay)?.disconnect();
+    this.overlaySizes.delete(overlay);
     this.map?.removeOverlay(overlay);
   }
 

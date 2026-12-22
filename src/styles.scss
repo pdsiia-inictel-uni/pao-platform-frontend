@@ -1,61 +1,117 @@
-/* =========================================================================
-   Global styles — Aguajal geoportal
-
-   The design tokens and the reset keep the visual identity of INICTEL-UNI.
-   The Inter font is loaded locally from src/fonts/fonts.css (declared in
-   angular.json). No CDN: the application must work without internet access.
-   ========================================================================= */
-
-/* =========================================
-   DESIGN SYSTEM TOKENS
-========================================= */
 :root {
-  --pri: #0057A8;
-  --pri-dark: #003D78;
-  --pri-bg: rgba(0, 87, 168, 0.06);
+  /* Brand: institutional teal */
+  --marca-900: #073238;
+  --marca-800: #0b5560;
+  --marca-700: #0f6d7a;   /* primary action */
+  --marca-600: #12808f;
+  --marca-300: #b9dce1;
+  --marca-100: #e2f1f3;
+  --marca-50:  #f2f9fa;
 
-  --success: #16A34A;
-  --success-bg: #F0FDF4;
-  --danger: #DC2626;
-  --danger-bg: #FEF2F2;
-  --warning: #D97706;
+  /* ── Warm neutrals ── */
+  --gris-900: #1c1917;
+  --gris-700: #44403c;
+  --gris-500: #706a62;
+  --gris-400: #a29b92;
+  --gris-300: #d6d1ca;
+  --gris-200: #e7e3dd;
+  --gris-100: #f0eeea;
+  --gris-50:  #faf9f7;
+  --blanco: #ffffff;
 
-  --ink: #0F172A;
-  --ink-secondary: #334155;
-  --muted: #64748B;
-  --subtle: #94A3B8;
+  /* ── States: colour AND text AND icon, never colour alone ── */
+  --verde: #15683f;   --verde-suave: #e4f2e9;
+  --ambar: #8a5300;   --ambar-suave: #fbf1de;
+  --rojo: #ad2d21;    --rojo-suave: #fceae7;   --rojo-oscuro: #8e2119;
 
-  --bg: #ffffff;
-  --bg-alt: #F1F5F9;
-  --card: #FFFFFF;
-  --border: #E2E8F0;
-  --border-light: #F1F5F9;
+  /* Type: one scale, and no size outside it */
+  --texto-xs: .75rem;      /* 12 px */
+  --texto-sm: .8125rem;    /* 13 px */
+  --texto-base: .9375rem;  /* 15 px */
+  --texto-lg: 1.0625rem;   /* 17 px */
+  --texto-xl: 1.25rem;     /* 20 px */
+  --texto-2xl: 1.625rem;   /* 26 px */
+  --texto-cifra: 2.25rem;  /* 36 px */
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  --peso-normal: 400;
+  --peso-medio: 500;        /* labels, values, tabs */
+  --peso-seminegrita: 600;  /* buttons, titles, what is active */
+  --peso-negrita: 700;      /* figures and initials */
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --interlineado-ajustado: 1;
+  --interlineado-compacto: 1.25;
+  --interlineado-medio: 1.35;
+  --interlineado-normal: 1.5;
+
+  --espaciado-titulo: -.01em;
+  --espaciado-cifra: -.03em;
+  --espaciado-abierto: .02em;
+
+  /* Three tones of text, and only three. */
+  --texto-principal: var(--gris-900);
+  --texto-secundario: var(--gris-700);
+  --texto-tenue: var(--gris-500);
+
+  /* ── Controls: one height ── */
+  --alto-control: 36px;
+  --alto-control-sm: 30px;
+  --alto-control-lg: 40px;
+
+  /* ── Shapes: 8 px cards, 6 px controls, 4 px badges ── */
+  --radio: 8px;
+  --radio-md: 6px;
+  --radio-sm: 4px;
+  --anillo-foco: rgba(15, 109, 122, .2);
+  --velo: rgba(28, 25, 23, .5);
+
+  /* ── Aliases used by the components of the geoportal ── */
+  --pri: var(--marca-700);
+  --pri-dark: var(--marca-800);
+  --pri-bg: rgba(15, 109, 122, .08);
+
+  --success: var(--verde);
+  --success-bg: var(--verde-suave);
+  --danger: var(--rojo);
+  --danger-bg: var(--rojo-suave);
+  --warning: var(--ambar);
+
+  --ink: var(--texto-principal);
+  --ink-secondary: var(--texto-secundario);
+  --muted: var(--texto-tenue);
+  --subtle: var(--gris-400);
+
+  --bg: var(--blanco);
+  --bg-alt: var(--gris-100);
+  --card: var(--blanco);
+  --border: var(--gris-200);
+  --border-light: var(--gris-100);
+
+  /* Canopy: the deep green of the palm swamp seen from the drone. */
+  --canopy: #14332B;
+
+  /* Shadows barely noticeable: cards are separated by their border. */
+  --shadow-xs: 0 1px 2px rgba(28, 25, 23, .05);
+  --shadow-sm: 0 1px 2px rgba(28, 25, 23, .06);
+  --shadow-md: 0 2px 8px rgba(28, 25, 23, .08);
+  --shadow-lg: 0 8px 24px rgba(28, 25, 23, .14);
+  --shadow-xl: 0 12px 32px rgba(28, 25, 23, .18);
+
+  --radius-sm: var(--radio-md);
+  --radius-md: var(--radio);
+  --radius-lg: var(--radio);
   --radius-full: 9999px;
 
-  --transition: 0.2s ease;
+  --transition: 0.15s ease;
   --container: 1200px;
 
-  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+  --font: 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+  /* Only for codes to be copied character by character (a temporary password), as in the inventory. */
 
   /* Specific to the geoportal */
-  --header-h: 60px;
+  --header-h: 64px;
   --panel-w: 380px;
 }
 
-/* =========================================
-   RESET & BASE
-========================================= */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -73,8 +129,10 @@ body {
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  line-height: 1.5;
-  font-size: 15px;
+  line-height: var(--interlineado-normal);
+  font-size: var(--texto-base);
+  /* Figures line up in columns: counts, hectares and coordinates are compared. */
+  font-variant-numeric: tabular-nums;
 }
 
 app-root {
@@ -82,18 +140,26 @@ app-root {
   height: 100%;
 }
 
-/* =========================================
-   TYPOGRAPHY
-========================================= */
 h1, h2, h3, h4, h5, h6 {
   color: var(--ink);
-  font-weight: 700;
-  line-height: 1.25;
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-compacto);
+  letter-spacing: var(--espaciado-titulo);
+  text-wrap: pretty;
 }
+
+/* The scale of the inventory: a page title, a section, a block. */
+h1 { font-size: var(--texto-2xl); }
+h2 { font-size: var(--texto-xl); }
+h3 { font-size: var(--texto-lg); }
+
+button, input, select, textarea { font: inherit; }
+/* One face everywhere: codes and identifiers too, not the browser monospace. */
+code, kbd, samp, pre { font-family: var(--font); font-size: inherit; }
 
 p, li {
   color: var(--ink-secondary);
-  line-height: 1.6;
+  line-height: var(--interlineado-normal);
 }
 
 a {
@@ -126,27 +192,26 @@ a:hover {
   border: 0;
 }
 
-/* =========================================
-   BASE BUTTONS
-========================================= */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 9px 16px;
+  gap: .35rem;
+  /* One button size in the whole geoportal: the small one of the inventory. */
+  min-height: var(--alto-control-sm);
+  padding: .25rem .75rem;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radio-md);
   font-family: var(--font);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-compacto);
   cursor: pointer;
   transition: background var(--transition), color var(--transition), border-color var(--transition);
   white-space: nowrap;
 }
 
-.btn app-icon { font-size: 17px; }
+.btn app-icon { font-size: 15px; }
 
 .btn--primary {
   background: var(--pri);
@@ -175,16 +240,15 @@ a:hover {
 }
 
 .btn--danger:hover:not(:disabled) {
-  background: #B91C1C;
+  background: var(--rojo-oscuro);
 }
 
-.btn--compact {
-  gap: 6px;
-  padding: 6px 11px;
-  font-size: 12.5px;
-}
+/* Kept as an alias: every button already has the small size. */
+/* Tinted: a soft brand fill, for actions that matter but are not the main one. */
+.btn--tint { color: var(--marca-700); background: var(--marca-100); border-color: var(--marca-100); }
+.btn--tint:hover:not(:disabled) { color: var(--marca-800); background: var(--marca-300); border-color: var(--marca-300); }
 
-.btn--compact app-icon { font-size: 15px; }
+.btn--compact { gap: .35rem; }
 
 .btn--block { width: 100%; }
 
@@ -226,21 +290,12 @@ a:hover {
   cursor: not-allowed;
 }
 
-/* A <label> wrapping a hidden file input: the input has the focus, so the
-   ring is drawn on the label that contains it. */
 label.btn:focus-within,
 label.btn-icon:focus-within {
   outline: 2px solid var(--pri);
   outline-offset: 2px;
 }
 
-/* =========================================
-   SIDE PANEL OF THE VIEWER
-
-   Pieces shared by the sections of the panel —projects, layers, flights,
-   consistency and upload—. Global on purpose: they are the same visual
-   language in five components, and repeating them in each would make them drift.
-========================================= */
 .panel-section {
   padding: 16px 18px;
   border-bottom: 1px solid var(--border);
@@ -256,32 +311,15 @@ label.btn-icon:focus-within {
 
 .panel-section__title {
   margin: 0;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-size: var(--texto-base);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.25;
+  color: var(--ink);
 }
-
-.panel-section__count {
-  min-width: 20px;
-  padding: 0 6px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 18px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-secondary);
-  background: var(--bg-alt);
-  border-radius: 4px;
-}
-
-.panel-section__action { margin-left: auto; }
 
 .panel-text {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--texto-sm);
   line-height: 1.5;
   color: var(--muted);
 }
@@ -339,8 +377,8 @@ label.btn-icon:focus-within {
 
 .panel-row__title {
   overflow: hidden;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -351,21 +389,17 @@ label.btn-icon:focus-within {
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 6px;
-  font-size: 11.5px;
+  font-size: var(--texto-xs);
   line-height: 1.4;
   color: var(--muted);
 }
 
-/* Separator between the data of a row: «parinari-z1-v4 · 18 Dec 2025». */
-.panel-row__meta > span + span::before {
-  content: '·';
-  margin-right: 6px;
-  color: var(--subtle);
-}
+.panel-row__meta { column-gap: 10px; }
 
 .panel-code {
-  font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  color: var(--ink-secondary);
 }
 
 /* Status with a coloured dot: «● With report». */
@@ -373,8 +407,8 @@ label.btn-icon:focus-within {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
   white-space: nowrap;
   color: var(--muted);
 }
@@ -412,74 +446,21 @@ label.btn-icon:focus-within {
 }
 
 .figures dt {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
   color: var(--muted);
 }
 
 .figures dd {
   margin: 2px 0 0;
-  font-size: 17px;
-  font-weight: 700;
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-negrita);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
 .figures dd.figure--alert { color: var(--danger); }
 
-/* =========================================
-   PROJECT IDENTITY
-   Avatar, status and data of a project: the same language on the home page
-   and in the viewer panel, so a project is recognized the same in both.
-========================================= */
-.avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .02em;
-  color: #fff;
-}
-.avatar--large { width: 44px; height: 44px; border-radius: 12px; font-size: 15px; }
-.avatar--0 { background: #0057A8; }
-.avatar--1 { background: #0F766E; }
-.avatar--2 { background: #7C3AED; }
-.avatar--3 { background: #B45309; }
-.avatar--4 { background: #BE185D; }
-.avatar--5 { background: #4D7C0F; }
-
-.pill {
-  padding: 2px 8px;
-  font-size: 10.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  border-radius: var(--radius-full);
-}
-.pill--chat { color: #15803D; background: var(--success-bg); }
-.pill--layers { color: var(--pri); background: var(--pri-bg); }
-.pill--empty { color: var(--muted); background: var(--bg-alt); }
-
-.datum {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-secondary);
-}
-.datum app-icon { font-size: 14px; color: var(--subtle); }
-.datum--date { color: var(--muted); }
-
-/* =========================================
-   SCROLLBAR
-========================================= */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -490,27 +471,24 @@ label.btn-icon:focus-within {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: var(--border);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: var(--subtle);
 }
 
 ::selection {
-  background: rgba(0, 87, 168, 0.15);
+  background: rgba(15, 109, 122, 0.18);
   color: var(--ink);
 }
 
-/* =========================================
-   OPENLAYERS — harmonization with the design system
+/* OpenLayers brings its own font for its controls: the geoportal's one instead. */
+.ol-control, .ol-control button, .ol-attribution, .ol-scale-line, .ol-overlay-container {
+  font-family: var(--font);
+}
 
-   OL injects its own sheet (ol/ol.css, declared in angular.json). Here its
-   controls are only restyled so they do not clash. Global styles on purpose:
-   the OL controls live outside the Angular component tree, so component style
-   encapsulation would not reach them.
-========================================= */
 .ol-control {
   background: transparent;
   padding: 0;
@@ -529,7 +507,7 @@ label.btn-icon:focus-within {
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-sm);
   font-size: 17px;
-  font-weight: 600;
+  font-weight: var(--peso-seminegrita);
   cursor: pointer;
   transition: background var(--transition), color var(--transition);
 }
@@ -553,7 +531,7 @@ label.btn-icon:focus-within {
 }
 
 .ol-attribution ul {
-  font-size: 11px;
+  font-size: var(--texto-xs);
   color: var(--muted);
   text-shadow: none;
 }
@@ -572,11 +550,12 @@ label.btn-icon:focus-within {
   padding: 2px;
 }
 
-.ol-scale-line-inner {
+/* Doubled class: ol.css loads later and sets 10 px. */
+.ol-scale-line .ol-scale-line-inner {
   color: var(--ink-secondary);
   border-color: var(--ink-secondary);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
 }
 
 /* Floating measurement labels (OL overlays) */
@@ -586,17 +565,14 @@ label.btn-icon:focus-within {
   border: 2px solid #fff;
   padding: 5px 9px;
   border-radius: var(--radius-sm);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
   line-height: 1;
   white-space: nowrap;
   box-shadow: var(--shadow-lg);
   pointer-events: none;
 }
 
-/* =========================================
-   RESPONSIVE BASE
-========================================= */
 img, video, canvas {
   max-width: 100%;
   height: auto;
@@ -607,3 +583,353 @@ img, video, canvas {
   max-width: none;
   height: auto;
 }
+
+/* Reduced motion: whoever asked the system for it gets no transitions nor animations. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Outlined fields: the label sits on the top border of its box */
+.input-field,
+.text-field { display: flex; flex-direction: column; min-width: 0; }
+
+.input-field__label,
+.text-field > label {
+  position: relative;
+  z-index: 1;
+  display: block;
+  align-self: flex-start;
+  max-width: calc(100% - 18px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin: 0 0 -7px 9px;
+  padding: 0 4px;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-medio);
+  line-height: 14px;
+  color: var(--ink-secondary);
+  background: var(--field-label-bg, var(--card));
+  transition: transform .15s ease, font-size .15s ease, color .15s;
+  pointer-events: none;
+}
+
+/* Empty and not focused: the label rests inside the box, at text size, like a placeholder. */
+.input-field:not(:focus-within):has(input:placeholder-shown:not(:-webkit-autofill)) .input-field__label,
+.text-field:not(:focus-within):has(> input:placeholder-shown:not(:-webkit-autofill), > textarea:placeholder-shown) > label {
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-normal);
+  color: var(--muted);
+  background: transparent;
+  transform: translate(0, 18px);
+}
+
+.input-field:focus-within .input-field__label,
+.text-field:focus-within > label { color: var(--pri); }
+.input-field:has([aria-invalid='true']) .input-field__label,
+.text-field:has([aria-invalid='true']) > label { color: var(--danger); }
+
+.input-field input,
+.text-field input,
+.text-field textarea {
+  width: 100%;
+  padding: 0 12px;
+  font: inherit;
+  font-size: var(--texto-sm);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--gris-300);
+  border-radius: var(--radio-md);
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.input-field input, .text-field input { height: var(--alto-control); }
+.text-field textarea { min-height: 84px; padding: .6rem 12px; resize: vertical; }
+.input-field input::placeholder, .text-field input::placeholder, .text-field textarea::placeholder { color: var(--subtle); }
+/* A sample text shows only once the label has moved up, never under it. */
+.input-field input:not(:focus)::placeholder, .text-field input:not(:focus)::placeholder,
+.text-field textarea:not(:focus)::placeholder { color: transparent; }
+.confirm-email { margin: 0 0 1rem; font-size: var(--texto-sm); color: var(--ink-secondary); overflow-wrap: anywhere; }
+
+.input-field input:hover, .text-field input:hover, .text-field textarea:hover { border-color: var(--gris-400); }
+/* With text the box is drawn darker, like a filled field. */
+.input-field input:not(:placeholder-shown), .text-field input:not(:placeholder-shown),
+.text-field textarea:not(:placeholder-shown) { border-color: var(--ink-secondary); }
+
+.input-field input:focus,
+.text-field input:focus,
+.text-field textarea:focus { outline: none; border-color: var(--pri); box-shadow: 0 0 0 1px var(--pri); }
+
+.input-field input[aria-invalid='true'],
+.text-field input[aria-invalid='true'] { border-color: var(--danger); }
+
+.input-field__hint,
+.text-field__hint,
+.text-field__error { margin-top: 4px; font-size: var(--texto-xs); line-height: 1.45; color: var(--muted); }
+.text-field__error { color: var(--danger); }
+.text-field > label .text-field__hint { margin: 0 0 0 .3rem; font-weight: var(--peso-normal); }
+
+/* A row under the box: the message on the left, a character count on the right. */
+.field-foot { display: flex; justify-content: space-between; gap: .75rem; min-height: 0; }
+.field-foot > :last-child { margin-left: auto; }
+.field-count { margin-top: 4px; font-size: var(--texto-xs); color: var(--subtle); font-variant-numeric: tabular-nums; }
+
+/* 16 px on phones: smaller text makes iOS zoom into the field. */
+@media (max-width: 760px) {
+  .input-field input, .text-field input, .text-field textarea { font-size: 16px; }
+}
+
+/* Password with its «show» toggle inside the same box. */
+.secret { position: relative; display: flex; }
+.secret input { padding-right: 40px; }
+
+/* The eye at the right end of the box. */
+.secret__eye {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  padding: 0;
+  font-size: 17px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.secret__eye:hover { color: var(--pri); background: var(--pri-bg); }
+.secret__eye[aria-pressed='true'] { color: var(--pri); }
+.secret__eye:focus-visible { outline: 2px solid var(--pri); outline-offset: 1px; }
+
+.form-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+  color: #7d1a15;
+  background: var(--danger-bg);
+  border-radius: var(--radius-sm);
+}
+
+.form-alert app-icon { flex-shrink: 0; margin-top: 1px; font-size: 16px; }
+.form-alert--note { color: #6d4400; background: var(--ambar-suave); }
+
+.drop {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  padding: .9rem 1rem;
+  color: var(--texto-secundario);
+  background: var(--gris-50);
+  border: 1.5px dashed var(--gris-300);
+  border-radius: var(--radio-md);
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+
+.drop:hover, .drop--active { background: var(--marca-50); border-color: var(--marca-600); }
+.drop--active { border-style: solid; }
+.drop:focus-within { outline: 2px solid var(--marca-600); outline-offset: 2px; }
+.field--invalid .drop { border-color: var(--rojo); }
+
+.drop__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 18px;
+  color: var(--marca-700);
+  background: var(--blanco);
+  border: 1px solid var(--gris-200);
+  border-radius: 50%;
+}
+
+.drop__text { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.drop__text strong { font-size: var(--texto-sm); font-weight: var(--peso-seminegrita); color: var(--marca-700); }
+.drop__text span { font-size: var(--texto-xs); color: var(--texto-tenue); }
+
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .6rem .75rem;
+  background: var(--blanco);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--radio-md);
+}
+
+.chosen__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: 17px;
+  color: var(--verde);
+  background: var(--verde-suave);
+  border-radius: var(--radio-sm);
+}
+
+.chosen__icon--pdf { color: var(--rojo); background: var(--rojo-suave); }
+.chosen__data { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+
+.chosen__name {
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+  color: var(--texto-principal);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chosen__size { font-size: var(--texto-xs); color: var(--texto-tenue); font-variant-numeric: tabular-nums; }
+.chosen label.btn:focus-within { outline: 2px solid var(--marca-600); outline-offset: 2px; }
+
+.manage { max-width: 1120px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 32px) 64px; }
+
+.manage__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+
+.manage__head h1 { margin: 0; font-size: var(--texto-lg); }
+.manage__head .btn { margin-left: auto; }
+
+.query {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  padding-bottom: .75rem;
+}
+
+.query input[type='search'], .query select {
+  height: var(--alto-control-sm);
+  padding: 0 .6rem;
+  font: inherit;
+  font-size: var(--texto-sm);
+  color: var(--texto-principal);
+  background: var(--blanco);
+  border: 1px solid var(--gris-300);
+  border-radius: var(--radio-md);
+}
+
+.query input[type='search'] { flex: 1 1 18rem; max-width: 26rem; }
+.query input:focus, .query select:focus { outline: none; border-color: var(--marca-600); box-shadow: 0 0 0 2px var(--anillo-foco); }
+.query__count { margin-left: auto; font-size: var(--texto-xs); color: var(--texto-tenue); }
+
+.table { width: 100%; border-collapse: collapse; font-size: var(--texto-sm); }
+
+.table th {
+  padding: .5rem .75rem;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  color: var(--texto-tenue);
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--gris-200);
+}
+
+.table td { padding: .65rem .75rem; vertical-align: middle; border-bottom: 1px solid var(--gris-100); }
+.table th:first-child, .table td:first-child { padding-left: 0; }
+.table th:last-child, .table td:last-child { padding-right: 0; text-align: right; }
+.table tbody tr:hover td { background: var(--gris-50); }
+.table__main { font-weight: var(--peso-medio); color: var(--texto-principal); }
+
+.table__sub {
+  display: block;
+  max-width: 38ch;
+  overflow: hidden;
+  font-size: var(--texto-xs);
+  color: var(--texto-tenue);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table__muted { font-size: var(--texto-sm); color: var(--texto-secundario); white-space: nowrap; }
+
+/* Small screens: the page gets narrower margins. */
+@media (max-width: 760px) {
+  .query input[type='search'] { max-width: none; font-size: 16px; }
+}
+
+@media (max-width: 900px) {
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table tr { padding: .6rem 0; border-bottom: 1px solid var(--gris-200); }
+  .table td { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; border: 0; text-align: right; }
+  .table td::before { content: attr(data-label); font-size: var(--texto-xs); color: var(--texto-tenue); text-align: left; }
+  .table td:first-child { display: block; text-align: left; }
+  .table td:first-child::before { content: none; }
+  .table td:last-child { justify-content: flex-end; padding-top: .4rem; }
+  .table td:last-child::before { content: none; }
+  .table tbody tr:hover td { background: transparent; }
+  .table__sub { max-width: none; white-space: normal; }
+}
+
+/* Badges: rectangular labels, colour AND text. */
+.badge {
+  display: inline-block;
+  padding: .15rem .45rem;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-medio);
+  white-space: nowrap;
+  border-radius: var(--radio-sm);
+}
+
+.badge--published { color: var(--verde); background: var(--verde-suave); }
+.badge--draft { color: var(--ambar); background: var(--ambar-suave); }
+.badge--admin { color: var(--marca-800); background: var(--marca-100); }
+.badge--publisher { color: var(--texto-secundario); background: var(--gris-100); }
+.badge--pending { color: var(--ambar); background: var(--ambar-suave); }
+.badge--ok { color: var(--verde); background: var(--verde-suave); }
+
+.attributes { margin: 0; padding: 0; list-style: none; }
+
+.attributes > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .45rem 0;
+  border-bottom: 1px solid var(--gris-100);
+}
+
+.attributes > div:last-child { border-bottom: 0; }
+.attributes dt { flex-shrink: 0; font-size: var(--texto-sm); color: var(--texto-secundario); }
+.attributes dd { margin: 0; font-size: var(--texto-sm); font-weight: var(--peso-medio); text-align: right; overflow-wrap: anywhere; }
+
+/* Actions of a window: the dangerous one apart, on the left. */
+.actions-split { margin-right: auto; }
+
+.empty-state { padding: 2.5rem 1rem; text-align: center; }
+.empty-state__title { margin: 0 0 .25rem; font-size: var(--texto-lg); font-weight: var(--peso-seminegrita); color: var(--texto-principal); }
+.empty-state__text { max-width: 52ch; margin: 0 auto 1rem; font-size: var(--texto-sm); color: var(--texto-tenue); }
+
+.text-field { margin-bottom: .85rem; }
+
+/* Deleting is offered in red text, apart, never as the main button of a card. */
+.delete-link { color: var(--rojo); }
+.delete-link:hover:not(:disabled) { color: var(--rojo-oscuro); background: var(--rojo-suave); }
+
+/* What disappears, in plain lines under the sentence of a confirmation. */
+.consequence-list { margin: .6rem 0 .9rem; padding-left: 1.1rem; font-size: var(--texto-sm); color: var(--texto-secundario); }
+.consequence-list li { margin: .2rem 0; }
+
+main.content--paged > :not(router-outlet):not(app-footer) { flex: 1 0 auto; }

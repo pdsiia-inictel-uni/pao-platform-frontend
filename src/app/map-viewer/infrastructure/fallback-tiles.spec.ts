@@ -13,10 +13,7 @@ import {
 
 const TEMPLATE = 'https://tiles.test/tile/{z}/{y}/{x}?blankTile=false';
 
-/**
- * z19 tile over Parinari. A real case: there Esri has imagery up to z17 and
- * answers 404 at z18 and z19 with `blankTile=false`.
- */
+/** z19 tile over Parinari. */
 const PARINARI_Z19 = { z: 19, x: 153655, y: 268871 };
 
 describe('geometry of the ancestor tile', () => {

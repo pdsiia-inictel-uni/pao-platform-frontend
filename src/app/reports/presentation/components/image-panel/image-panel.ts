@@ -25,11 +25,7 @@ import { colorForStatus } from '../../../infrastructure/results-layer.factory';
       </header>
 
       @if (failed()) {
-        <!--
-          The text matters. «No data» would suggest there is nothing there; what
-          happens is that the drone DID fly that point and the processing could
-          not measure it. And a 0 % would be plainly false.
-        -->
+        <!-- The text matters. -->
         <p class="panel__notice">
           <app-icon name="warning_amber" />
           {{ 'image.failed' | translate }}
@@ -57,12 +53,15 @@ import { colorForStatus } from '../../../infrastructure/results-layer.factory';
     </article>
   `,
   styles: `
+    /* A block of its own: the map measures it to bring it whole on screen. */
+    :host { display: block; }
+
     .panel {
       min-width: 15rem; max-width: 19rem;
       background: var(--card); color: var(--ink);
       border: 1px solid var(--border); border-radius: var(--radius-sm);
       box-shadow: var(--shadow-xl);
-      padding: .7rem .8rem; font-size: .82rem;
+      padding: .7rem .8rem; font-size: var(--texto-sm);
     }
     .panel--failed { border-color: rgba(220, 38, 38, .5); }
 
@@ -70,33 +69,32 @@ import { colorForStatus } from '../../../infrastructure/results-layer.factory';
     .panel__dot { flex: 0 0 auto; width: .8rem; height: .8rem; border-radius: 50%;
                   margin-top: .2rem; border: 1px solid rgba(255, 255, 255, .9); }
     .panel__identity { flex: 1 1 auto; min-width: 0; }
-    .panel__title { margin: 0; font-size: .9rem; font-weight: 600; }
-    .panel__file { margin: .1rem 0 0; font-size: .7rem; opacity: .7;
+    .panel__title { margin: 0; font-size: var(--texto-base); font-weight: var(--peso-seminegrita); }
+    .panel__file { margin: .1rem 0 0; font-size: var(--texto-xs); opacity: .7;
                    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .panel__close { flex: 0 0 auto; background: transparent; border: 0; cursor: pointer;
                     color: inherit; opacity: .6; padding: .1rem; line-height: 0;
-                    font-size: 18px; }
+                    font-size: var(--texto-lg); }
     .panel__close:hover { opacity: 1; }
 
     .panel__notice { display: flex; gap: .4rem; align-items: flex-start;
                      margin: .6rem 0 0; padding: .5rem .6rem; border-radius: .4rem;
-                     background: var(--danger-bg); color: #b91c1c; font-size: .78rem; }
+                     background: var(--danger-bg); color: #b91c1c; font-size: var(--texto-xs); }
     .panel__notice app-icon { flex: 0 0 auto; font-size: 16px; }
 
     .panel__metrics { display: grid; grid-template-columns: 1fr 1fr 1fr;
                       gap: .5rem; margin: .7rem 0 0; }
     .panel__metrics div { min-width: 0; }
-    .panel__metrics dt { font-size: .68rem; text-transform: uppercase;
-                         letter-spacing: .03em; opacity: .65; }
-    .panel__metrics dd { margin: .15rem 0 0; font-size: .95rem; font-weight: 600;
+    .panel__metrics dt { font-size: var(--texto-xs); color: var(--muted); }
+    .panel__metrics dd { margin: .15rem 0 0; font-size: var(--texto-base); font-weight: var(--peso-seminegrita);
                          font-variant-numeric: tabular-nums; }
-    .panel__metrics dd span { font-size: .7rem; font-weight: 400; opacity: .7; }
+    .panel__metrics dd span { font-size: var(--texto-xs); font-weight: var(--peso-normal); opacity: .7; }
 
     .panel__footer { margin-top: .6rem; padding-top: .5rem;
                      border-top: 1px solid rgba(127, 127, 127, .2); }
-    .panel__coord { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-                    font-size: .7rem; opacity: .75; }
+    .panel__coord { font-variant-numeric: tabular-nums;
+                    font-size: var(--texto-xs); opacity: .75; }
   `,
 })
 export class ImagePanel {

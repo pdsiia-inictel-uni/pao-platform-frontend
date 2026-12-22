@@ -3,10 +3,7 @@ import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 
-/**
- * The `title` of every route is a translation key. The window title follows the
- * language: it is written when navigating and again when the language changes.
- */
+/** The `title` of every route is a translation key. */
 @Injectable({ providedIn: 'root' })
 export class TranslatedTitleStrategy extends TitleStrategy {
   private readonly title = inject(Title);
