@@ -4,8 +4,6 @@ import { Subject } from 'rxjs';
 import Map from 'ol/Map';
 import Overlay from 'ol/Overlay';
 import View from 'ol/View';
-import TileLayer from 'ol/layer/Tile';
-import TileWMS from 'ol/source/TileWMS';
 import { ScaleLine, defaults as defaultControls } from 'ol/control';
 import { fromLonLat, toLonLat } from 'ol/proj';
 import type { Coordinate } from 'ol/coordinate';
@@ -15,7 +13,7 @@ import type { Positioning } from 'ol/Overlay';
 import type Feature from 'ol/Feature';
 
 import { environment } from '../../../environments/environment';
-import { Extent, LayerSummary } from '../../catalog/domain/model/raster-layer.entity';
+import { Extent } from '../../shared/domain/model/extent';
 import { SpeciesCount, summarizeSpecies } from '../../projects/domain/model/palm-inventory';
 import {
   ProjectVectorLayer,
@@ -25,10 +23,7 @@ import {
 } from '../../projects/infrastructure/vector-layer.factory';
 import { ResultsLayer, createResultsLayer } from '../../reports/infrastructure/results-layer.factory';
 import { SATELLITE_BASE_MAP } from './base-map.config';
-import { VIEW_CRS, createBaseLayer, createRasterLayer, extentToView } from './map.factory';
-
-/** With an orthophoto the raster is enlarged beyond its native resolution to inspect single pixels. */
-const DEEP_MAX_ZOOM = 24;
+import { VIEW_CRS, createBaseLayer, extentToView } from './map.factory';
 
 /** How a floating panel is brought fully on screen: a short pan, with a margin. */
 const PAN_INTO_VIEW = { margin: 12, animation: { duration: 250 } } as const;
@@ -66,8 +61,6 @@ export class MapService implements OnDestroy {
   private map: Map | null = null;
   /** Watches the size of each floating panel, to bring it on screen once drawn. */
   private readonly overlaySizes = new globalThis.Map<Overlay, ResizeObserver>();
-  private rasterLayer: TileLayer<TileWMS> | null = null;
-
   private resultsLayer: ResultsLayer | null = null;
 
   /** Vector layers (KML) on the map, by slug. Several at once: they are outlines. */
@@ -117,10 +110,6 @@ export class MapService implements OnDestroy {
       }
     });
 
-    // If a layer was selected before the map existed.
-    if (this.rasterLayer) {
-      this.map.addLayer(this.rasterLayer);
-    }
     this.vectorLayers.forEach((layer) => this.map?.addLayer(layer));
   }
 
@@ -144,46 +133,7 @@ export class MapService implements OnDestroy {
     return this.map;
   }
 
-  // ── Raster layer ──────────────────────────────────────────────────────────
-
-  mountRaster(layer: LayerSummary): void {
-    this.unmountRaster();
-
-    this.rasterLayer = createRasterLayer(layer);
-    this.map?.addLayer(this.rasterLayer);
-    this.allowDeepZoom(true);
-  }
-
-  unmountRaster(): void {
-    if (this.rasterLayer) {
-      this.map?.removeLayer(this.rasterLayer);
-      this.rasterLayer = null;
-    }
-    this.allowDeepZoom(false);
-  }
-
-  /** How close the map can get. */
-  private allowDeepZoom(deep: boolean): void {
-    const view = this.map?.getView();
-    if (!view) {
-      return;
-    }
-    const max = deep ? DEEP_MAX_ZOOM : SATELLITE_BASE_MAP.maxZoom;
-    view.setMaxZoom(max);
-    const zoom = view.getZoom();
-    if (zoom !== undefined && zoom > max) {
-      view.animate({ zoom: max, duration: motion(250) });
-    }
-  }
-
-  /** Frames the orthophoto: otherwise it would have to be searched by hand over Peru. */
-  fit(layer: LayerSummary): void {
-    this.map?.getView().fit(extentToView(layer.extent), {
-      padding: [70, 70, 70, 70],
-      duration: motion(450),
-      maxZoom: 19,
-    });
-  }
+  // ── Framing ───────────────────────────────────────────────────────────────
 
   /** Frames any area: the one of all the layers of the project. */
   fitArea(extent: Extent): void {

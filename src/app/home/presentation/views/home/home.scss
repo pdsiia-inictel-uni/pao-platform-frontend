@@ -1,0 +1,37 @@
+/* ── Sections ────────────────────────────────────────────────────────────── */
+.section {
+  max-width: calc(var(--container) + 48px);
+  margin: 0 auto;
+  padding: 56px 24px 8px;
+}
+
+.section--mist {
+  max-width: none;
+  margin-top: 56px;
+  padding-bottom: 56px;
+  background: var(--marca-50);
+  border-top: 1px solid var(--marca-100);
+  border-bottom: 1px solid var(--marca-100);
+}
+
+.section__inner { max-width: var(--container); margin: 0 auto; }
+
+.section__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.section__title { font-size: var(--texto-2xl); font-weight: var(--peso-seminegrita); }
+
+.section__subtitle { margin-top: 4px; font-size: var(--texto-base); color: var(--muted); }
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 767.98px) {
+  .section { padding: 40px 16px 4px; }
+  .section--mist { margin-top: 36px; padding-bottom: 40px; }
+  .section__title { font-size: var(--texto-xl); }
+}

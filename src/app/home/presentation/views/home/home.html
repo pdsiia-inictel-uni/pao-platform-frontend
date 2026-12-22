@@ -1,0 +1,28 @@
+<!-- The page keeps its title for screen readers; on screen the photo speaks. -->
+<h1 class="visually-hidden">{{ 'home.title' | translate }}</h1>
+
+<app-home-cover />
+
+<!-- ══ The three palms of the study: the colour code of the whole geoportal ══ -->
+<section class="section" aria-labelledby="species-title">
+  <header class="section__header">
+    <div>
+      <h2 id="species-title" class="section__title">{{ 'home.species.title' | translate }}</h2>
+      <p class="section__subtitle">{{ 'home.species.subtitle' | translate }}</p>
+    </div>
+  </header>
+  <app-home-species />
+</section>
+
+<!-- ══ Method: one corner of the cover, from drone photo to map points ══ -->
+<section class="section section--mist" aria-labelledby="journey-title">
+  <div class="section__inner">
+  <header class="section__header">
+    <div>
+      <h2 id="journey-title" class="section__title">{{ 'home.journey.title' | translate }}</h2>
+      <p class="section__subtitle">{{ 'home.journey.subtitle' | translate }}</p>
+    </div>
+  </header>
+  <app-photo-journey />
+  </div>
+</section>

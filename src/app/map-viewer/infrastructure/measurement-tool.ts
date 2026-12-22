@@ -27,7 +27,7 @@ export class MeasurementTool {
   constructor(private readonly map: Map) {
     this.layer = new VectorLayer({
       source: this.source,
-      // Above the raster layers, whatever happens.
+      // Above the other layers, whatever happens.
       zIndex: 100,
       style: new Style({
         fill: new Fill({ color: 'rgba(0, 87, 168, 0.15)' }),

@@ -38,12 +38,6 @@
     "sign-out": "Cerrar sesión",
     "signing-in": "Ingresando…"
   },
-  "bands": {
-    "ALPHA_BAND": "Alfa (opacidad)",
-    "BLUE_BAND": "Azul",
-    "GREEN_BAND": "Verde",
-    "RED_BAND": "Rojo"
-  },
   "chat": {
     "ask": "Preguntar",
     "change-flight": "Cambiar de vuelo",
@@ -110,8 +104,8 @@
       "lat": "Latitud",
       "level": {
         "high": "Alta: la detección es fiable.",
-        "low": "Baja: revísela en la ortofoto antes de usarla.",
-        "medium": "Media: conviene confirmarla en la ortofoto."
+        "low": "Baja: revísela en la foto del dron antes de usarla.",
+        "medium": "Media: conviene confirmarla en la foto del dron."
       },
       "lon": "Longitud",
       "source": "Inventario: {{title}}",
@@ -141,10 +135,13 @@
     "report-none": "Este proyecto no tiene reporte.",
     "report-processing": "Preparando el chat de este reporte…",
     "report-reading": "Leyendo el reporte…",
-    "report-ready": "El chat de este reporte está disponible en el mapa.",
+    "report-ready": "Pregunte lo que quiera saber de este vuelo.",
     "report-title": "Reporte del vuelo",
     "report-upload": "Subir reporte (JSON)",
-    "palms": "Palmeras"
+    "palms": "palmeras",
+    "captured-on": "Fotos tomadas el {{date}}",
+    "in-photos": "en {{count}} fotos",
+    "report-ask": "Preguntar"
   },
   "flights": {
     "images": "Imágenes",
@@ -172,14 +169,6 @@
     "rights": "© {{year}} INICTEL-UNI. Proyecto de investigación en teledetección."
   },
   "home": {
-    "catalog": {
-      "capture": "Captura",
-      "card": "Ficha",
-      "resolution": "Resolución",
-      "see-on-map": "Ver en el mapa",
-      "subtitle": "Capas institucionales publicadas para consulta pública.",
-      "title": "Ortofotos del catálogo"
-    },
     "cover": {
       "legend-label": "Palmeras reconocidas en la foto, por especie",
       "show-only": "Ver solo {{name}}: {{count}} palmeras",
@@ -231,34 +220,6 @@
     "en": "Inglés",
     "es": "Español",
     "label": "Idioma"
-  },
-  "layer-detail": {
-    "area-ha": "Superficie (ha)",
-    "bands": "Bandas disponibles",
-    "bands-note": "Son los valores que devuelve la consulta de píxel en el visor.",
-    "captured-on": "Fecha de captura",
-    "catalog": "Catálogo",
-    "characteristics": "Características",
-    "code": "Código",
-    "extent": "Extensión geográfica (WGS84)",
-    "identifier": "Identificador",
-    "loading": "Cargando la ficha de la capa…",
-    "max-lat": "Latitud máxima",
-    "max-lon": "Longitud máxima",
-    "min-lat": "Latitud mínima",
-    "min-lon": "Longitud mínima",
-    "name": "Nombre",
-    "native-crs": "SRC nativo",
-    "not-found-content": "No existe ninguna ortofoto publicada con el identificador «{{slug}}». Es posible que el enlace sea antiguo o que la capa haya dejado de publicarse.",
-    "not-found-icon": "No encontrada",
-    "not-found-title": "Esta capa no está disponible",
-    "open-in-viewer": "Abrir en el visor",
-    "plots": "Parcelas delimitadas",
-    "plotted-area": "Superficie parcelada",
-    "resolution": "Resolución (GSD)",
-    "see-layers": "Ver las capas disponibles",
-    "sensor": "Sensor",
-    "total": "Total"
   },
   "layers": {
     "hide": "Ocultar la capa",
@@ -320,44 +281,6 @@
     "go-home": "Volver al inicio",
     "icon": "Error",
     "title": "Página no encontrada"
-  },
-  "pixel": {
-    "bands": {
-      "ALPHA_BAND": "Alfa",
-      "BLUE_BAND": "Azul",
-      "GREEN_BAND": "Verde",
-      "RED_BAND": "Rojo"
-    },
-    "bands-caption": "Valores por banda del píxel consultado",
-    "close": "Cerrar panel",
-    "close-hint": "Cerrar (Esc)",
-    "copy": {
-      "button": "Copiar muestra",
-      "color": "Color",
-      "denied": "El navegador no permitió copiar al portapapeles",
-      "done": "Muestra copiada al portapapeles",
-      "layer": "Capa",
-      "no-data": "Sin dato (fuera del área útil de la ortofoto)",
-      "queried": "Consultado",
-      "sample": "Copiar la muestra completa"
-    },
-    "crs": "SRC",
-    "error-text": "El servidor de mapas no respondió. Inténtelo de nuevo en unos segundos.",
-    "error-title": "No se pudo consultar el píxel",
-    "hint": "Haga clic sobre la ortofoto para consultar los valores del píxel.",
-    "loading": "Consultando el ráster…",
-    "no-data": "Sin dato",
-    "no-data-alpha": "El píxel es transparente (ALPHA_BAND = 0): está dentro del archivo pero fuera del área realmente cubierta por el vuelo.",
-    "no-data-outside": "El punto queda fuera del área cubierta por la ortofoto.",
-    "pin": "Fijar lectura",
-    "pin-hint": "Fijar esta lectura",
-    "pinned-reading": "Lectura fijada",
-    "resulting-color": "Color resultante {{hex}}",
-    "tracking": "Seguimiento en vivo",
-    "tracking-hint": "Seguimiento en vivo: actualiza al mover el cursor",
-    "unpin": "Soltar lectura",
-    "unpin-hint": "Soltar esta lectura",
-    "values": "Valores del píxel"
   },
   "preview": {
     "captured-on": "Fecha de captura",
@@ -449,21 +372,17 @@
   "titles": {
     "account": "Mi cuenta",
     "home": "Geoportal de aguajales",
-    "layer-detail": "Detalle de capa",
     "page-not-found": "Página no encontrada",
     "project": "Proyecto",
     "projects": "Proyectos",
     "publish": "Publicar un proyecto",
     "sign-in": "Ingresar",
     "users": "Usuarios",
-    "viewer": "Visor de ortofotos"
+    "viewer": "Visor de proyectos"
   },
   "toasts": {
     "close": "Cerrar notificación",
     "region": "Notificaciones"
-  },
-  "units": {
-    "cm-per-pixel": "cm/píxel"
   },
   "upload": {
     "choose": "Elegir",
@@ -536,10 +455,9 @@
     "confirm-failed": "No se pudo confirmar el reporte.",
     "hide-panel": "Ocultar panel",
     "hint-image": "Haga clic sobre un punto para ver las métricas de esa imagen.",
-    "hint-pixel": "Haga clic sobre el mapa para consultar los valores del píxel.",
     "management": "Gestión de proyectos",
     "management-short": "Gestión",
-    "map": "Mapa interactivo de ortofotos",
+    "map": "Mapa interactivo del proyecto",
     "measure-area": "Medir superficie",
     "measure-area-hint": "Haga clic para trazar el polígono; doble clic para cerrarlo.",
     "measure-distance": "Medir distancia",
@@ -558,11 +476,9 @@
       "layers": "Capas"
     },
     "tools": "Herramientas del mapa",
-    "tracking": "Seguimiento en vivo",
-    "tracking-on": "Seguimiento en vivo activado: los valores se actualizan al detener el cursor.",
-    "tracking-title": "Seguimiento en vivo de valores del píxel",
     "upload-failed": "No se pudo subir el archivo al proyecto.",
     "vector-failed": "No se pudo cargar la capa KML.",
-    "hide-panel-title": "Ocultar el panel y ver el mapa completo"
+    "hide-panel-title": "Ocultar el panel y ver el mapa completo",
+    "ask-me": "¡Pregúntame!"
   }
 }

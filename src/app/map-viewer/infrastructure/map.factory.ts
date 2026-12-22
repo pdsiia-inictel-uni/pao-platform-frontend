@@ -1,17 +1,15 @@
 import TileLayer from 'ol/layer/Tile';
 import { transformExtent } from 'ol/proj';
-import TileWMS from 'ol/source/TileWMS';
 import XYZ from 'ol/source/XYZ';
 import type { Extent as OlExtent } from 'ol/extent';
 
-import { environment } from '../../../environments/environment';
-import { Extent, LayerSummary } from '../../catalog/domain/model/raster-layer.entity';
+import { Extent } from '../../shared/domain/model/extent';
 import { SATELLITE_BASE_MAP } from './base-map.config';
 import { createFallbackTileLoader } from './fallback-tiles';
 
 /** CRS of the map view and of the base tiles. */
 export const VIEW_CRS = 'EPSG:3857';
-/** CRS of the exchange with the API and of the catalog extents. */
+/** CRS of the exchange with the API and of its extents. */
 export const GEOGRAPHIC_CRS = 'EPSG:4326';
 
 /** Construction of the layers of the viewer. */
@@ -33,30 +31,7 @@ export function createBaseLayer(): TileLayer<XYZ> {
   });
 }
 
-/** Raster layer of an orthophoto, served by WMS through the proxy. */
-export function createRasterLayer(layer: LayerSummary): TileLayer<TileWMS> {
-  const params: Record<string, unknown> = {
-    LAYERS: layer.wmsLayer,
-    VERSION: environment.geoserver.version,
-    FORMAT: 'image/png',
-    TRANSPARENT: true,
-    TILED: true,
-  };
-
-  return new TileLayer({
-    source: new TileWMS({
-      url: environment.geoserver.wmsUrl,
-      params,
-      serverType: 'geoserver',
-      crossOrigin: 'anonymous',
-      transition: 0,
-    }),
-    // Limits the requests to the real area of the orthophoto: outside it not a single tile is requested.
-    extent: extentToView(layer.extent),
-  });
-}
-
-/** Converts the catalog extent (WGS84) to the CRS of the view. */
+/** Converts an extent (WGS84) to the CRS of the view. */
 export function extentToView(extent: Extent): OlExtent {
   return transformExtent(
     [extent.minLon, extent.minLat, extent.maxLon, extent.maxLat],

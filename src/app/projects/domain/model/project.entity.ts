@@ -1,5 +1,5 @@
 /** The project: the user's working folder. */
-import { Extent } from '../../../catalog/domain/model/raster-layer.entity';
+import { Extent } from '../../../shared/domain/model/extent';
 
 /** DRAFT: seen only by its owner and the administrator, while it is prepared. */
 export type ProjectStatus = 'DRAFT' | 'PUBLISHED';

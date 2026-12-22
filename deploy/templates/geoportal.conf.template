@@ -1,4 +1,4 @@
-# Nginx: the only public entry point. The backend and GeoServer stay internal.
+# Nginx: the only public entry point. The backend stays internal.
 # ${GEOPORTAL_*} values come from the container environment (see .env.production.example).
 
 limit_req_zone  $binary_remote_addr zone=api:10m     rate=10r/s;
@@ -67,20 +67,6 @@ server {
         limit_req zone=api burst=20 nodelay;
         proxy_pass ${GEOPORTAL_BACKEND_URL};
         include /etc/nginx/conf.d/proxy-common.inc;
-    }
-
-    # GeoServer: only WMS reaches the outside, never its console or REST API.
-    location ^~ /geoserver/web  { return 404; }
-    location ^~ /geoserver/rest { return 404; }
-    location ^~ /geoserver/j_spring_security_check { return 404; }
-    location ^~ /geoserver/gwc/rest { return 404; }
-
-    location /geoserver/ {
-        limit_req zone=api burst=40 nodelay;
-        proxy_pass ${GEOPORTAL_GEOSERVER_URL};
-        include /etc/nginx/conf.d/proxy-common.inc;
-        add_header Cache-Control "public, max-age=3600";
-        include /etc/nginx/conf.d/security-headers.inc;
     }
 
     location / {

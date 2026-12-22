@@ -13,9 +13,4 @@ export default {
     secure: false,
     changeOrigin: true,
   },
-  '/geoserver': {
-    target: env.GEOPORTAL_GEOSERVER_TARGET ?? 'http://localhost:8080',
-    secure: false,
-    changeOrigin: true,
-  },
 };

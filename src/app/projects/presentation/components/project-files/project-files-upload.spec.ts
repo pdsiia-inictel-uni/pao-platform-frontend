@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { INDEX_POLL_MS } from '../../../../reports/domain/model/flight.entity';
 import { ProjectFiles } from './project-files';
 
 const flight = (indexStatus: string | null) => ({
@@ -44,7 +45,21 @@ describe('ProjectFiles: uploading the report later', () => {
     flights().flush([flight('READY')]);
     fixture.detectChanges();
     expect(offered()).toBe(false);
-    expect(fixture.nativeElement.querySelector('.figures').textContent).toContain('90');
+    expect(fixture.nativeElement.querySelector('.report__count').textContent).toContain('90');
+  });
+
+  it('offers asking only when the chat is ready', () => {
+    const asked = vi.fn();
+    fixture.componentInstance.openChat.subscribe(asked);
+    flights().flush([flight('FAILED')]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.report__chat .btn')).toBeNull();
+
+    fixture.componentInstance['onChanged']();
+    flights().flush([flight('READY')]);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.report__chat .btn').click();
+    expect(asked).toHaveBeenCalledOnce();
   });
 
   it('offers it again when the report could not be processed', () => {
@@ -61,9 +76,13 @@ describe('ProjectFiles: uploading the report later', () => {
 
   it('asks again while the server indexes the report, and stops when it is ready', () => {
     vi.useFakeTimers();
-    flights().flush([flight('INDEXING')]);
-    vi.advanceTimersByTime(3000);
+    flights().flush([{ ...flight('INDEXING'), indexProgress: 46 }]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-index-progress').textContent).toContain('46 %');
+    vi.advanceTimersByTime(INDEX_POLL_MS);
     flights().flush([flight('READY')]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-index-progress')).toBeNull();
     vi.advanceTimersByTime(60000);
     http.verify();
   });

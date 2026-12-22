@@ -84,7 +84,8 @@ type Window = 'edit' | 'publish' | 'unpublish' | 'delete' | null;
 
           <section class="setting setting--wide" aria-labelledby="report-title">
             <h2 id="report-title" class="setting__title">{{ 'files.report-title' | translate }}</h2>
-            <app-project-files [projectId]="p.id" show="report" (changed)="load()" />
+            <app-project-files [projectId]="p.id" show="report" (changed)="load()"
+                               (openChat)="openInViewer(p, true)" />
           </section>
         </div>
 
@@ -312,8 +313,8 @@ export class ProjectDetail {
     this.toasts.success(message);
   }
 
-  protected openInViewer(p: Project): void {
-    void this.router.navigate(['/viewer'], { queryParams: { project: p.id } });
+  protected openInViewer(p: Project, chat = false): void {
+    void this.router.navigate(['/viewer'], { queryParams: { project: p.id, chat: chat ? 1 : null } });
   }
 
   protected date(iso: string | null): string {

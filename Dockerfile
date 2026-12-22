@@ -13,7 +13,6 @@ FROM nginx:1.27-alpine
 # Runtime settings (override with `docker run --env-file .env`).
 ENV GEOPORTAL_SERVER_NAME=_ \
     GEOPORTAL_BACKEND_URL=http://backend:8000 \
-    GEOPORTAL_GEOSERVER_URL=http://geoserver:8080 \
     GEOPORTAL_UPLOAD_MAX_BODY=32m \
     GEOPORTAL_REPORT_MAX_BODY=6m \
     NGINX_ENVSUBST_FILTER=^GEOPORTAL_

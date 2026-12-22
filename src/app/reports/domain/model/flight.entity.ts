@@ -13,12 +13,18 @@ export interface Flight {
   readonly reportId: string | null;
   readonly filename: string | null;
   readonly indexStatus: IndexStatus | null;
+  /** Percentage of the indexing; `null` when it is not running or not known. */
+  readonly indexProgress: number | null;
   /** The server decides it: report registered AND indexed. */
   readonly chatAvailable: boolean;
   /** Palms of the inventory; `null` if the report did not count them. */
   readonly palms: number | null;
   readonly photos: number;
 }
+
+/** While the server indexes a report: how often to ask, and when to give up (10 minutes). */
+export const INDEX_POLL_MS = 1500;
+export const MAX_INDEX_POLLS = 400;
 
 /** Can people chat about the report of this flight? */
 export function chatReady(flight: Flight | null | undefined): boolean {
@@ -41,16 +47,4 @@ export interface ImageProperties {
   readonly filename: string;
   /** Palms that appear in the photo; the same one appears in several. */
   readonly palms: number | null;
-}
-
-/** Detailed state of the report of a flight. */
-export interface ReportDetail {
-  readonly flightId: number;
-  readonly flightCode: string;
-  /** `null` when the flight has no report yet. It is NOT an error. */
-  readonly reportId: string | null;
-  readonly indexStatus: IndexStatus | null;
-  readonly chatAvailable: boolean;
-  /** What is missing to have a chat, written by the server. */
-  readonly chatReason: string | null;
 }

@@ -35,10 +35,9 @@ Cada contexto vive en `src/app/<contexto>/` y se divide en capas:
 |---|---|
 | `shared` | Encabezado, pie, diálogo de confirmación, modal, avisos, íconos, idioma, interceptores HTTP |
 | `identity` | Ingreso, cuenta, usuarios (administrador), sesión y guards de rutas |
-| `catalog` | Portada y ficha de las capas curadas |
+| `home` | Portada |
 | `projects` | Lista de proyectos, formulario de publicación, página del proyecto, vista previa del reporte, inventario de palmeras, capas KML |
 | `reports` | Vuelos, estado del reporte y chat |
-| `analysis` | Panel de consulta de píxel |
 | `map-viewer` | El visor: mapa, capas, medición y coordenadas |
 
 Reglas:
@@ -56,8 +55,7 @@ Reglas:
 | Ruta | Acceso |
 |---|---|
 | `/home` | Público |
-| `/viewer`, `/viewer/:slug` | Público |
-| `/layers/:slug` | Público |
+| `/viewer` | Público |
 | `/sign-in` | Solo visitantes |
 | `/account` | Usuario con sesión |
 | `/projects`, `/projects/new`, `/projects/:id` | Publicador y administrador |
@@ -108,7 +106,6 @@ del servidor de desarrollo:
 | Variable | Valor por defecto |
 |---|---|
 | `GEOPORTAL_API_TARGET` | `http://localhost:8000` (backend) |
-| `GEOPORTAL_GEOSERVER_TARGET` | `http://localhost:8080` (GeoServer) |
 
 ### Producción
 
@@ -119,7 +116,6 @@ Nginx; los valores por defecto están en el `Dockerfile`.
 |---|---|---|
 | `GEOPORTAL_SERVER_NAME` | Nombre público del sitio | `_` (cualquiera) |
 | `GEOPORTAL_BACKEND_URL` | Backend en la red interna | `http://backend:8000` |
-| `GEOPORTAL_GEOSERVER_URL` | GeoServer en la red interna | `http://geoserver:8080` |
 | `GEOPORTAL_UPLOAD_MAX_BODY` | Tamaño máximo de una subida (KML y reporte juntos) | `32m` |
 | `GEOPORTAL_REPORT_MAX_BODY` | Tamaño máximo de un reporte | `6m` |
 
@@ -135,9 +131,8 @@ copy .env.example .env
 npm start                      # http://localhost:4200
 ```
 
-Requiere el backend en el puerto 8000 y GeoServer en el 8080 (ver
-`../backend/CLAUDE.md`). El proxy reproduce la topología de producción: un solo
-origen para la aplicación, la API y GeoServer.
+Requiere el backend en el puerto 8000 (ver `../backend/CLAUDE.md`). El proxy
+reproduce la topología de producción: un solo origen para la aplicación y la API.
 
 ## 9. Producción
 
@@ -148,8 +143,7 @@ docker run -d --env-file .env -p 80:80 geoportal-frontend
 
 - La imagen compila con Node y publica solo los archivos estáticos con un Nginx sin
   privilegios de root.
-- Nginx es la única entrada pública: reenvía `/api` al backend y `/geoserver` a
-  GeoServer, y bloquea la consola y la API REST de GeoServer.
+- Nginx es la única entrada pública: reenvía `/api` al backend.
 - Aplica cuotas por IP, límites de subida y cabeceras de seguridad.
 - El HTTPS se termina delante de este contenedor.
 

@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { Flight, ReportDetail } from '../domain/model/flight.entity';
+import { Flight } from '../domain/model/flight.entity';
 
 /** Flight results, through the backend. */
 @Injectable({ providedIn: 'root' })
@@ -21,10 +21,6 @@ export class ReportsApi {
   /** URL consumed directly by the OpenLayers `VectorSource`. */
   resultsUrl(projectId: number, flightId: number): string {
     return `${this.base(projectId)}/${flightId}/image-results.geojson`;
-  }
-
-  getReportStatus(projectId: number, flightId: number): Observable<ReportDetail> {
-    return this.http.get<ReportDetail>(`${this.base(projectId)}/${flightId}/report/status`);
   }
 
   /** Deletes the report with its flight, its results and its chat. */

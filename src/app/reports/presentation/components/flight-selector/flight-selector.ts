@@ -5,12 +5,13 @@ import { formatDate } from '../../../../shared/infrastructure/i18n/formatting';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { LoadingIndicator } from '../../../../shared/presentation/components/loading-indicator/loading-indicator';
 import { Flight, canUploadReport, isIndexing } from '../../../domain/model/flight.entity';
+import { IndexProgress } from '../index-progress/index-progress';
 import { PHOTO_COLOR } from '../../../infrastructure/results-layer.factory';
 
 /** Flights of the project and legend of the results layer. */
 @Component({
   selector: 'app-flight-selector',
-  imports: [Icon, LoadingIndicator, TranslatePipe],
+  imports: [Icon, IndexProgress, LoadingIndicator, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="panel-section" [attr.aria-label]="'flights.title' | translate">
@@ -46,8 +47,10 @@ import { PHOTO_COLOR } from '../../../infrastructure/results-layer.factory';
                   {{ statusKey(flight) | translate }}
                 </span>
               </button>
-
             </li>
+            @if (indexing(flight)) {
+              <li class="indexing"><app-index-progress [percent]="flight.indexProgress" /></li>
+            }
           }
         </ul>
       }
@@ -81,6 +84,8 @@ import { PHOTO_COLOR } from '../../../infrastructure/results-layer.factory';
   styles: `
     .flight { display: flex; align-items: center; gap: 2px; }
     .flight .panel-row { flex: 1 1 auto; min-width: 0; }
+
+    .indexing { padding: 8px 10px 4px; }
 
     .upload-report { margin-top: 12px; }
     .upload-report:focus-within { outline: 2px solid var(--pri); outline-offset: 2px; }
@@ -133,6 +138,7 @@ export class FlightSelector {
   protected readonly offerUpload = computed(() =>
     this.editable() && !this.loading() && canUploadReport(this.flights()));
 
+  protected readonly indexing = isIndexing;
   protected readonly photoColor = PHOTO_COLOR;
 
   protected date(iso: string): string {

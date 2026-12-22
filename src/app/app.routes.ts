@@ -3,11 +3,9 @@ import { Routes } from '@angular/router';
 import { adminGuard, publisherGuard, signedInGuard, visitorGuard } from './identity/application/guards';
 
 /** Routes of the application. */
-const home = () => import('./catalog/presentation/views/home/home').then((m) => m.Home);
+const home = () => import('./home/presentation/views/home/home').then((m) => m.Home);
 const mapViewer = () =>
   import('./map-viewer/presentation/views/map-viewer/map-viewer').then((m) => m.MapViewer);
-const layerDetail = () =>
-  import('./catalog/presentation/views/layer-detail/layer-detail').then((m) => m.LayerDetail);
 const signIn = () =>
   import('./identity/presentation/views/sign-in/sign-in').then((m) => m.SignIn);
 const account = () =>
@@ -25,11 +23,7 @@ const pageNotFound = () =>
 
 export const routes: Routes = [
   { path: 'home', title: 'titles.home', loadComponent: home },
-  // The viewer without a selected layer shows the catalog over the map.
   { path: 'viewer', title: 'titles.viewer', loadComponent: mapViewer },
-  // Linkable URL with a given layer already active.
-  { path: 'viewer/:slug', title: 'titles.viewer', loadComponent: mapViewer },
-  { path: 'layers/:slug', title: 'titles.layer-detail', loadComponent: layerDetail },
   { path: 'sign-in', title: 'titles.sign-in', loadComponent: signIn, canActivate: [visitorGuard] },
   { path: 'account', title: 'titles.account', loadComponent: account, canActivate: [signedInGuard] },
   { path: 'users', title: 'titles.users', loadComponent: users, canActivate: [adminGuard] },

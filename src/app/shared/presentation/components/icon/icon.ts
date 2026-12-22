@@ -20,7 +20,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   `,
 })
 export class Icon {
-  /** Name of the SVG file without extension, e.g. `colorize`. */
+  /** Name of the SVG file without extension, e.g. `layers`. */
   readonly name = input.required<string>();
 
   /** Alternative text. Omit it when the icon goes with a visible text. */

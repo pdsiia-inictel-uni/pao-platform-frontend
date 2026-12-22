@@ -22,7 +22,6 @@ describe('UTM conversion', () => {
     expect(utm.zone).toBe(18);
     expect(utm.southernHemisphere).toBe(true);
     expect(utm.designation).toBe('18S');
-    expect(utm.epsg).toBe(32718);
     expect(utm.northing).toBeGreaterThan(9_000_000);
     expect(utm.easting).toBeGreaterThan(400_000);
     expect(utm.easting).toBeLessThan(700_000);
@@ -40,7 +39,6 @@ describe('UTM conversion', () => {
 
     expect(utm.southernHemisphere).toBe(false);
     expect(utm.designation).toBe('18N');
-    expect(utm.epsg).toBe(32618);
     expect(utm.northing).toBeLessThan(1_000_000);
   });
 });

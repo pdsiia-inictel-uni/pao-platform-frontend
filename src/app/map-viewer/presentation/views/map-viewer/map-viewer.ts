@@ -12,26 +12,17 @@ import {
   signal,
   untracked,
   viewChild,
-  viewChildren,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { Subject, catchError, debounceTime, filter, of, switchMap, take, tap } from 'rxjs';
+import { take } from 'rxjs';
 
 import Overlay from 'ol/Overlay';
 import { toLonLat } from 'ol/proj';
 import type { Coordinate } from 'ol/coordinate';
 import type { Positioning } from 'ol/Overlay';
 
-import { PixelSample } from '../../../../analysis/domain/model/pixel-sample.entity';
-import { PixelApi } from '../../../../analysis/infrastructure/pixel-api';
-import {
-  FloatingPixelPanel,
-  ReadingState,
-} from '../../../../analysis/presentation/components/floating-pixel-panel/floating-pixel-panel';
-import { LayerSummary, unionExtent } from '../../../../catalog/domain/model/raster-layer.entity';
-import { LayersApi } from '../../../../catalog/infrastructure/layers-api';
 import { ActiveProjectStore } from '../../../../projects/application/active-project.store';
 import {
   PendingReport,
@@ -58,7 +49,11 @@ import { AnswerPoint } from '../../../../reports/domain/model/chat.entity';
 import {
   Flight,
   ImageProperties,
-  canUploadReport, chatReady, isIndexing,
+  INDEX_POLL_MS,
+  MAX_INDEX_POLLS,
+  canUploadReport,
+  chatReady,
+  isIndexing,
 } from '../../../../reports/domain/model/flight.entity';
 import { ReportsApi } from '../../../../reports/infrastructure/reports-api';
 import { ChatPanel } from '../../../../reports/presentation/components/chat-panel/chat-panel';
@@ -66,6 +61,7 @@ import { FlightSelector } from '../../../../reports/presentation/components/flig
 import { ImagePanel } from '../../../../reports/presentation/components/image-panel/image-panel';
 import { SessionStore } from '../../../../identity/application/session.store';
 import { ToastStore } from '../../../../shared/application/toast.store';
+import { unionExtent } from '../../../../shared/domain/model/extent';
 import { toUtm } from '../../../../shared/infrastructure/geo/utm';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { VIEW_CRS } from '../../../infrastructure/map.factory';
@@ -76,21 +72,21 @@ import { CoordinateBar, CursorReading } from '../../components/coordinate-bar/co
 /** Milliseconds between readings of the cursor coordinates (~25 per second). */
 const CURSOR_READING_INTERVAL = 40;
 
-/** Wait before querying in tracking mode. */
-const TRACKING_WAIT = 300;
-
 const REJECTIONS_WITH_MESSAGE = new Set([404, 413, 415, 422]);
 
-/** Tabs of the management panel of an open project. */
 /** Below this map width a floating panel does not fit beside its point. */
 const NARROW_MAP_PX = 640;
 
+/** Tabs of the management panel of an open project. */
 export type Tab = 'layers' | 'flights';
 
 const TABS: readonly { readonly id: Tab; readonly icon: string }[] = [
   { id: 'layers', icon: 'layers' },
   { id: 'flights', icon: 'fact_check' },
 ];
+
+/** How long the robot invites to ask when the chat of a project becomes available. */
+export const GREETING_MS = 6000;
 
 const FIXED_PANEL_WIDTH = 1024;
 
@@ -137,22 +133,10 @@ interface SelectedFeature {
   readonly coordinate: Coordinate;
 }
 
-/** A pixel reading anchored to a point of the map. */
-interface Reading {
-  /** Stable identity for the template `track` and the overlay map. */
-  readonly id: number;
-  readonly coordinate: Coordinate;
-  readonly point: GeographicPoint;
-  readonly sample: PixelSample | null;
-  readonly state: ReadingState;
-  readonly layerTitle: string;
-}
-
-/** Orthophoto viewer with interactive query of raster values and flight results. */
+/** Viewer of the projects: KML layers, flight results and the chat over the report. */
 @Component({
   selector: 'app-map-viewer',
   imports: [
-    FloatingPixelPanel,
     CoordinateBar,
     Icon,
     FlightSelector,
@@ -172,8 +156,6 @@ interface Reading {
 })
 export class MapViewer implements AfterViewInit, OnDestroy {
 
-  private readonly layersApi = inject(LayersApi);
-  private readonly pixelApi = inject(PixelApi);
   private readonly reportsApi = inject(ReportsApi);
   private readonly projectsApi = inject(ProjectsApi);
   private readonly toasts = inject(ToastStore);
@@ -184,11 +166,11 @@ export class MapViewer implements AfterViewInit, OnDestroy {
 
   protected readonly activeProject = inject(ActiveProjectStore);
 
-  /** Route parameter `/viewer/:slug`, bound by withComponentInputBinding(). */
-  readonly slug = input<string | undefined>(undefined);
-
   /** `/viewer?project=7`: opens that project on entering. */
   readonly projectFromUrl = input<string | undefined>(undefined, { alias: 'project' });
+  /** `/viewer?project=7&chat=1`: opens its chat too, as soon as it is ready. */
+  readonly chatFromUrl = input<string | undefined>(undefined, { alias: 'chat' });
+  private chatRequested = false;
   /** The parameter applies ONCE: closing the project must not reopen it. */
   private projectFromUrlApplied = false;
 
@@ -198,20 +180,10 @@ export class MapViewer implements AfterViewInit, OnDestroy {
 
   private readonly mapContainer = viewChild.required<ElementRef<HTMLDivElement>>('mapContainer');
 
-  private readonly activePanelElement = viewChild('activePanel', { read: ElementRef<HTMLElement> });
-  private readonly pinnedPanelElements = viewChildren('pinnedPanel', { read: ElementRef<HTMLElement> });
   private readonly imagePanelElement = viewChild('imagePanel', { read: ElementRef<HTMLElement> });
   private readonly featurePanelElement = viewChild('featurePanel', { read: ElementRef<HTMLElement> });
 
   // ── State ─────────────────────────────────────────────────────────────────
-  /** Curated catalog: it is what resolves a `/viewer/:slug` URL. */
-  private readonly catalog = signal<readonly LayerSummary[]>([]);
-  protected readonly activeLayer = signal<LayerSummary | null>(null);
-
-  protected readonly activeReading = signal<Reading | null>(null);
-  protected readonly pinnedReadings = signal<readonly Reading[]>([]);
-  protected readonly tracking = signal(false);
-
   protected readonly cursorReading = signal<CursorReading | null>(null);
   protected readonly measureMode = signal<MeasureMode>(null);
   protected readonly sidePanelOpen = signal(!(isWideScreen() && panelHiddenByUser()));
@@ -236,6 +208,10 @@ export class MapViewer implements AfterViewInit, OnDestroy {
   protected readonly selectedImage = signal<SelectedImage | null>(null);
   protected readonly totalPoints = signal<number | null>(null);
   protected readonly chatOpen = signal(false);
+
+  /** The robot is saying «Ask me!». */
+  protected readonly greeting = signal(false);
+  private greetingTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** Flight the chat talks about. */
   protected readonly chatFlight = signal<Flight | null>(null);
@@ -274,27 +250,31 @@ export class MapViewer implements AfterViewInit, OnDestroy {
 
   private measurement: MeasurementTool | null = null;
   private lastCursorReading = 0;
-  private nextId = 1;
+  private indexTimer: ReturnType<typeof setTimeout> | undefined;
 
-  private activeOverlay: Overlay | null = null;
   private imageOverlay: Overlay | null = null;
   private featureOverlay: Overlay | null = null;
-  private readonly pinnedOverlays = new Map<number, Overlay>();
-
-  /** Every query cancels the previous one still in flight. */
-  private readonly queries$ = new Subject<{ point: GeographicPoint; slug: string; id: number }>();
 
   constructor() {
-    this.loadCatalog();
     this.loadProjects();
-    this.listenToQueries();
-
-    this.syncLayerFromRoute();
-    this.syncActiveOverlay();
-    this.syncPinnedOverlays();
     this.syncImageOverlay();
     this.syncFeatureOverlay();
     this.syncSession();
+    this.syncGreeting();
+  }
+
+  /** The robot greets once per project, when there is something to ask; then it stays quiet. */
+  private syncGreeting(): void {
+    effect(() => {
+      const greet = this.activeProject.id() !== null && this.hasReports();
+      untracked(() => {
+        clearTimeout(this.greetingTimer);
+        this.greeting.set(greet);
+        if (greet) {
+          this.greetingTimer = setTimeout(() => this.greeting.set(false), GREETING_MS);
+        }
+      });
+    });
   }
 
   private syncSession(): void {
@@ -319,18 +299,13 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     }
 
     this.listenToMap();
-
-    // If the layer had been selected before the map existed.
-    const active = this.activeLayer();
-    if (active) {
-      this.map.mountRaster(active);
-      this.map.fit(active);
-    }
   }
 
   ngOnDestroy(): void {
     // The map is released by MapService, which is destroyed with this component.
     this.measurement?.destroy();
+    clearTimeout(this.indexTimer);
+    clearTimeout(this.greetingTimer);
   }
 
   private t(key: string, params?: object): string {
@@ -364,15 +339,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
           this.vectorSpecies.update((all) => new Map(all).set(slug, species));
         }
       });
-
-    // Live tracking: a branch apart from the clicks, with its own wait.
-    this.map.moves$
-      .pipe(
-        filter(() => this.tracking() && this.measureMode() === null),
-        debounceTime(TRACKING_WAIT),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe((point) => this.queryPoint(point, this.activeReading()?.id));
   }
 
   private onClick(point: GeographicPoint): void {
@@ -380,16 +346,14 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     if (this.measureMode() !== null) {
       return;
     }
-    // A results point has PRIORITY over the pixel query: if the user hit a mark, they wanted that mark.
+    // The point of an image has PRIORITY over what lies under it.
     if (this.trySelectImage(point)) {
       return;
     }
-    // Then a feature of a KML: a parcel or a well the user pointed at.
-    if (this.trySelectFeature(point)) {
-      return;
+    // Then a feature of a KML; a click on nothing closes its panel.
+    if (!this.trySelectFeature(point)) {
+      this.closeFeature();
     }
-    this.closeFeature();
-    this.queryPoint(point);
   }
 
   /** @returns `true` if the click fell on a feature of a visible vector layer. */
@@ -412,7 +376,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
       coordinate: this.map.toViewCoordinate(point),
     });
     // Two panels on the same point cover each other and neither can be read.
-    this.activeReading.set(null);
     this.selectedImage.set(null);
     return true;
   }
@@ -441,7 +404,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
       : this.map.toViewCoordinate(point);
     const [lon, lat] = toLonLat(coordinate, VIEW_CRS);
     this.selectedImage.set({ properties, lon, lat, coordinate });
-    this.activeReading.set(null);
     this.closeFeature();
     return true;
   }
@@ -460,164 +422,9 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     this.cursorReading.set({ lon: point.lon, lat: point.lat, utm: toUtm(point.lon, point.lat) });
   }
 
-  // ── Pixel query ───────────────────────────────────────────────────────────
-
-  /** Opens (or updates) the floating panel at a point. */
-  private queryPoint(point: GeographicPoint, reuseId?: number): void {
-    const layer = this.activeLayer();
-    const id = reuseId ?? this.nextId++;
-    const coordinate = this.map.toViewCoordinate(point);
-
-    if (!layer) {
-      this.activeReading.set({
-        id,
-        coordinate,
-        point,
-        sample: this.noDataSample(point),
-        state: 'ready',
-        layerTitle: '',
-      });
-      return;
-    }
-
-    this.activeReading.set({
-      id,
-      coordinate,
-      point,
-      sample: this.activeReading()?.id === id ? this.activeReading()!.sample : null,
-      state: 'loading',
-      layerTitle: layer.title,
-    });
-
-    this.queries$.next({ point, slug: layer.slug, id });
-  }
-
-  /** `switchMap` discards the answer of a previous query when another arrives. */
-  private listenToQueries(): void {
-    this.queries$
-      .pipe(
-        switchMap(({ slug, point, id }) =>
-          this.pixelApi.getSample(slug, point.lon, point.lat).pipe(
-            // The interceptor already notifies with a toast; here it is only shown in the panel.
-            catchError(() => of(null)),
-            tap((sample) => this.applyResult(id, sample)),
-          ),
-        ),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
-  }
-
-  private applyResult(id: number, sample: PixelSample | null): void {
-    const current = this.activeReading();
-    // The reading may have been closed or pinned while the answer travelled.
-    if (!current || current.id !== id) {
-      return;
-    }
-    this.activeReading.set({
-      ...current,
-      sample: sample ?? current.sample,
-      state: sample ? 'ready' : 'error',
-    });
-  }
-
-  /** Sample composed in the client for a point without a layer to query. */
-  private noDataSample(point: GeographicPoint): PixelSample {
-    const utm = toUtm(point.lon, point.lat);
-    return {
-      slug: '',
-      coordinate: {
-        wgs84: { lon: point.lon, lat: point.lat },
-        utm: { zone: utm.designation, easting: utm.easting, northing: utm.northing, epsg: utm.epsg },
-      },
-      noData: true,
-      bands: [],
-      color: null,
-      queriedAt: new Date().toISOString(),
-    };
-  }
-
-  // ── Floating panel ────────────────────────────────────────────────────────
-
-  protected closeActiveReading(): void {
-    this.activeReading.set(null);
-  }
-
-  protected toggleTracking(active: boolean): void {
-    this.tracking.set(active);
-    if (active) {
-      this.toasts.info(this.t('viewer.tracking-on'));
-    }
-  }
-
-  protected pinActiveReading(pin: boolean): void {
-    const reading = this.activeReading();
-    if (!pin || !reading || reading.state !== 'ready') {
-      return;
-    }
-    this.pinnedReadings.update((pinned) => [...pinned, reading]);
-    this.activeReading.set(null);
-  }
-
-  protected closePinned(id: number): void {
-    this.pinnedReadings.update((pinned) => pinned.filter((r) => r.id !== id));
-  }
-
   // ── Sync with the OpenLayers overlays ─────────────────────────────────────
 
-  /** Anchors the active panel. */
-  private syncActiveOverlay(): void {
-    effect(() => {
-      const reading = this.activeReading();
-      const element = this.activePanelElement()?.nativeElement;
-
-      if (!reading || !element) {
-        if (this.activeOverlay) {
-          this.map.removeOverlay(this.activeOverlay);
-          this.activeOverlay = null;
-        }
-        return;
-      }
-
-      this.activeOverlay ??= this.map.createOverlay(element, this.positioningFor(reading.coordinate));
-      if (!this.activeOverlay) {
-        return;
-      }
-      this.map.placeOverlay(this.activeOverlay, reading.coordinate, this.positioningFor(reading.coordinate));
-    });
-  }
-
-  private syncPinnedOverlays(): void {
-    effect(() => {
-      const readings = this.pinnedReadings();
-      const elements = this.pinnedPanelElements();
-
-      // Removes the overlays whose reading is gone.
-      const alive = new Set(readings.map((r) => r.id));
-      for (const [id, overlay] of this.pinnedOverlays) {
-        if (!alive.has(id)) {
-          this.map.removeOverlay(overlay);
-          this.pinnedOverlays.delete(id);
-        }
-      }
-
-      // Creates the missing ones.
-      readings.forEach((reading, index) => {
-        const element = elements[index]?.nativeElement;
-        if (!element || this.pinnedOverlays.has(reading.id)) {
-          return;
-        }
-        const overlay = this.map.createOverlay(element, this.positioningFor(reading.coordinate));
-        if (!overlay) {
-          return;
-        }
-        this.map.placeOverlay(overlay, reading.coordinate, this.positioningFor(reading.coordinate));
-        this.pinnedOverlays.set(reading.id, overlay);
-      });
-    });
-  }
-
-  /** Anchors the panel of the image, like the pixel panels. */
+  /** Anchors the panel of the image. */
   private syncImageOverlay(): void {
     effect(() => {
       const selection = this.selectedImage();
@@ -639,7 +446,7 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     });
   }
 
-  /** Anchors the panel of a KML feature, like the other panels. */
+  /** Anchors the panel of a KML feature. */
   private syncFeatureOverlay(): void {
     effect(() => {
       const selection = this.selectedFeature();
@@ -676,38 +483,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     return `${vertical}-${horizontal}` as Positioning;
   }
 
-  // ── Catalog and active layer ──────────────────────────────────────────────
-
-  private loadCatalog(): void {
-    this.layersApi
-      .getAll()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (layers) => this.catalog.set(layers),
-        error: () => this.catalog.set([]),
-      });
-  }
-
-  private syncLayerFromRoute(): void {
-    effect(() => {
-      const routeSlug = this.slug();
-      if (!routeSlug) {
-        return;
-      }
-      const found = this.catalog().find((l) => l.slug === routeSlug);
-      if (found && found.slug !== this.activeLayer()?.slug) {
-        this.activateLayer(found);
-      }
-    });
-  }
-
-  private activateLayer(layer: LayerSummary): void {
-    this.activeLayer.set(layer);
-    this.activeReading.set(null);
-    this.map.mountRaster(layer);
-    this.map.fit(layer);
-  }
-
   // ── Projects ──────────────────────────────────────────────────────────────
 
   /** Identifier of the active project. `0` means «none». */
@@ -728,8 +503,9 @@ export class MapViewer implements AfterViewInit, OnDestroy {
           const requested = this.projectFromUrlApplied ? NaN : Number(this.projectFromUrl());
           if (!this.projectFromUrlApplied && this.projectFromUrl() !== undefined) {
             this.projectFromUrlApplied = true;
+            this.chatRequested = this.chatFromUrl() !== undefined;
             // Removed from the URL: reloading the page must not «reopen» it.
-            void this.router.navigate([], { queryParams: { project: null },
+            void this.router.navigate([], { queryParams: { project: null, chat: null },
                                             queryParamsHandling: 'merge', replaceUrl: true });
           }
           const wanted = reopenId
@@ -778,6 +554,7 @@ export class MapViewer implements AfterViewInit, OnDestroy {
 
   /** Everything that belonged to the previous project is removed from the map and the chat. */
   private clearProjectView(): void {
+    clearTimeout(this.indexTimer);
     this.framePending = null;
     this.loadedProjectId = null;
     this.summary.set(null);
@@ -786,8 +563,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     this.chatOpen.set(false);
     this.selectedImage.set(null);
     this.flights.set([]);
-    this.activeLayer.set(null);
-    this.map.unmountRaster();
     this.totalPoints.set(null);
     this.map.unmountResults();
     this.closeFeature();
@@ -833,7 +608,7 @@ export class MapViewer implements AfterViewInit, OnDestroy {
       });
   }
 
-  /** Shows or hides a vector layer. The others, and the orthophoto, stay as they are. */
+  /** Shows or hides a vector layer. The others stay as they are. */
   protected onToggleVector(layer: VectorLayer): void {
     if (this.visibleVectors().has(layer.slug)) {
       this.hideVector(layer.slug);
@@ -982,27 +757,66 @@ export class MapViewer implements AfterViewInit, OnDestroy {
 
   // ── Flights ───────────────────────────────────────────────────────────────
 
-  private loadFlights(): void {
-    if (this.projectId() === 0) {
+  /**
+   * Loads the flights and, while a report is being indexed, asks again: it may have been
+   * uploaded here, on the publishing page or in another tab.
+   */
+  private loadFlights(polls = 0): void {
+    clearTimeout(this.indexTimer);
+    const projectId = this.projectId();
+    if (projectId === 0) {
       this.flights.set([]);
       this.loadingFlights.set(false);
       return;
     }
-    this.loadingFlights.set(true);
+    if (polls === 0) {
+      this.loadingFlights.set(true);
+    }
     this.reportsApi
-      .getFlights(this.projectId())
+      .getFlights(projectId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (flights) => {
+          if (projectId !== this.projectId()) {
+            return;
+          }
           this.flights.set(flights);
           this.loadingFlights.set(false);
+          this.followIndexing(flights, polls);
+          if (this.chatRequested && flights.some(chatReady)) {
+            this.chatRequested = false;
+            this.openChat();
+          }
         },
         error: () => {
-          // The interceptor already notifies.
-          this.flights.set([]);
+          // The interceptor already notifies. A failed poll keeps what is on screen.
+          if (polls === 0) {
+            this.flights.set([]);
+          }
           this.loadingFlights.set(false);
         },
       });
+  }
+
+  private followIndexing(flights: readonly Flight[], polls: number): void {
+    if (flights.some(isIndexing)) {
+      if (polls < MAX_INDEX_POLLS) {
+        this.indexTimer = setTimeout(() => this.loadFlights(polls + 1), INDEX_POLL_MS);
+      } else {
+        this.toasts.info(this.t('viewer.still-processing'));
+      }
+      return;
+    }
+    if (polls === 0) {
+      return;
+    }
+    // It has just finished: with the report indexed they can already ask.
+    this.loadSummary();
+    if (flights.some(chatReady)) {
+      this.toasts.success(this.t('viewer.chat-ready'));
+    } else {
+      this.toasts.warning(this.t('files.report-failed'));
+    }
   }
 
   /** Uploads the report of the project. */
@@ -1060,46 +874,12 @@ export class MapViewer implements AfterViewInit, OnDestroy {
           this.loadFlights();
           this.loadSummary();
           this.loadProjects(project.id);
-          if (result.flightId !== null) {
-            this.waitForIndex(result.flightId);
-          }
         },
         error: (error: unknown) => {
           this.confirmingReport.set(false);
           this.notifyRejection(error, this.t('viewer.confirm-failed'));
         },
       });
-  }
-
-  /** Polls the status until the report is indexed. */
-  private waitForIndex(flightId: number, attempt = 0): void {
-    // It takes seconds; without a GPU, up to a minute.
-    if (attempt > 90) {
-      this.toasts.info(this.t('viewer.still-processing'));
-      return;
-    }
-    setTimeout(() => {
-      this.reportsApi
-        .getReportStatus(this.projectId(), flightId)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: (detail) => {
-            if (isIndexing(detail)) {
-              this.waitForIndex(flightId, attempt + 1);
-              return;
-            }
-            this.loadFlights();
-            this.loadSummary();
-            // What the user was waiting for: with the report indexed they can already ask.
-            if (detail.chatAvailable) {
-              this.toasts.success(this.t('viewer.chat-ready'));
-            } else if (detail.chatReason) {
-              this.toasts.warning(detail.chatReason);
-            }
-          },
-          error: () => this.loadFlights(),
-        });
-    }, 800);
   }
 
   protected onFlightSelected(flight: Flight | null): void {
@@ -1156,6 +936,7 @@ export class MapViewer implements AfterViewInit, OnDestroy {
           : null,
       );
     }
+    this.greeting.set(false);
     this.chatOpen.set(true);
   }
 

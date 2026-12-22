@@ -11,6 +11,7 @@ const FLIGHT: Flight = {
   reportId: 'x',
   filename: 'datos_vuelo.json',
   indexStatus: 'READY',
+  indexProgress: null,
   chatAvailable: true,
   palms: 90,
   photos: 16,

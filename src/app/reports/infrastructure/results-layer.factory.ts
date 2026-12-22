@@ -35,7 +35,7 @@ export function createResultsLayer(url: string): ResultsLayer {
   return new VectorLayer({
     source,
     style: PHOTO_STYLE,
-    // Above the orthophoto: these points are the reading, not the background.
+    // Above the base map: these points are the reading, not the background.
     zIndex: 10,
   });
 }

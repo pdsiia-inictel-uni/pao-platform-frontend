@@ -38,12 +38,6 @@
     "sign-out": "Sign out",
     "signing-in": "Signing in…"
   },
-  "bands": {
-    "ALPHA_BAND": "Alpha (opacity)",
-    "BLUE_BAND": "Blue",
-    "GREEN_BAND": "Green",
-    "RED_BAND": "Red"
-  },
   "chat": {
     "ask": "Ask",
     "change-flight": "Change flight",
@@ -110,8 +104,8 @@
       "lat": "Latitude",
       "level": {
         "high": "High: the detection is reliable.",
-        "low": "Low: check it on the orthophoto before using it.",
-        "medium": "Medium: confirm it on the orthophoto."
+        "low": "Low: check it on the drone photo before using it.",
+        "medium": "Medium: confirm it on the drone photo."
       },
       "lon": "Longitude",
       "source": "Inventory: {{title}}",
@@ -141,10 +135,13 @@
     "report-none": "This project has no report.",
     "report-processing": "Preparing the chat of this report…",
     "report-reading": "Reading the report…",
-    "report-ready": "The chat of this report is available on the map.",
+    "report-ready": "Ask anything you want to know about this flight.",
     "report-title": "Flight report",
     "report-upload": "Upload report (JSON)",
-    "palms": "Palms"
+    "palms": "palms",
+    "captured-on": "Photos taken on {{date}}",
+    "in-photos": "in {{count}} photos",
+    "report-ask": "Ask"
   },
   "flights": {
     "images": "Images",
@@ -172,14 +169,6 @@
     "rights": "© {{year}} INICTEL-UNI. Remote sensing research project."
   },
   "home": {
-    "catalog": {
-      "capture": "Capture",
-      "card": "Card",
-      "resolution": "Resolution",
-      "see-on-map": "See on the map",
-      "subtitle": "Institutional layers published for public consultation.",
-      "title": "Catalog orthophotos"
-    },
     "cover": {
       "legend-label": "Palms recognized in the photo, by species",
       "show-only": "Show only {{name}}: {{count}} palms",
@@ -231,34 +220,6 @@
     "en": "English",
     "es": "Spanish",
     "label": "Language"
-  },
-  "layer-detail": {
-    "area-ha": "Area (ha)",
-    "bands": "Available bands",
-    "bands-note": "They are the values the pixel query returns in the viewer.",
-    "captured-on": "Capture date",
-    "catalog": "Catalog",
-    "characteristics": "Characteristics",
-    "code": "Code",
-    "extent": "Geographic extent (WGS84)",
-    "identifier": "Identifier",
-    "loading": "Loading the card of the layer…",
-    "max-lat": "Maximum latitude",
-    "max-lon": "Maximum longitude",
-    "min-lat": "Minimum latitude",
-    "min-lon": "Minimum longitude",
-    "name": "Name",
-    "native-crs": "Native CRS",
-    "not-found-content": "There is no published orthophoto with the identifier «{{slug}}». The link may be old, or the layer may no longer be published.",
-    "not-found-icon": "Not found",
-    "not-found-title": "This layer is not available",
-    "open-in-viewer": "Open in the viewer",
-    "plots": "Delimited plots",
-    "plotted-area": "Plotted area",
-    "resolution": "Resolution (GSD)",
-    "see-layers": "See the available layers",
-    "sensor": "Sensor",
-    "total": "Total"
   },
   "layers": {
     "hide": "Hide the layer",
@@ -320,44 +281,6 @@
     "go-home": "Back to home",
     "icon": "Error",
     "title": "Page not found"
-  },
-  "pixel": {
-    "bands": {
-      "ALPHA_BAND": "Alpha",
-      "BLUE_BAND": "Blue",
-      "GREEN_BAND": "Green",
-      "RED_BAND": "Red"
-    },
-    "bands-caption": "Values per band of the queried pixel",
-    "close": "Close panel",
-    "close-hint": "Close (Esc)",
-    "copy": {
-      "button": "Copy sample",
-      "color": "Colour",
-      "denied": "The browser did not allow copying to the clipboard",
-      "done": "Sample copied to the clipboard",
-      "layer": "Layer",
-      "no-data": "No data (outside the useful area of the orthophoto)",
-      "queried": "Queried",
-      "sample": "Copy the whole sample"
-    },
-    "crs": "CRS",
-    "error-text": "The map server did not answer. Try again in a few seconds.",
-    "error-title": "The pixel could not be queried",
-    "hint": "Click on the orthophoto to query the values of the pixel.",
-    "loading": "Querying the raster…",
-    "no-data": "No data",
-    "no-data-alpha": "The pixel is transparent (ALPHA_BAND = 0): it is inside the file but outside the area really covered by the flight.",
-    "no-data-outside": "The point falls outside the area covered by the orthophoto.",
-    "pin": "Pin reading",
-    "pin-hint": "Pin this reading",
-    "pinned-reading": "Pinned reading",
-    "resulting-color": "Resulting colour {{hex}}",
-    "tracking": "Live tracking",
-    "tracking-hint": "Live tracking: updates while moving the cursor",
-    "unpin": "Release reading",
-    "unpin-hint": "Release this reading",
-    "values": "Pixel values"
   },
   "preview": {
     "captured-on": "Capture date",
@@ -449,21 +372,17 @@
   "titles": {
     "account": "My account",
     "home": "Aguajal geoportal",
-    "layer-detail": "Layer detail",
     "page-not-found": "Page not found",
     "project": "Project",
     "projects": "Projects",
     "publish": "Publish a project",
     "sign-in": "Sign in",
     "users": "Users",
-    "viewer": "Orthophoto viewer"
+    "viewer": "Project viewer"
   },
   "toasts": {
     "close": "Close notification",
     "region": "Notifications"
-  },
-  "units": {
-    "cm-per-pixel": "cm/pixel"
   },
   "upload": {
     "choose": "Choose",
@@ -536,10 +455,9 @@
     "confirm-failed": "The report could not be confirmed.",
     "hide-panel": "Hide panel",
     "hint-image": "Click on a point to see the metrics of that image.",
-    "hint-pixel": "Click on the map to query the pixel values.",
     "management": "Project management",
     "management-short": "Management",
-    "map": "Interactive orthophoto map",
+    "map": "Interactive project map",
     "measure-area": "Measure area",
     "measure-area-hint": "Click to draw the polygon; double click to close it.",
     "measure-distance": "Measure distance",
@@ -558,11 +476,9 @@
       "layers": "Layers"
     },
     "tools": "Map tools",
-    "tracking": "Live tracking",
-    "tracking-on": "Live tracking on: the values update when the cursor stops.",
-    "tracking-title": "Live tracking of pixel values",
     "upload-failed": "The file could not be uploaded to the project.",
     "vector-failed": "The KML layer could not be loaded.",
-    "hide-panel-title": "Hide the panel and see the whole map"
+    "hide-panel-title": "Hide the panel and see the whole map",
+    "ask-me": "Ask me!"
   }
 }

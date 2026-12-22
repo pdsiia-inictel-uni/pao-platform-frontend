@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { unionExtent } from './raster-layer.entity';
+import { unionExtent } from './extent';
 
-/** Opening a project frames rasters AND KML: the union must hold every one of them. */
+/** Opening a project frames its KML layer AND its images: the union must hold every one of them. */
 describe('union of extents', () => {
 
   it('holds every extent and ignores the missing ones', () => {

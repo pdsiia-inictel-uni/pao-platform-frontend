@@ -15,7 +15,6 @@ export interface UtmCoordinate {
   readonly northing: number;
   /** Field designation: "18S". */
   readonly designation: string;
-  readonly epsg: number;
 }
 
 /** UTM zone of a longitude. The +180 edge belongs to zone 60. */
@@ -73,7 +72,6 @@ export function toUtm(longitude: number, latitude: number): UtmCoordinate {
     easting,
     northing,
     designation: `${zone}${southernHemisphere ? 'S' : 'N'}`,
-    epsg: (southernHemisphere ? 32700 : 32600) + zone,
   };
 }
 

@@ -15,8 +15,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { Flight, canUploadReport, chatReady, isIndexing } from '../../../../reports/domain/model/flight.entity';
+import {
+  Flight,
+  INDEX_POLL_MS,
+  MAX_INDEX_POLLS,
+  canUploadReport,
+  chatReady,
+  isIndexing,
+} from '../../../../reports/domain/model/flight.entity';
 import { ReportsApi } from '../../../../reports/infrastructure/reports-api';
+import { IndexProgress } from '../../../../reports/presentation/components/index-progress/index-progress';
 import { ERRORS_SHOWN_BY_THE_FORM } from '../../../../identity/infrastructure/auth-api';
 import { ToastStore } from '../../../../shared/application/toast.store';
 import { formatDate } from '../../../../shared/infrastructure/i18n/formatting';
@@ -66,9 +74,6 @@ const PREVIEW_PAD = 10;
 /** More dots than this say nothing more at this size; they only slow the page. */
 const MAX_DOTS = 4000;
 const NEUTRAL_DOT = '#0f6f7a';
-/** While the server indexes a report: how often to ask, and when to give up. */
-const POLL_MS = 3000;
-const MAX_POLLS = 60;
 
 export function layerPreview(features: readonly PreviewFeature[]): LayerPreview | null {
   const points: { lon: number; lat: number; props: Attributes | null }[] = [];
@@ -110,7 +115,7 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
 
 @Component({
   selector: 'app-project-files',
-  imports: [ConfirmationDialog, Icon, ReportUpload, TranslatePipe],
+  imports: [ConfirmationDialog, Icon, IndexProgress, ReportUpload, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (loading()) {
@@ -171,24 +176,37 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
       @for (f of reports(); track f.flightId) {
         <article class="report">
           <header class="report__head">
-            <p class="name">{{ 'files.flight' | translate: { code: f.flightCode } }}</p>
-            @if (f.filename) {
-              <p class="meta">{{ f.filename }}</p>
-            }
-            <button type="button" class="btn btn--soft delete-link report__delete" (click)="askDeleteReport(f)">
-              <app-icon name="delete" /> {{ 'files.report-delete' | translate }}
+            <div>
+              <p class="report__flight">{{ 'files.flight' | translate: { code: f.flightCode } }}</p>
+              @if (f.capturedOn) {
+                <p class="meta">{{ 'files.captured-on' | translate: { date: date(f.capturedOn) } }}</p>
+              }
+            </div>
+            <button type="button" class="btn-icon btn-icon--danger report__delete"
+                    [title]="'files.report-delete' | translate" (click)="askDeleteReport(f)">
+              <app-icon name="delete" [label]="'files.report-delete' | translate" />
             </button>
           </header>
-          <dl class="figures">
+          <p class="report__count">
             @if (f.palms !== null) {
-              <div><dt>{{ 'files.palms' | translate }}</dt><dd>{{ f.palms }}</dd></div>
+              <strong>{{ f.palms }}</strong> {{ 'files.palms' | translate }}
             }
-            <div><dt>{{ 'flights.images' | translate }}</dt><dd>{{ f.photos }}</dd></div>
-            @if (f.capturedOn) {
-              <div><dt>{{ 'preview.captured-on' | translate }}</dt><dd>{{ date(f.capturedOn) }}</dd></div>
+            <span>{{ 'files.in-photos' | translate: { count: f.photos } }}</span>
+          </p>
+          <footer class="report__chat" [class.report__chat--failed]="!indexing(f) && !chatReady(f)">
+            @if (indexing(f)) {
+              <app-index-progress [percent]="f.indexProgress" />
+            } @else if (chatReady(f)) {
+              <img src="assets/img/chat-assistant.png" alt="" width="216" height="256" />
+              <p role="status">{{ 'files.report-ready' | translate }}</p>
+              <button type="button" class="btn btn--primary" (click)="openChat.emit()">
+                <app-icon name="forum" /> {{ 'files.report-ask' | translate }}
+              </button>
+            } @else {
+              <app-icon name="warning_amber" />
+              <p role="status">{{ 'files.report-failed' | translate }}</p>
             }
-          </dl>
-          <p class="empty" aria-live="polite">{{ chatKey(f) | translate }}</p>
+          </footer>
         </article>
       } @empty {
         <p class="empty">{{ 'files.report-none' | translate }}</p>
@@ -232,14 +250,24 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
     .species__dot { display: block; width: 10px; height: 10px; }
 
     /* ── Report ── */
-    .report { display: flex; flex-direction: column; gap: 12px; }
-    .report__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-    .report__head .meta { margin: 0; }
-    .report__delete { margin-left: auto; }
-    .figures { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; }
-    .figures dt { font-size: var(--texto-xs); color: var(--muted); }
-    .figures dd { margin: 2px 0 0; font-size: var(--texto-base); font-weight: var(--peso-seminegrita); color: var(--ink);
-                  font-variant-numeric: tabular-nums; }
+    .report { border: 1px solid var(--border); border-radius: var(--radio); overflow: hidden; }
+    .report__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+                    padding: 16px 12px 0 20px; }
+    .report__flight { margin: 0; font-size: var(--texto-base); font-weight: var(--peso-seminegrita); color: var(--ink);
+                      overflow-wrap: anywhere; }
+    .report__count { margin: 0; padding: 12px 20px 20px; font-size: var(--texto-lg); color: var(--ink-secondary); }
+    .report__count strong { margin-right: 4px; font-size: var(--texto-cifra); font-weight: var(--peso-negrita);
+                            line-height: var(--interlineado-ajustado); letter-spacing: var(--espaciado-cifra);
+                            color: var(--marca-800); }
+    .report__count span { color: var(--muted); }
+    .report__chat { display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+                    background: var(--marca-50); border-top: 1px solid var(--marca-100); }
+    .report__chat img { flex-shrink: 0; width: auto; height: 48px; }
+    .report__chat p { flex: 1 1 auto; margin: 0; font-size: var(--texto-sm); color: var(--ink-secondary); }
+    .report__chat .btn { flex-shrink: 0; }
+    .report__chat app-index-progress { flex: 1 1 auto; }
+    .report__chat--failed { background: var(--ambar-suave); border-top-color: transparent; }
+    .report__chat--failed app-icon { font-size: 20px; color: var(--ambar); }
 
     .upload { align-self: flex-start; }
     .upload:focus-within { outline: 2px solid var(--pri); outline-offset: 2px; }
@@ -249,6 +277,11 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
 
     @media (max-width: 760px) {
       .layer { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .report__chat { flex-wrap: wrap; }
+      .report__chat p { flex-basis: 60%; }
+      .report__chat .btn { width: 100%; }
     }
   `,
 })
@@ -264,6 +297,8 @@ export class ProjectFiles {
   readonly show = input.required<'kml' | 'report'>();
   /** «See on the map»: the page decides how the viewer opens. */
   readonly openMap = output<void>();
+  /** «Ask»: the viewer opens with the chat of the report. */
+  readonly openChat = output<void>();
   /** A file was added or deleted: the counts of the project changed. */
   readonly changed = output<void>();
 
@@ -297,12 +332,8 @@ export class ProjectFiles {
     return formatDate(iso, this.translate.getCurrentLang());
   }
 
-  protected chatKey(f: Flight): string {
-    if (chatReady(f)) {
-      return 'files.report-ready';
-    }
-    return canUploadReport([f]) ? 'files.report-failed' : 'files.report-processing';
-  }
+  protected readonly chatReady = chatReady;
+  protected readonly indexing = isIndexing;
 
   protected onChanged(): void {
     clearTimeout(this.pollTimer);
@@ -385,8 +416,8 @@ export class ProjectFiles {
         this.flights.set(flights);
         this.flightsKnown.set(true);
         this.loading.set(false);
-        if (flights.some(isIndexing) && polls < MAX_POLLS) {
-          this.pollTimer = setTimeout(() => this.loadFlights(id, polls + 1), POLL_MS);
+        if (flights.some(isIndexing) && polls < MAX_INDEX_POLLS) {
+          this.pollTimer = setTimeout(() => this.loadFlights(id, polls + 1), INDEX_POLL_MS);
         }
       },
       error: () => this.loading.set(false),
