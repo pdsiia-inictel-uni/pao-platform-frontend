@@ -25,12 +25,6 @@
     "subtitle": "Análisis de aguajales",
     "title": "Geoportal INICTEL-UNI"
   },
-  "assets": {
-    "coverage_raster": "Ráster de cobertura",
-    "heatmap_visual": "Heatmap visual",
-    "kml": "KML",
-    "kmz": "KMZ"
-  },
   "auth": {
     "email": "Correo",
     "hide": "Ocultar",
@@ -57,34 +51,28 @@
     "close": "Cerrar",
     "could-not-complete": "No se pudo completar la respuesta.",
     "could-not-start": "No se pudo iniciar la conversación.",
-    "from-pdf": "según el PDF",
-    "literal-passages": "pasajes literales del PDF",
+    "literal-passages": "pasajes literales del reporte",
     "minimize": "Minimizar",
-    "no-queryable": "Ningún vuelo tiene todavía un reporte confirmado e indexado. Suba el PDF de resultados, revíselo en la vista previa y confírmelo para poder preguntar sobre él.",
+    "no-queryable": "Ningún vuelo tiene todavía un reporte confirmado e indexado. Suba el archivo datos_vuelo.json, revíselo en la vista previa y confírmelo para poder preguntar sobre él.",
     "not-in-report": "no está en el reporte",
-    "open-page": "Abrir la página {{page}} del PDF",
-    "page-short": "pág. {{page}}",
     "placeholder": "Escriba su pregunta…",
     "preparing": "Preparando la respuesta",
     "querying": "Consultando",
     "question": "Pregunta",
     "see-image": "ver imagen {{index}}",
     "send": "Enviar",
-    "sources": "Fuentes en el PDF ({{count}})",
+    "sources": "Fuentes en el reporte ({{count}})",
     "suggestions": {
-      "coverage": "¿cuál fue la cobertura media?",
-      "failed": "¿cuántas imágenes fallaron?",
-      "heatmap": "¿dónde se concentra el aguaje?",
       "most-palms": "¿qué fotos tienen más palmeras?",
-      "most-trees": "¿qué imágenes tienen más árboles?",
       "palms-by-species": "¿cuántas palmeras hay de cada especie?",
       "palms-total": "¿cuántas palmeras hay en total?",
-      "trees": "¿cuántos árboles de aguaje se estimaron?"
+      "area": "¿Cuánta superficie se fotografió?"
     },
     "waiting": "Esperando respuesta",
-    "welcome-note": "Se buscan los pasajes del PDF más parecidos a su pregunta y la respuesta los cita. Si una cifra no está en ellos, la respuesta se descarta.",
-    "welcome-title": "Pregunte sobre el reporte PDF de este vuelo.",
-    "which-flight": "¿Sobre qué vuelo quiere preguntar?"
+    "welcome-note": "Se buscan los pasajes del reporte más parecidos a su pregunta y la respuesta los cita. Si una cifra no está en ellos, la respuesta se descarta.",
+    "welcome-title": "Pregunte sobre el reporte de este vuelo.",
+    "which-flight": "¿Sobre qué vuelo quiere preguntar?",
+    "from-report": "según el reporte"
   },
   "common": {
     "cancel": "Cancelar",
@@ -101,7 +89,7 @@
   "detail": {
     "back": "Proyectos",
     "data-title": "Datos del proyecto",
-    "delete-text": "Borra sus capas, sus reportes PDF y el chat. No se puede deshacer.",
+    "delete-text": "Borra sus capas, sus reportes y el chat. No se puede deshacer.",
     "missing-title": "No se encontró el proyecto",
     "missing-text": "Puede que se haya eliminado o que usted no pueda gestionarlo."
   },
@@ -134,56 +122,44 @@
   },
   "files": {
     "features": "{{count}} elementos",
-    "pdf-again": "Hubo un problema al procesarlo. Puede volver a subirlo.",
     "kml-delete": "Eliminar KML",
     "kml-delete-message": "Se eliminará la capa «{{name}}» del mapa. Después podrá subir otro KML. No se puede deshacer.",
     "kml-deleted": "Capa KML eliminada.",
     "kml-upload": "Subir capa KML",
     "kml-wrong": "Ese archivo no es un KML.",
-    "pdf-delete": "Eliminar PDF",
-    "pdf-delete-message": "Se eliminará el reporte del vuelo {{name}} con sus resultados y su chat. Después podrá subir otro PDF. No se puede deshacer.",
-    "pdf-deleted": "Reporte PDF eliminado.",
     "flight": "Vuelo {{code}}",
     "kml-none": "Este proyecto no tiene capa KML.",
     "kml-preview": "Vista de las palmeras de «{{name}}»",
     "kml-title": "Capa de palmeras (KML)",
-    "next": "Página siguiente",
-    "page-alt": "Página {{page}} de {{total}} del reporte",
-    "pages": "{{count}} páginas",
-    "pdf-failed": "No se pudo leer este PDF.",
-    "pdf-later": "Puede subirlo ahora. Verá una vista previa antes de registrarlo.",
-    "pdf-none": "Este proyecto no tiene reportes PDF.",
-    "pdf-processing": "El servidor está leyendo el PDF. Aparecerá aquí en cuanto termine.",
-    "pdf-reading": "Leyendo el PDF…",
-    "pdf-title": "Reporte PDF",
-    "pdf-upload": "Subir reporte PDF",
-    "previous": "Página anterior",
-    "see-map": "Ver en el mapa"
+    "see-map": "Ver en el mapa",
+    "report-again": "Hubo un problema al procesarlo. Puede volver a subirlo.",
+    "report-delete": "Eliminar reporte",
+    "report-delete-message": "Se eliminará el reporte del vuelo {{name}} con sus resultados y su chat. Después podrá subir otro. No se puede deshacer.",
+    "report-deleted": "Reporte eliminado.",
+    "report-failed": "El reporte no se pudo preparar para el chat.",
+    "report-later": "Puede subirlo ahora. Verá una vista previa antes de registrarlo.",
+    "report-none": "Este proyecto no tiene reporte.",
+    "report-processing": "Preparando el chat de este reporte…",
+    "report-reading": "Leyendo el reporte…",
+    "report-ready": "El chat de este reporte está disponible en el mapa.",
+    "report-title": "Reporte del vuelo",
+    "report-upload": "Subir reporte (JSON)",
+    "palms": "Palmeras"
   },
   "flights": {
     "images": "Imágenes",
-    "legend-failed": "<strong>Sin procesar</strong> — el vuelo cubrió el punto, pero no se pudo medir",
     "legend-photo": "Foto del vuelo. Tóquela para ver cuántas palmeras aparecen en ella; una misma palmera sale en varias fotos.",
-    "legend-pending": "<strong>Pendiente</strong> — el reporte la registra como pendiente",
-    "legend-scale": "Escala de cobertura de 0 a más de {{max}} %",
-    "legend-title": "Cobertura de aguajal por imagen (%)",
     "loading": "Cargando vuelos…",
-    "none": "Este proyecto todavía no tiene un vuelo. Se registra solo al subir el reporte PDF.",
+    "none": "Este proyecto todavía no tiene un vuelo. Se registra solo al subir su reporte.",
     "status": {
       "failed": "Con error",
-      "indexing": "Indexando",
-      "no-index": "Sin índice",
-      "no-report": "Sin reporte",
-      "processing": "Procesando",
-      "queued": "En cola",
-      "ready": "Con reporte"
+      "ready": "Con reporte",
+      "absent": "Sin reporte",
+      "pending": "Indexando"
     },
     "title": "Reporte de resultados",
-    "title-failed": "El reporte de este vuelo no se pudo procesar",
-    "title-no-report": "Este vuelo aún no tiene reporte PDF cargado",
-    "title-processing": "El reporte se está procesando",
-    "title-ready": "Ver los resultados de {{flight}}",
-    "unprocessed": "Sin procesar"
+    "title-no-report": "Este vuelo aún no tiene reporte",
+    "title-ready": "Ver los resultados de {{flight}}"
   },
   "footer": {
     "about": "Geoportal del INICTEL-UNI, parte de su investigación en teledetección. Telepalma, un modelo de visión por computadora, reconoce en las fotos de dron cada palmera del aguajal y su especie, y el geoportal las ubica en el mapa.",
@@ -244,13 +220,9 @@
     "title": "Cada palmera del aguajal, en su lugar del mapa"
   },
   "image": {
-    "area": "Área de aguajal",
     "close": "Cerrar",
-    "coverage": "Cobertura",
-    "failed": "El vuelo cubrió este punto, pero el procesamiento no pudo medirlo. No hay cobertura, área ni conteo de árboles.",
     "palms": "Palmeras en la foto",
-    "title": "Imagen {{index}}",
-    "trees": "Árboles"
+    "title": "Imagen {{index}}"
   },
   "inventory": {
     "reset": "Quitar filtros"
@@ -307,7 +279,7 @@
     "title-all": "Proyectos",
     "title-mine": "Mis proyectos",
     "none-title": "Todavía no hay proyectos",
-    "none-text": "Publique el primero: suba su capa de palmeras (KML) y, si tiene, el reporte en PDF.",
+    "none-text": "Publique el primero: suba su capa de palmeras (KML) y, si tiene, el reporte del vuelo (JSON).",
     "search-placeholder": "Buscar por nombre, descripción o publicador",
     "status": "Estado",
     "status-all": "Todos los estados",
@@ -328,7 +300,7 @@
     "publish-message": "«{{name}}» será visible para cualquier persona que abra el geoportal.",
     "unpublish-message": "«{{name}}» dejará de ser visible para el público. Usted lo seguirá viendo.",
     "consequence-layers": "Capas en el mapa: {{count}}.",
-    "consequence-flights": "Vuelos: {{flights}}. Reportes PDF: {{reports}}.",
+    "consequence-flights": "Vuelos: {{flights}}. Reportes: {{reports}}.",
     "consequence-chat": "El chat sobre sus reportes y sus conversaciones."
   },
   "nav": {
@@ -390,30 +362,19 @@
   "preview": {
     "captured-on": "Fecha de captura",
     "confirm": "Confirmar reporte",
-    "confirm-note": "Al confirmar, el reporte se extrae y se indexa para el chat. Mientras tanto el vuelo aparece como «Procesando».",
+    "confirm-note": "Al confirmar, el reporte se registra y se indexa para el chat.",
     "confirming": "Confirmando…",
     "data-label": "Datos leídos del reporte",
-    "declared-files": "Archivos declarados",
     "discard": "Descartar",
     "flight": "Vuelo",
     "folder": "Carpeta",
     "images": "Imágenes",
     "images-failed": "con fallo",
     "images-ok": "procesadas",
-    "images-pending": "pendientes",
     "images-total": "en total",
-    "next-page": "Página siguiente",
-    "original-text": "Texto original: {{text}}",
-    "page-alt": "Página {{page}} de {{total}} del reporte",
-    "page-of": "Página {{page}} de {{total}}",
-    "pages": "{{count}} páginas",
-    "pages-label": "Páginas del PDF",
-    "pages-nav": "Navegación entre páginas",
-    "previous-page": "Página anterior",
     "reading-warnings": "Advertencias de la lectura",
     "summary": "Resumen del reporte",
     "title": "Vista previa del reporte",
-    "unreadable": "ilegible en el PDF",
     "zone-version": "Zona / versión"
   },
   "projects": {
@@ -447,7 +408,7 @@
   "publish": {
     "change": "Cambiar",
     "choose-layer": "Elegir archivo KML",
-    "choose-report": "Elegir archivo PDF",
+    "choose-report": "Elegir archivo JSON",
     "confirm-draft-text": "«{{name}}» solo lo verán usted y el administrador.",
     "confirm-draft-title": "¿Guardar como borrador?",
     "confirm-published-text": "«{{name}}» se verá en el visor para cualquier visitante.",
@@ -483,15 +444,7 @@
     "visibility": "¿Quién lo verá?",
     "working": "Publicando…",
     "wrong-layer": "Ese archivo no es un KML (.kml).",
-    "wrong-report": "Ese archivo no es un PDF."
-  },
-  "reader": {
-    "toolbar": "Herramientas del lector",
-    "go-to": "Ir a la página",
-    "zoom-in": "Acercar",
-    "zoom-out": "Alejar",
-    "fit": "Ajustar al ancho",
-    "document": "Páginas del reporte"
+    "wrong-report": "Ese archivo no es un JSON. Elija datos_vuelo.json, de Telepalma."
   },
   "titles": {
     "account": "Mi cuenta",
@@ -514,22 +467,22 @@
   },
   "upload": {
     "choose": "Elegir",
-    "intro": "Cada proyecto admite un solo reporte PDF y una sola capa KML.",
+    "intro": "Cada proyecto admite un solo reporte (JSON) y una sola capa KML.",
     "layer": "Capa KML",
     "layer-format": "La capa debe ser un archivo KML (.kml).",
     "none-chosen": "Ningún archivo elegido",
     "remove-layer": "Quitar la capa",
     "remove-report": "Quitar el reporte",
-    "report": "Reporte PDF",
-    "report-must-be-pdf": "El reporte debe ser un archivo PDF.",
+    "report": "Reporte (JSON)",
     "submit": "Subir al proyecto",
     "title": "Añadir archivos",
     "too-large": "«{{name}}» pesa más de {{max}} MB, que es el máximo admitido.",
-    "uploading": "Subiendo…"
+    "uploading": "Subiendo…",
+    "report-must-be-json": "El reporte debe ser el archivo datos_vuelo.json de Telepalma."
   },
   "users": {
     "consequence-account": "Su cuenta: ya no podrá ingresar.",
-    "consequence-files": "Las capas, los KML, los PDF y el chat de esos proyectos.",
+    "consequence-files": "Las capas KML, los reportes y el chat de esos proyectos.",
     "consequence-projects": "Sus proyectos, publicados o en borrador: {{count}}.",
     "copied": "Copiada",
     "copy": "Copiar",
@@ -574,8 +527,8 @@
   },
   "viewer": {
     "ask": "Preguntar",
-    "chat-needs-report": "El chat se activa cuando el proyecto tiene el reporte PDF de un vuelo procesado.",
-    "chat-ready": "El chat ya está disponible para consultar el PDF de este vuelo.",
+    "chat-needs-report": "El chat se activa cuando el proyecto tiene el reporte de un vuelo procesado.",
+    "chat-ready": "El chat ya está disponible para consultar el reporte de este vuelo.",
     "chat-title": "Preguntar sobre los resultados de este proyecto",
     "chat-unavailable": "Chat no disponible",
     "clear-measurements": "Borrar mediciones",
@@ -594,15 +547,12 @@
     "project-published": "«{{name}}» está publicado: ya lo ve cualquier persona.",
     "project-unpublished": "«{{name}}» volvió a borrador: ya no es visible para el público.",
     "project-updated": "Proyecto actualizado.",
-    "report-confirmed": "Reporte confirmado. Se está procesando e indexando para el chat.",
-    "report-failed": "El reporte no se pudo procesar.",
-    "report-processed": "Reporte procesado correctamente.",
-    "report-processed-unreadable": "Reporte procesado. {{count}} campo(s) llegaron corruptos del PDF y quedaron sin valor.",
+    "report-confirmed": "Reporte registrado. Se está indexando para el chat.",
     "report-unreadable": "No se pudo leer el reporte.",
     "results-failed": "No se pudieron cargar los resultados de este vuelo.",
     "sections": "Secciones del proyecto",
     "show-panel": "Mostrar panel de gestión",
-    "still-processing": "El reporte sigue procesándose. Vuelva a consultarlo en unos momentos.",
+    "still-processing": "El reporte sigue indexándose. Vuelva a consultarlo en unos momentos.",
     "tabs": {
       "flights": "Reporte",
       "layers": "Capas"
@@ -611,7 +561,6 @@
     "tracking": "Seguimiento en vivo",
     "tracking-on": "Seguimiento en vivo activado: los valores se actualizan al detener el cursor.",
     "tracking-title": "Seguimiento en vivo de valores del píxel",
-    "unknown-template": "El PDF no tiene la plantilla esperada. No se extrajo ningún dato.",
     "upload-failed": "No se pudo subir el archivo al proyecto.",
     "vector-failed": "No se pudo cargar la capa KML.",
     "hide-panel-title": "Ocultar el panel y ver el mapa completo"

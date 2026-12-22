@@ -4,8 +4,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { formatDate } from '../../../../shared/infrastructure/i18n/formatting';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { LoadingIndicator } from '../../../../shared/presentation/components/loading-indicator/loading-indicator';
-import { Flight, canUploadReport, isPalmInventory } from '../../../domain/model/flight.entity';
-import { LEGEND } from '../../../infrastructure/results-layer.factory';
+import { Flight, canUploadReport, isIndexing } from '../../../domain/model/flight.entity';
+import { PHOTO_COLOR } from '../../../infrastructure/results-layer.factory';
 
 /** Flights of the project and legend of the results layer. */
 @Component({
@@ -27,7 +27,7 @@ import { LEGEND } from '../../../infrastructure/results-layer.factory';
                 type="button"
                 class="panel-row"
                 [class.panel-row--active]="flight.flightId === activeFlightId()"
-                [disabled]="flight.reportStatus !== 'READY'"
+                [disabled]="flight.reportId === null"
                 [attr.aria-pressed]="flight.flightId === activeFlightId()"
                 [title]="titleKey(flight) | translate: { flight: flight.flightCode }"
                 (click)="toggle(flight)"
@@ -52,58 +52,26 @@ import { LEGEND } from '../../../infrastructure/results-layer.factory';
         </ul>
       }
 
-      <!-- One PDF per project: its flight registers itself. -->
+      <!-- One report per project: its flight registers itself. -->
       @if (offerUpload()) {
         <label class="btn btn--primary btn--block upload-report" [class.upload-report--busy]="busy()">
-          <input class="visually-hidden" type="file" accept="application/pdf,.pdf"
+          <input class="visually-hidden" type="file" accept="application/json,.json"
                  [disabled]="busy()" (change)="onFileChosen($event)" />
           <app-icon [name]="busy() ? 'hourglass_empty' : 'upload_file'" />
-          {{ (busy() ? 'files.pdf-reading' : 'files.pdf-upload') | translate }}
+          {{ (busy() ? 'files.report-reading' : 'files.report-upload') | translate }}
         </label>
       }
 
       @if (activeFlightId() !== null) {
         <div class="legend">
-          @if (inventory()) {
-            <ul class="legend__categories">
-              <li>
-                <span class="dot" [style.background-color]="legend.counted"></span>
-                <span>{{ 'flights.legend-photo' | translate }}</span>
-              </li>
-            </ul>
-          } @else {
-            <p class="legend__title">{{ 'flights.legend-title' | translate }}</p>
-            <div class="ramp" role="img"
-                 [attr.aria-label]="'flights.legend-scale' | translate: { max: lastBand }">
-              @for (band of legend.coverage; track band.color) {
-                <span [style.background-color]="band.color"></span>
-              }
-            </div>
-            <div class="ramp__marks" aria-hidden="true">
-              @for (band of legend.coverage; track band.color) {
-                <span>{{ band.to === null ? '≥ ' + band.from : band.from }}</span>
-              }
-            </div>
-
-            <ul class="legend__categories">
-              <li>
-                <span class="dot" [style.background-color]="legend.failed"></span>
-                <span [innerHTML]="'flights.legend-failed' | translate"></span>
-              </li>
-              <li>
-                <span class="dot" [style.background-color]="legend.pending"></span>
-                <span [innerHTML]="'flights.legend-pending' | translate"></span>
-              </li>
-            </ul>
-          }
+          <p class="legend__photo">
+            <span class="dot" [style.background-color]="photoColor"></span>
+            <span>{{ 'flights.legend-photo' | translate }}</span>
+          </p>
 
           @if (totalPoints() !== null) {
-            <dl class="figures figures--two">
+            <dl class="figures">
               <div><dt>{{ 'flights.images' | translate }}</dt><dd>{{ totalPoints() }}</dd></div>
-              <div>
-                <dt>{{ 'flights.unprocessed' | translate }}</dt>
-                <dd [class.figure--alert]="failed() > 0">{{ failed() }}</dd>
-              </div>
             </dl>
           }
         </div>
@@ -125,49 +93,15 @@ import { LEGEND } from '../../../infrastructure/results-layer.factory';
       border-top: 1px dashed var(--border);
     }
 
-    .legend__title {
-      margin: 0 0 8px;
-      font-size: var(--texto-xs);
-      font-weight: var(--peso-seminegrita);
-      color: var(--ink-secondary);
-    }
-
-    .ramp {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      height: 10px;
-      overflow: hidden;
-      border-radius: 3px;
-    }
-
-    .ramp__marks {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      margin-top: 4px;
-      font-size: var(--texto-xs);
-      font-variant-numeric: tabular-nums;
-      color: var(--muted);
-    }
-
-    .legend__categories {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin: 12px 0 0;
-      padding: 0;
-    }
-
-    .legend__categories li {
+    .legend__photo {
       display: flex;
       align-items: flex-start;
       gap: 8px;
+      margin: 0 0 12px;
       font-size: var(--texto-xs);
       line-height: 1.4;
       color: var(--muted);
     }
-
-    .legend__categories ::ng-deep strong { font-weight: var(--peso-seminegrita); color: var(--ink); }
 
     .dot {
       flex-shrink: 0;
@@ -187,8 +121,7 @@ export class FlightSelector {
   readonly loading = input(false);
   readonly activeFlightId = input<number | null>(null);
   readonly totalPoints = input<number | null>(null);
-  readonly failed = input(0);
-  /** Only the owner and the administrator upload the PDF. */
+  /** Only the owner and the administrator upload the report. */
   readonly editable = input(false);
   /** Some file of the project is being uploaded. */
   readonly busy = input(false);
@@ -200,12 +133,7 @@ export class FlightSelector {
   protected readonly offerUpload = computed(() =>
     this.editable() && !this.loading() && canUploadReport(this.flights()));
 
-  protected readonly inventory = computed(() =>
-    isPalmInventory(this.flights().find((f) => f.flightId === this.activeFlightId())),
-  );
-
-  protected readonly legend = LEGEND;
-  protected readonly lastBand = LEGEND.coverage[LEGEND.coverage.length - 1].from;
+  protected readonly photoColor = PHOTO_COLOR;
 
   protected date(iso: string): string {
     return formatDate(iso, this.translate.getCurrentLang());
@@ -225,48 +153,22 @@ export class FlightSelector {
     field.value = '';
   }
 
-  /** A report extracted but not indexed yet does not allow the chat yet. */
-  protected statusClass(flight: Flight): string {
-    if (flight.reportStatus === 'READY' && flight.indexStatus === 'FAILED') {
-      return 'failed';
+  /** A report that is not indexed yet does not allow the chat yet. */
+  protected statusClass(flight: Flight): 'absent' | 'pending' | 'failed' | 'ready' {
+    if (flight.reportId === null) {
+      return 'absent';
     }
-    if (flight.reportStatus === 'READY' && flight.indexStatus && flight.indexStatus !== 'READY') {
+    if (isIndexing(flight)) {
       return 'pending';
     }
-    switch (flight.reportStatus) {
-      case 'READY': return 'ready';
-      case 'FAILED': return 'failed';
-      case null: return 'absent';
-      default: return 'pending';
-    }
+    return canUploadReport([flight]) ? 'failed' : 'ready';
   }
 
   protected statusKey(flight: Flight): string {
-    if (flight.reportStatus === 'READY' && flight.indexStatus === 'FAILED') {
-      return 'flights.status.no-index';
-    }
-    if (flight.reportStatus === 'READY' && flight.indexStatus && flight.indexStatus !== 'READY') {
-      return 'flights.status.indexing';
-    }
-    switch (flight.reportStatus) {
-      case 'READY': return 'flights.status.ready';
-      case 'FAILED': return 'flights.status.failed';
-      case 'PROCESSING': return 'flights.status.processing';
-      case 'PENDING': return 'flights.status.queued';
-      default: return 'flights.status.no-report';
-    }
+    return `flights.status.${this.statusClass(flight)}`;
   }
 
   protected titleKey(flight: Flight): string {
-    if (flight.reportStatus === 'READY') {
-      return 'flights.title-ready';
-    }
-    if (flight.reportStatus === null) {
-      return 'flights.title-no-report';
-    }
-    if (flight.reportStatus === 'FAILED') {
-      return 'flights.title-failed';
-    }
-    return 'flights.title-processing';
+    return flight.reportId === null ? 'flights.title-no-report' : 'flights.title-ready';
   }
 }

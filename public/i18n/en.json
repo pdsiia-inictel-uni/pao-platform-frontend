@@ -25,12 +25,6 @@
     "subtitle": "Aguajal analysis",
     "title": "Geoportal INICTEL-UNI"
   },
-  "assets": {
-    "coverage_raster": "Coverage raster",
-    "heatmap_visual": "Visual heatmap",
-    "kml": "KML",
-    "kmz": "KMZ"
-  },
   "auth": {
     "email": "Email",
     "hide": "Hide",
@@ -57,34 +51,28 @@
     "close": "Close",
     "could-not-complete": "The answer could not be completed.",
     "could-not-start": "The conversation could not be started.",
-    "from-pdf": "according to the PDF",
-    "literal-passages": "literal passages of the PDF",
+    "literal-passages": "literal passages of the report",
     "minimize": "Minimize",
-    "no-queryable": "No flight has a confirmed and indexed report yet. Upload the results PDF, review it in the preview and confirm it to be able to ask about it.",
+    "no-queryable": "No flight has a confirmed and indexed report yet. Upload the datos_vuelo.json file, review it in the preview and confirm it to be able to ask about it.",
     "not-in-report": "not in the report",
-    "open-page": "Open page {{page}} of the PDF",
-    "page-short": "p. {{page}}",
     "placeholder": "Write your question…",
     "preparing": "Preparing the answer",
     "querying": "Querying",
     "question": "Question",
     "see-image": "see image {{index}}",
     "send": "Send",
-    "sources": "Sources in the PDF ({{count}})",
+    "sources": "Sources in the report ({{count}})",
     "suggestions": {
-      "coverage": "what was the mean coverage?",
-      "failed": "how many images failed?",
-      "heatmap": "where is aguaje concentrated?",
       "most-palms": "which photos have the most palms?",
-      "most-trees": "which images have the most trees?",
       "palms-by-species": "how many palms are there of each species?",
       "palms-total": "how many palms are there in total?",
-      "trees": "how many aguaje trees were estimated?"
+      "area": "How much area was photographed?"
     },
     "waiting": "Waiting for the answer",
-    "welcome-note": "The passages of the PDF most similar to your question are searched and the answer cites them. If a figure is not in them, the answer is discarded.",
-    "welcome-title": "Ask about the PDF report of this flight.",
-    "which-flight": "Which flight do you want to ask about?"
+    "welcome-note": "The passages of the report most similar to your question are searched and the answer cites them. If a figure is not in them, the answer is discarded.",
+    "welcome-title": "Ask about the report of this flight.",
+    "which-flight": "Which flight do you want to ask about?",
+    "from-report": "according to the report"
   },
   "common": {
     "cancel": "Cancel",
@@ -101,7 +89,7 @@
   "detail": {
     "back": "Projects",
     "data-title": "Project data",
-    "delete-text": "It deletes its layers, its PDF reports and the chat. It cannot be undone.",
+    "delete-text": "It deletes its layers, its reports and the chat. It cannot be undone.",
     "missing-title": "Project not found",
     "missing-text": "It may have been deleted, or you cannot manage it."
   },
@@ -134,56 +122,44 @@
   },
   "files": {
     "features": "{{count}} features",
-    "pdf-again": "There was a problem processing it. You can upload it again.",
     "kml-delete": "Delete KML",
     "kml-delete-message": "The layer «{{name}}» will be removed from the map. You can upload another KML afterwards. This cannot be undone.",
     "kml-deleted": "KML layer deleted.",
     "kml-upload": "Upload KML layer",
     "kml-wrong": "That file is not a KML.",
-    "pdf-delete": "Delete PDF",
-    "pdf-delete-message": "The report of flight {{name}} will be deleted with its results and its chat. You can upload another PDF afterwards. This cannot be undone.",
-    "pdf-deleted": "PDF report deleted.",
     "flight": "Flight {{code}}",
     "kml-none": "This project has no KML layer.",
     "kml-preview": "Palms of «{{name}}» seen from above",
     "kml-title": "Palm layer (KML)",
-    "next": "Next page",
-    "page-alt": "Page {{page}} of {{total}} of the report",
-    "pages": "{{count}} pages",
-    "pdf-failed": "This PDF could not be read.",
-    "pdf-later": "You can upload it now. You will see a preview before it is registered.",
-    "pdf-none": "This project has no PDF reports.",
-    "pdf-processing": "The server is reading the PDF. It will appear here as soon as it is ready.",
-    "pdf-reading": "Reading the PDF…",
-    "pdf-title": "PDF report",
-    "pdf-upload": "Upload PDF report",
-    "previous": "Previous page",
-    "see-map": "See on the map"
+    "see-map": "See on the map",
+    "report-again": "There was a problem processing it. You can upload it again.",
+    "report-delete": "Delete report",
+    "report-delete-message": "The report of flight {{name}} will be deleted with its results and its chat. You can upload another one afterwards. This cannot be undone.",
+    "report-deleted": "Report deleted.",
+    "report-failed": "The report could not be prepared for the chat.",
+    "report-later": "You can upload it now. You will see a preview before it is registered.",
+    "report-none": "This project has no report.",
+    "report-processing": "Preparing the chat of this report…",
+    "report-reading": "Reading the report…",
+    "report-ready": "The chat of this report is available on the map.",
+    "report-title": "Flight report",
+    "report-upload": "Upload report (JSON)",
+    "palms": "Palms"
   },
   "flights": {
     "images": "Images",
-    "legend-failed": "<strong>Not processed</strong> — the flight covered the point, but it could not be measured",
     "legend-photo": "Photo of the flight. Tap it to see how many palms appear in it; the same palm appears in several photos.",
-    "legend-pending": "<strong>Pending</strong> — the report records it as pending",
-    "legend-scale": "Coverage scale from 0 to more than {{max}} %",
-    "legend-title": "Aguajal coverage per image (%)",
     "loading": "Loading flights…",
-    "none": "This project has no flight yet. It registers itself when the PDF report is uploaded.",
+    "none": "This project has no flight yet. It registers itself when its report is uploaded.",
     "status": {
       "failed": "With error",
-      "indexing": "Indexing",
-      "no-index": "No index",
-      "no-report": "No report",
-      "processing": "Processing",
-      "queued": "Queued",
-      "ready": "With report"
+      "ready": "With report",
+      "absent": "No report",
+      "pending": "Indexing"
     },
     "title": "Results report",
-    "title-failed": "The report of this flight could not be processed",
-    "title-no-report": "This flight has no PDF report loaded yet",
-    "title-processing": "The report is being processed",
-    "title-ready": "See the results of {{flight}}",
-    "unprocessed": "Not processed"
+    "title-no-report": "This flight has no report yet",
+    "title-ready": "See the results of {{flight}}"
   },
   "footer": {
     "about": "Geoportal of INICTEL-UNI, part of its remote sensing research. Telepalma, a computer vision model, recognizes every aguajal palm and its species in drone photos, and the geoportal places them on the map.",
@@ -244,13 +220,9 @@
     "title": "Every palm in the swamp, in its place on the map"
   },
   "image": {
-    "area": "Aguajal area",
     "close": "Close",
-    "coverage": "Coverage",
-    "failed": "The flight covered this point, but the processing could not measure it. There is no coverage, area or tree count.",
     "palms": "Palms in the photo",
-    "title": "Image {{index}}",
-    "trees": "Trees"
+    "title": "Image {{index}}"
   },
   "inventory": {
     "reset": "Clear filters"
@@ -307,7 +279,7 @@
     "title-all": "Projects",
     "title-mine": "My projects",
     "none-title": "No projects yet",
-    "none-text": "Publish the first one: upload its palm layer (KML) and, if you have it, the PDF report.",
+    "none-text": "Publish the first one: upload its palm layer (KML) and, if you have it, the flight report (JSON).",
     "search-placeholder": "Search by name, description or publisher",
     "status": "Status",
     "status-all": "All statuses",
@@ -328,7 +300,7 @@
     "publish-message": "“{{name}}” will be visible to anyone who opens the geoportal.",
     "unpublish-message": "“{{name}}” will no longer be visible to the public. You will still see it.",
     "consequence-layers": "Layers on the map: {{count}}.",
-    "consequence-flights": "Flights: {{flights}}. PDF reports: {{reports}}.",
+    "consequence-flights": "Flights: {{flights}}. Reports: {{reports}}.",
     "consequence-chat": "The chat about its reports and its conversations."
   },
   "nav": {
@@ -390,30 +362,19 @@
   "preview": {
     "captured-on": "Capture date",
     "confirm": "Confirm report",
-    "confirm-note": "When confirmed, the report is extracted and indexed for the chat. Meanwhile the flight shows as «Processing».",
+    "confirm-note": "When confirming, the report is registered and indexed for the chat.",
     "confirming": "Confirming…",
     "data-label": "Data read from the report",
-    "declared-files": "Declared files",
     "discard": "Discard",
     "flight": "Flight",
     "folder": "Folder",
     "images": "Images",
     "images-failed": "failed",
     "images-ok": "processed",
-    "images-pending": "pending",
     "images-total": "in total",
-    "next-page": "Next page",
-    "original-text": "Original text: {{text}}",
-    "page-alt": "Page {{page}} of {{total}} of the report",
-    "page-of": "Page {{page}} of {{total}}",
-    "pages": "{{count}} pages",
-    "pages-label": "Pages of the PDF",
-    "pages-nav": "Navigation between pages",
-    "previous-page": "Previous page",
     "reading-warnings": "Reading warnings",
     "summary": "Report summary",
     "title": "Report preview",
-    "unreadable": "unreadable in the PDF",
     "zone-version": "Zone / version"
   },
   "projects": {
@@ -447,7 +408,7 @@
   "publish": {
     "change": "Change",
     "choose-layer": "Choose a KML file",
-    "choose-report": "Choose a PDF file",
+    "choose-report": "Choose a JSON file",
     "confirm-draft-text": "Only you and the administrator will see «{{name}}».",
     "confirm-draft-title": "Save as a draft?",
     "confirm-published-text": "«{{name}}» will be visible in the viewer to every visitor.",
@@ -483,15 +444,7 @@
     "visibility": "Who will see it?",
     "working": "Publishing…",
     "wrong-layer": "That file is not a KML (.kml).",
-    "wrong-report": "That file is not a PDF."
-  },
-  "reader": {
-    "toolbar": "Reader tools",
-    "go-to": "Go to page",
-    "zoom-in": "Zoom in",
-    "zoom-out": "Zoom out",
-    "fit": "Fit to width",
-    "document": "Pages of the report"
+    "wrong-report": "That file is not a JSON. Choose datos_vuelo.json, from Telepalma."
   },
   "titles": {
     "account": "My account",
@@ -514,22 +467,22 @@
   },
   "upload": {
     "choose": "Choose",
-    "intro": "Each project takes a single PDF report and a single KML layer.",
+    "intro": "Each project takes a single report (JSON) and a single KML layer.",
     "layer": "KML layer",
     "layer-format": "The layer must be a KML file (.kml).",
     "none-chosen": "No file chosen",
     "remove-layer": "Remove the layer",
     "remove-report": "Remove the report",
-    "report": "PDF report",
-    "report-must-be-pdf": "The report must be a PDF file.",
+    "report": "Report (JSON)",
     "submit": "Upload to the project",
     "title": "Add files",
     "too-large": "«{{name}}» weighs more than {{max}} MB, which is the maximum allowed.",
-    "uploading": "Uploading…"
+    "uploading": "Uploading…",
+    "report-must-be-json": "The report must be the datos_vuelo.json file of Telepalma."
   },
   "users": {
     "consequence-account": "Their account: they will no longer sign in.",
-    "consequence-files": "The layers, KML, PDF and chat of those projects.",
+    "consequence-files": "The KML layers, reports and chat of those projects.",
     "consequence-projects": "Their projects, published or draft: {{count}}.",
     "copied": "Copied",
     "copy": "Copy",
@@ -574,8 +527,8 @@
   },
   "viewer": {
     "ask": "Ask",
-    "chat-needs-report": "The chat is enabled when the project has the PDF report of a processed flight.",
-    "chat-ready": "The chat is now available to query the PDF of this flight.",
+    "chat-needs-report": "The chat is enabled when the project has the report of a processed flight.",
+    "chat-ready": "The chat is now available to query the report of this flight.",
     "chat-title": "Ask about the results of this project",
     "chat-unavailable": "Chat unavailable",
     "clear-measurements": "Clear measurements",
@@ -594,15 +547,12 @@
     "project-published": "«{{name}}» is published: anyone can see it now.",
     "project-unpublished": "«{{name}}» is a draft again: no longer visible to the public.",
     "project-updated": "Project updated.",
-    "report-confirmed": "Report confirmed. It is being processed and indexed for the chat.",
-    "report-failed": "The report could not be processed.",
-    "report-processed": "Report processed correctly.",
-    "report-processed-unreadable": "Report processed. {{count}} field(s) came corrupted from the PDF and were left without a value.",
+    "report-confirmed": "Report registered. It is being indexed for the chat.",
     "report-unreadable": "The report could not be read.",
     "results-failed": "The results of this flight could not be loaded.",
     "sections": "Project sections",
     "show-panel": "Show management panel",
-    "still-processing": "The report is still being processed. Check it again in a few moments.",
+    "still-processing": "The report is still being indexed. Check it again in a few moments.",
     "tabs": {
       "flights": "Report",
       "layers": "Layers"
@@ -611,7 +561,6 @@
     "tracking": "Live tracking",
     "tracking-on": "Live tracking on: the values update when the cursor stops.",
     "tracking-title": "Live tracking of pixel values",
-    "unknown-template": "The PDF does not have the expected template. No data was extracted.",
     "upload-failed": "The file could not be uploaded to the project.",
     "vector-failed": "The KML layer could not be loaded.",
     "hide-panel-title": "Hide the panel and see the whole map"

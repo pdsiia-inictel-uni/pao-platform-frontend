@@ -15,11 +15,10 @@ import {
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { environment } from '../../../../../environments/environment';
 import { formatDate } from '../../../../shared/infrastructure/i18n/formatting';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
-import { AnswerPoint, ChatSource, ResultEvent, Turn, pointOf } from '../../../domain/model/chat.entity';
-import { Flight, chatReady, isPalmInventory } from '../../../domain/model/flight.entity';
+import { AnswerPoint, ResultEvent, Turn, pointOf } from '../../../domain/model/chat.entity';
+import { Flight, chatReady } from '../../../domain/model/flight.entity';
 import { ChatApi } from '../../../infrastructure/chat-api';
 
 /** Chat about a flight, as a floating card over the map. */
@@ -101,7 +100,7 @@ import { ChatApi } from '../../../infrastructure/chat-api';
               <p class="welcome__title">{{ 'chat.welcome-title' | translate }}</p>
               <p class="welcome__note">{{ 'chat.welcome-note' | translate }}</p>
               <div class="suggestions">
-                @for (s of suggestions(); track s) {
+                @for (s of suggestions; track s) {
                   <button type="button" (click)="quickAsk(s)">{{ s | translate }}</button>
                 }
               </div>
@@ -128,7 +127,7 @@ import { ChatApi } from '../../../infrastructure/chat-api';
                     @if (r.sourceType === 'NO_CONTEXT') {
                       <span class="tag">{{ 'chat.not-in-report' | translate }}</span>
                     } @else {
-                      <span class="tag">{{ 'chat.from-pdf' | translate }}</span>
+                      <span class="tag">{{ 'chat.from-report' | translate }}</span>
                     }
 
                     @if (!r.verified) {
@@ -155,12 +154,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
                               <strong>{{ s.title }}</strong>
                               <span class="sources__excerpt">{{ s.excerpt }}</span>
                             </span>
-                            @if (s.page) {
-                              <a class="sources__page" [href]="pageUrl(s)" target="_blank"
-                                 rel="noopener" [title]="'chat.open-page' | translate: { page: s.page }">
-                                {{ 'chat.page-short' | translate: { page: s.page } }} <app-icon name="open_in_new" />
-                              </a>
-                            }
                           </li>
                         }
                       </ol>
@@ -310,9 +303,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
     .sources__text { display: flex; flex-direction: column; min-width: 0; }
     .sources__excerpt { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3;
                         -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
-    .sources__page { display: inline-flex; align-items: center; gap: .15rem; white-space: nowrap;
-                     color: var(--pri); text-decoration: none; }
-    .sources__page app-icon { font-size: var(--texto-xs); }
 
     /* ── Input ── */
     .chat__input { display: flex; gap: .4rem; padding: .55rem;
@@ -353,36 +343,19 @@ export class ChatPanel {
 
   protected readonly answerPoint = pointOf;
 
-  /** Only a confirmed, extracted and indexed PDF accepts questions. */
+  /** Only an indexed report accepts questions. */
   protected readonly queryable = computed(() => this.flights().filter((f) => chatReady(f)));
 
   /** Translation keys of the suggested questions. */
-  protected readonly suggestions = computed(() =>
-    isPalmInventory(this.flight())
-      ? [
-          'chat.suggestions.palms-by-species',
-          'chat.suggestions.palms-total',
-          'chat.suggestions.heatmap',
-          'chat.suggestions.most-palms',
-        ]
-      : [
-          'chat.suggestions.failed',
-          'chat.suggestions.trees',
-          'chat.suggestions.most-trees',
-          'chat.suggestions.coverage',
-        ],
-  );
+  protected readonly suggestions = [
+    'chat.suggestions.palms-by-species',
+    'chat.suggestions.palms-total',
+    'chat.suggestions.most-palms',
+    'chat.suggestions.area',
+  ] as const;
 
   protected date(iso: string): string {
     return formatDate(iso, this.translate.getCurrentLang());
-  }
-
-  /** Page of the confirmed PDF, rendered by the server. */
-  protected pageUrl(source: ChatSource): string {
-    const flight = this.flight();
-    return flight && source.page
-      ? `${environment.apiUrl}/projects/${this.projectId()}/flights/${flight.flightId}/report/pages/${source.page}`
-      : '';
   }
 
   private readonly thread = viewChild<ElementRef<HTMLDivElement>>('thread');

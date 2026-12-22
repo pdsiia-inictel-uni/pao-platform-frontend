@@ -5,9 +5,12 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProjectFiles } from './project-files';
 
-const flight = (reportStatus: string | null) => ({ flightId: 1, flightCode: 'z1-v4', reportStatus, pageCount: 1 });
+const flight = (indexStatus: string | null) => ({
+  flightId: 1, flightCode: 'z1-v4', reportId: indexStatus && 'x', indexStatus, chatAvailable: indexStatus === 'READY',
+  filename: 'datos_vuelo.json', palms: 90, photos: 16, capturedOn: null,
+});
 
-describe('ProjectFiles: uploading the PDF later', () => {
+describe('ProjectFiles: uploading the report later', () => {
   let fixture: ComponentFixture<ProjectFiles>;
   let http: HttpTestingController;
   const offered = () => !!fixture.nativeElement.querySelector('app-report-upload');
@@ -21,12 +24,12 @@ describe('ProjectFiles: uploading the PDF later', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ProjectFiles);
     fixture.componentRef.setInput('projectId', 7);
-    fixture.componentRef.setInput('show', 'pdf');
+    fixture.componentRef.setInput('show', 'report');
     fixture.detectChanges();
   });
   afterEach(() => vi.useRealTimers());
 
-  it('offers it without flights, and with flights that have no PDF', () => {
+  it('offers it without flights, and with flights that have no report', () => {
     flights().flush([]);
     fixture.detectChanges();
     expect(offered()).toBe(true);
@@ -37,13 +40,14 @@ describe('ProjectFiles: uploading the PDF later', () => {
     expect(offered()).toBe(true);
   });
 
-  it('does not offer it once there is a PDF', () => {
-    flights().flush([flight('PENDING')]);
+  it('does not offer it once there is a report', () => {
+    flights().flush([flight('READY')]);
     fixture.detectChanges();
     expect(offered()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.figures').textContent).toContain('90');
   });
 
-  it('offers it again when the PDF could not be processed', () => {
+  it('offers it again when the report could not be processed', () => {
     flights().flush([flight('FAILED')]);
     fixture.detectChanges();
     expect(offered()).toBe(true);
@@ -55,16 +59,16 @@ describe('ProjectFiles: uploading the PDF later', () => {
     expect(offered()).toBe(false);
   });
 
-  it('asks again while the server reads the PDF, and stops when it is ready', () => {
+  it('asks again while the server indexes the report, and stops when it is ready', () => {
     vi.useFakeTimers();
-    flights().flush([flight('PROCESSING')]);
+    flights().flush([flight('INDEXING')]);
     vi.advanceTimersByTime(3000);
     flights().flush([flight('READY')]);
     vi.advanceTimersByTime(60000);
     http.verify();
   });
 
-  it('deletes the PDF only after confirming, and then offers uploading another', () => {
+  it('deletes the report only after confirming, and then offers uploading another', () => {
     flights().flush([flight('READY')]);
     fixture.detectChanges();
     fixture.nativeElement.querySelector('.report__delete').click();

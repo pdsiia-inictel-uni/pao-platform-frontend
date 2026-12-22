@@ -7,7 +7,6 @@ import {
   inject,
   input,
   output,
-  signal,
   viewChild,
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -16,7 +15,7 @@ import { formatDate, formatFigure, formatNumber } from '../../../../shared/infra
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/project.entity';
 
-/** Preview of a PDF report BEFORE registering it. */
+/** What a flight report says, to review it BEFORE registering it. */
 @Component({
   selector: 'app-report-preview',
   imports: [Icon, TranslatePipe],
@@ -24,37 +23,16 @@ import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/proj
   template: `
     <dialog #dialog class="preview" aria-labelledby="preview-title" (cancel)="onCancel($event)">
       <header class="preview__header">
-        <app-icon class="preview__icon" name="picture_as_pdf" />
+        <app-icon class="preview__icon" name="fact_check" />
         <div class="preview__titles">
           <h2 id="preview-title">{{ 'preview.title' | translate }}</h2>
           <p class="preview__file" [title]="preview().fileName">
-            {{ preview().fileName }} · {{ size() }} · {{ 'preview.pages' | translate: { count: preview().pages } }}
+            {{ preview().fileName }} · {{ size() }}
           </p>
         </div>
       </header>
 
       <div class="preview__body">
-        <!-- ── Pages ── -->
-        <section class="pages" [attr.aria-label]="'preview.pages-label' | translate">
-          <div class="pages__frame">
-            <img [src]="pageUrl()(page())"
-                 [alt]="'preview.page-alt' | translate: { page: page(), total: preview().pages }" />
-          </div>
-          <nav class="pages__nav" [attr.aria-label]="'preview.pages-nav' | translate">
-            <button type="button" class="btn-icon" [disabled]="page() <= 1" (click)="goTo(page() - 1)">
-              <app-icon name="chevron_left" [label]="'preview.previous-page' | translate" />
-            </button>
-            <span class="pages__indicator" aria-live="polite">
-              {{ 'preview.page-of' | translate: { page: page(), total: preview().pages } }}
-            </span>
-            <button type="button" class="btn-icon" [disabled]="page() >= preview().pages"
-                    (click)="goTo(page() + 1)">
-              <app-icon name="chevron_right" [label]="'preview.next-page' | translate" />
-            </button>
-          </nav>
-        </section>
-
-        <!-- ── What was read ── -->
         <section class="data" [attr.aria-label]="'preview.data-label' | translate">
           <div class="data-card">
             <h3>{{ 'preview.flight' | translate }}</h3>
@@ -65,9 +43,7 @@ import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/proj
               }
               <dt>{{ 'preview.zone-version' | translate }}</dt>
               <dd>{{ preview().flight.zone ?? '—' }} / {{ preview().flight.version ?? '—' }}</dd>
-              @if (preview().flight.sourceFolder; as f) {
-                <dt>{{ 'preview.folder' | translate }}</dt><dd class="wrap">{{ f }}</dd>
-              }
+              <dt>{{ 'preview.folder' | translate }}</dt><dd class="wrap">{{ preview().flight.sourceFolder }}</dd>
             </dl>
           </div>
 
@@ -77,9 +53,6 @@ import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/proj
               <li><strong>{{ preview().images.total }}</strong> {{ 'preview.images-total' | translate }}</li>
               <li class="counts--ok"><strong>{{ preview().images.ok }}</strong> {{ 'preview.images-ok' | translate }}</li>
               <li class="counts--failed"><strong>{{ preview().images.failed }}</strong> {{ 'preview.images-failed' | translate }}</li>
-              @if (preview().images.pending) {
-                <li><strong>{{ preview().images.pending }}</strong> {{ 'preview.images-pending' | translate }}</li>
-              }
             </ul>
           </div>
 
@@ -88,41 +61,21 @@ import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/proj
             <table class="facts">
               <tbody>
                 @for (f of preview().facts; track f.key) {
-                  <tr [class.facts--unreadable]="!f.readable">
+                  <tr>
                     <th scope="row">{{ f.label }}</th>
-                    <td>
-                      @if (f.readable) {
-                        {{ figure(f.value) }} {{ f.unit ?? '' }}
-                      } @else {
-                        <span class="unreadable"
-                              [title]="'preview.original-text' | translate: { text: f.rawText ?? '' }">
-                          <app-icon name="warning_amber" /> {{ 'preview.unreadable' | translate }}
-                        </span>
-                      }
-                    </td>
+                    <td>{{ figure(f.value) }} {{ f.unit ?? '' }}</td>
                   </tr>
                 }
               </tbody>
             </table>
           </div>
 
-          @if (assets().length) {
-            <div class="data-card">
-              <h3>{{ 'preview.declared-files' | translate }}</h3>
-              <ul class="list">
-                @for (a of assets(); track a.type) {
-                  <li><span class="list__key">{{ 'assets.' + a.type | translate }}</span> {{ a.name }}</li>
-                }
-              </ul>
-            </div>
-          }
-
           @if (preview().warnings.length) {
             <div class="data-card">
               <h3>{{ 'preview.reading-warnings' | translate }}</h3>
               <ul class="list">
                 @for (w of preview().warnings; track $index) {
-                  <li class="alert"><app-icon name="info" /> {{ w.message }}</li>
+                  <li class="alert"><app-icon name="info" /> {{ w }}</li>
                 }
               </ul>
             </div>
@@ -148,7 +101,7 @@ import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/proj
   `,
   styles: `
     .preview {
-      width: min(68rem, calc(100vw - 2rem));
+      width: min(38rem, calc(100vw - 2rem));
       max-height: calc(100vh - 2rem);
       padding: 0;
       border: 1px solid var(--border);
@@ -163,23 +116,13 @@ import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/proj
     .preview__header { display: flex; align-items: center; gap: .75rem;
                        padding: .9rem 1.1rem; border-bottom: 1px solid var(--border);
                        background: var(--bg-alt); }
-    .preview__icon { font-size: 26px; color: var(--danger); }
+    .preview__icon { font-size: 26px; color: var(--pri); }
     .preview__titles { min-width: 0; }
     .preview__header h2 { margin: 0; font-size: var(--texto-base); }
     .preview__file { margin: .1rem 0 0; font-size: var(--texto-xs); color: var(--muted);
                      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .preview__body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-                     gap: 1rem; padding: 1rem 1.1rem; overflow: auto; min-height: 0; }
-    @media (max-width: 900px) { .preview__body { grid-template-columns: 1fr; } }
-
-    .pages { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
-    .pages__frame { flex: 1 1 auto; overflow: auto; max-height: 64vh;
-                    border: 1px solid var(--border); border-radius: var(--radius-sm);
-                    background: #f1f5f9; }
-    .pages__frame img { display: block; width: 100%; height: auto; }
-    .pages__nav { display: flex; align-items: center; justify-content: center; gap: .75rem; }
-    .pages__indicator { font-size: var(--texto-sm); color: var(--ink-secondary); }
+    .preview__body { padding: 1rem 1.1rem; overflow: auto; min-height: 0; }
 
     .data { display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
     .data-card { padding: .7rem .8rem; border: 1px solid var(--border);
@@ -205,13 +148,8 @@ import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/proj
     .facts th { font-weight: var(--peso-medio); color: var(--ink-secondary); }
     .facts td { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .facts tr:last-child th, .facts tr:last-child td { border-bottom: 0; }
-    .facts--unreadable { background: rgba(217, 119, 6, .08); }
-    .unreadable { display: inline-flex; align-items: center; gap: .25rem;
-                  color: #b45309; font-weight: var(--peso-seminegrita); cursor: help; }
-
     .list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column;
             gap: .3rem; font-size: var(--texto-xs); }
-    .list__key { color: var(--muted); margin-right: .3rem; }
 
     .alert { display: flex; gap: .4rem; align-items: flex-start; margin: 0;
              font-size: var(--texto-xs); line-height: 1.45; }
@@ -232,14 +170,10 @@ export class ReportPreview {
   private readonly translate = inject(TranslateService);
 
   readonly preview = input.required<ReportPreviewEntity>();
-  /** Builds the URL of page N; whoever knows the project decides it. */
-  readonly pageUrl = input.required<(page: number) => string>();
   readonly confirming = input(false);
 
   readonly confirm = output<void>();
   readonly discard = output<void>();
-
-  protected readonly page = signal(1);
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
@@ -250,10 +184,6 @@ export class ReportPreview {
       : `${formatNumber(Number((kb / 1024).toFixed(1)), this.translate.getCurrentLang(), 1)} MB`;
   });
 
-  protected readonly assets = computed(() =>
-    Object.entries(this.preview().assets).map(([type, name]) => ({ type, name })),
-  );
-
   constructor() {
     // Native modal: it traps the focus, blocks the background and closes with Esc.
     afterNextRender(() => this.dialog().nativeElement.showModal());
@@ -263,12 +193,8 @@ export class ReportPreview {
     return formatDate(iso, this.translate.getCurrentLang());
   }
 
-  protected figure(value: string | null): string {
+  protected figure(value: string): string {
     return formatFigure(value, this.translate.getCurrentLang());
-  }
-
-  protected goTo(number: number): void {
-    this.page.set(Math.min(Math.max(1, number), this.preview().pages));
   }
 
   /** Esc means «Discard», except while confirming. */

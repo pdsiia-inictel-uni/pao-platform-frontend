@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { LEGEND } from '../../../reports/infrastructure/results-layer.factory';
+import { PHOTO_COLOR } from '../../../reports/infrastructure/results-layer.factory';
 import {
   PALM_SPECIES,
   UNKNOWN_SPECIES_COLOR,
@@ -61,10 +61,9 @@ describe('palm inventory (Telepalma KML)', () => {
     expect(confidenceLevel(0.41)).toBe('low');
   });
 
-  it('never paints a species with the colours of a failed or pending image', () => {
+  it('never paints a species with the colour of the photos', () => {
     const colors = PALM_SPECIES.map((s) => s.color.toLowerCase());
-    expect(colors).not.toContain(LEGEND.failed.toLowerCase());
-    expect(colors).not.toContain(LEGEND.pending.toLowerCase());
+    expect(colors).not.toContain(PHOTO_COLOR);
     expect(new Set(colors).size).toBe(PALM_SPECIES.length);
   });
 });

@@ -79,29 +79,10 @@ export class ProjectsApi {
     return this.http.post<ProjectUpload>(`${this.base}/${projectId}/uploads`, body, { context });
   }
 
-  // ── Preview of the PDF report ─────────────────────────────────────────────
-
-  /** Uploads the PDF to the waiting area and returns what the server read in it. */
-  createPreview(projectId: number, report: File, context?: HttpContext): Observable<ReportPreview> {
+  /** Validates a report and returns what the server read in it. Nothing is registered. */
+  previewReport(projectId: number, report: File, context?: HttpContext): Observable<ReportPreview> {
     const body = new FormData();
     body.append('report', report);
     return this.http.post<ReportPreview>(`${this.base}/${projectId}/reports/previews`, body, { context });
-  }
-
-  /** Page N (from 1) rendered as PNG by the server: it fits in `img-src 'self'`. */
-  previewPageUrl(projectId: number, token: string, page: number): string {
-    return `${this.base}/${projectId}/reports/previews/${encodeURIComponent(token)}/pages/${page}`;
-  }
-
-  /** Confirms the reviewed PDF: creates the flight if needed and starts extraction and indexing. */
-  confirmPreview(projectId: number, token: string, context?: HttpContext): Observable<ProjectUpload> {
-    return this.http.post<ProjectUpload>(
-      `${this.base}/${projectId}/reports/previews/${encodeURIComponent(token)}/confirm`, {}, { context });
-  }
-
-  /** Discards the preview: the file is deleted without a trace. */
-  discardPreview(projectId: number, token: string): Observable<void> {
-    return this.http.delete<void>(
-      `${this.base}/${projectId}/reports/previews/${encodeURIComponent(token)}`);
   }
 }

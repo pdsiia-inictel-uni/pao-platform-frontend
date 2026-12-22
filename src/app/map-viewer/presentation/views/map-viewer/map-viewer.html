@@ -74,7 +74,6 @@
               [loading]="loadingFlights()"
               [activeFlightId]="activeFlight()?.flightId ?? null"
               [totalPoints]="totalPoints()"
-              [failed]="failedImages()"
               [busy]="uploadingToProject()"
               [editable]="editable()"
               (select)="onFlightSelected($event)"
@@ -84,13 +83,12 @@
         }
       </div>
 
-      @if (preview(); as p) {
+      @if (pendingReport(); as p) {
         <app-report-preview
-          [preview]="p"
-          [pageUrl]="previewPageUrl"
-          [confirming]="confirmingPreview()"
-          (confirm)="confirmPreview()"
-          (discard)="discardPreview()"
+          [preview]="p.preview"
+          [confirming]="confirmingReport()"
+          (confirm)="confirmReport()"
+          (discard)="pendingReport.set(null)"
         />
       }
     }

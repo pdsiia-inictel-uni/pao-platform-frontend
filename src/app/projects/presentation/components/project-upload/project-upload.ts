@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, output, signal } fro
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
+import { MAX_REPORT_MB, reportFileProblem } from '../../../domain/model/report-file';
 
 /** Which files an upload carries. */
 export interface UploadFiles {
@@ -9,10 +10,10 @@ export interface UploadFiles {
   readonly layer: File | null;
 }
 
-/** The same cap the server applies to both; here only to warn before uploading. */
-const MAX_MB = 25;
+/** The same cap the server applies; here only to warn before uploading. */
+const MAX_LAYER_MB = 25;
 
-/** Upload of files to the open project: its PDF report and its KML layer. */
+/** Upload of files to the open project: its flight report and its KML layer. */
 @Component({
   selector: 'app-project-upload',
   imports: [Icon, TranslatePipe],
@@ -43,7 +44,7 @@ const MAX_MB = 25;
           } @else {
             <label class="btn btn--soft btn--compact">
               {{ 'upload.choose' | translate }}
-              <input class="visually-hidden" type="file" accept="application/pdf,.pdf"
+              <input class="visually-hidden" type="file" accept="application/json,.json"
                      [disabled]="uploading()" (change)="choose('report', $event)" />
             </label>
           }
@@ -183,7 +184,7 @@ export class ProjectUpload {
   /** Open from the start: the viewer opens it when the project has nothing yet. */
   readonly open = input(false);
 
-  /** One PDF and one KML per project: what it already has is no longer offered. */
+  /** One report and one KML per project: what it already has is no longer offered. */
   readonly reportAllowed = input(true);
   readonly kmlAllowed = input(true);
 
@@ -211,15 +212,15 @@ export class ProjectUpload {
   }
 
   private reject(which: 'report' | 'layer', file: File): boolean {
-    const name = file.name.toLowerCase();
-    if (file.size > MAX_MB * 1024 * 1024) {
-      this.error.set(this.translate.instant('upload.too-large', { name: file.name, max: MAX_MB }));
+    const isReport = which === 'report';
+    const max = isReport ? MAX_REPORT_MB : MAX_LAYER_MB;
+    const wrongType = isReport ? reportFileProblem(file) === 'not-json' : !file.name.toLowerCase().endsWith('.kml');
+    if (wrongType) {
+      this.error.set(this.translate.instant(isReport ? 'upload.report-must-be-json' : 'upload.layer-format'));
       return true;
     }
-    const accepted = name.endsWith(which === 'report' ? '.pdf' : '.kml');
-    if (!accepted) {
-      this.error.set(this.translate.instant(
-        which === 'report' ? 'upload.report-must-be-pdf' : 'upload.layer-format'));
+    if (file.size > max * 1024 * 1024) {
+      this.error.set(this.translate.instant('upload.too-large', { name: file.name, max }));
       return true;
     }
     return false;

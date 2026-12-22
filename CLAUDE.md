@@ -7,10 +7,10 @@ Documentación oficial del frontend. Para la API, ver `../backend/CLAUDE.md`.
 Aplicación web del geoportal, con dos partes:
 
 - **Pública:** portada y visor de mapas de los proyectos publicados. Muestra
-  el inventario de palmeras de Telepalma (KML), el reporte PDF de cada vuelo y
-  un chat sobre ese reporte. Cada proyecto tiene una sola capa KML y un solo PDF
-  (no se aceptan GeoTIFF ni KMZ); en su ficha se eliminan y se suben de nuevo.
-- **Privada:** los publicadores crean y publican sus proyectos (KML y PDF); el
+  el inventario de palmeras de Telepalma (KML), el reporte de cada vuelo y
+  un chat sobre ese reporte. Cada proyecto tiene una sola capa KML y un solo
+  reporte `datos_vuelo.json` (no se acepta ningún otro formato); en su ficha se eliminan y se suben de nuevo.
+- **Privada:** los publicadores crean y publican sus proyectos (KML y JSON); el
   administrador gestiona todos los proyectos y las cuentas.
 
 ## 2. Tecnología
@@ -36,7 +36,7 @@ Cada contexto vive en `src/app/<contexto>/` y se divide en capas:
 | `shared` | Encabezado, pie, diálogo de confirmación, modal, avisos, íconos, idioma, interceptores HTTP |
 | `identity` | Ingreso, cuenta, usuarios (administrador), sesión y guards de rutas |
 | `catalog` | Portada y ficha de las capas curadas |
-| `projects` | Lista de proyectos, formulario de publicación, página del proyecto, lector de PDF, inventario de palmeras, capas KML |
+| `projects` | Lista de proyectos, formulario de publicación, página del proyecto, vista previa del reporte, inventario de palmeras, capas KML |
 | `reports` | Vuelos, estado del reporte y chat |
 | `analysis` | Panel de consulta de píxel |
 | `map-viewer` | El visor: mapa, capas, medición y coordenadas |
@@ -83,7 +83,7 @@ nada que no aporte.
 - **Confirmaciones:** `app-confirmation-dialog`, nunca `window.confirm`.
 - **Íconos:** SVG en `src/assets/icons`, usados con `<app-icon name="…">`. Para uno
   nuevo, agregar el SVG y su regla `.mi-<nombre>` en `src/fonts/fonts.css`.
-- **Colores de especies:** los mismos que el reporte PDF de Telepalma (Huasaí morado,
+- **Colores de especies:** los mismos que el informe de Telepalma (Huasaí morado,
   Ungurahui azul, Aguaje dorado), definidos en `palm-inventory.ts`.
 - **Responsive:** cada pantalla funciona desde móvil hasta escritorio.
 - **Presupuesto:** cada componente tiene como máximo 8 kB de estilos (aviso del build).
@@ -120,8 +120,8 @@ Nginx; los valores por defecto están en el `Dockerfile`.
 | `GEOPORTAL_SERVER_NAME` | Nombre público del sitio | `_` (cualquiera) |
 | `GEOPORTAL_BACKEND_URL` | Backend en la red interna | `http://backend:8000` |
 | `GEOPORTAL_GEOSERVER_URL` | GeoServer en la red interna | `http://geoserver:8080` |
-| `GEOPORTAL_UPLOAD_MAX_BODY` | Tamaño máximo de una subida (KML y PDF juntos) | `55m` |
-| `GEOPORTAL_REPORT_MAX_BODY` | Tamaño máximo de un PDF | `26m` |
+| `GEOPORTAL_UPLOAD_MAX_BODY` | Tamaño máximo de una subida (KML y reporte juntos) | `32m` |
+| `GEOPORTAL_REPORT_MAX_BODY` | Tamaño máximo de un reporte | `6m` |
 
 El primero debe quedar un poco por encima de `APP_VECTOR_MAX_SIZE_MB` +
 `APP_REPORTS_MAX_SIZE_MB` del backend; el segundo, de `APP_REPORTS_MAX_SIZE_MB`.

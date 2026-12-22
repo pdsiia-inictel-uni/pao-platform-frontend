@@ -96,11 +96,6 @@
 .mi-group          { -webkit-mask-image: url(../assets/icons/group.svg); mask-image: url(../assets/icons/group.svg); }
 .mi-vpn_key        { -webkit-mask-image: url(../assets/icons/vpn_key.svg); mask-image: url(../assets/icons/vpn_key.svg); }
 .mi-edit           { -webkit-mask-image: url(../assets/icons/edit.svg); mask-image: url(../assets/icons/edit.svg); }
-.mi-eco            { -webkit-mask-image: url(../assets/icons/eco.svg); mask-image: url(../assets/icons/eco.svg); }
-.mi-whatshot       { -webkit-mask-image: url(../assets/icons/whatshot.svg); mask-image: url(../assets/icons/whatshot.svg); }
-.mi-satellite      { -webkit-mask-image: url(../assets/icons/satellite.svg); mask-image: url(../assets/icons/satellite.svg); }
-.mi-crop_free      { -webkit-mask-image: url(../assets/icons/crop_free.svg); mask-image: url(../assets/icons/crop_free.svg); }
-.mi-picture_as_pdf { -webkit-mask-image: url(../assets/icons/picture_as_pdf.svg); mask-image: url(../assets/icons/picture_as_pdf.svg); }
-.mi-open_in_new  { -webkit-mask-image: url(../assets/icons/open_in_new.svg); mask-image: url(../assets/icons/open_in_new.svg); }
+.mi-fact_check     { -webkit-mask-image: url(../assets/icons/fact_check.svg); mask-image: url(../assets/icons/fact_check.svg); }
 .mi-menu { -webkit-mask-image: url(../assets/icons/menu.svg); mask-image: url(../assets/icons/menu.svg); }
 .mi-search { -webkit-mask-image: url(../assets/icons/search.svg); mask-image: url(../assets/icons/search.svg); }

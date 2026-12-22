@@ -301,14 +301,6 @@ label.btn-icon:focus-within {
   border-bottom: 1px solid var(--border);
 }
 
-.panel-section__header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 30px;
-  margin-bottom: 8px;
-}
-
 .panel-section__title {
   margin: 0;
   font-size: var(--texto-base);
@@ -438,8 +430,6 @@ label.btn-icon:focus-within {
   border-radius: var(--radius-sm);
 }
 
-.figures--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
 .figures > div {
   padding: 8px 10px;
   background: var(--card);
@@ -458,8 +448,6 @@ label.btn-icon:focus-within {
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
-
-.figures dd.figure--alert { color: var(--danger); }
 
 ::-webkit-scrollbar {
   width: 6px;
@@ -782,7 +770,6 @@ img, video, canvas {
   border-radius: var(--radio-sm);
 }
 
-.chosen__icon--pdf { color: var(--rojo); background: var(--rojo-suave); }
 .chosen__data { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 
 .chosen__name {

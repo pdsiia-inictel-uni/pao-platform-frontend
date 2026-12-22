@@ -53,8 +53,8 @@
 
           @if (file) {
             <div class="chosen">
-              <span class="chosen__icon" [class.chosen__icon--pdf]="kind === 'report'">
-                <app-icon [name]="kind === 'layer' ? 'place' : 'picture_as_pdf'" />
+              <span class="chosen__icon">
+                <app-icon [name]="kind === 'layer' ? 'place' : 'fact_check'" />
               </span>
               <span class="chosen__data">
                 <span class="chosen__name" [title]="file.name">{{ file.name }}</span>
@@ -62,7 +62,7 @@
               </span>
               <label class="btn btn--soft btn--compact">
                 <input class="visually-hidden" type="file"
-                       [accept]="kind === 'layer' ? layerAccept : 'application/pdf,.pdf'"
+                       [accept]="kind === 'layer' ? accepted.layer : accepted.report"
                        (change)="onPicked($any(kind), $event)" />
                 {{ 'publish.change' | translate }}
               </label>
@@ -76,7 +76,7 @@
                    (dragover)="onDragOver($any(kind), $event)" (dragleave)="dragging.set(null)"
                    (drop)="onDrop($any(kind), $event)">
               <input class="visually-hidden" type="file"
-                     [accept]="kind === 'layer' ? layerAccept : 'application/pdf,.pdf'"
+                     [accept]="kind === 'layer' ? accepted.layer : accepted.report"
                      [attr.aria-labelledby]="'np-' + kind + '-label'"
                      (change)="onPicked($any(kind), $event)" />
               <span class="drop__icon"><app-icon name="upload_file" /></span>
@@ -150,11 +150,10 @@
   />
 </div>
 
-@if (preview(); as p) {
+@if (pending(); as p) {
   <app-report-preview
-    [preview]="p"
-    [pageUrl]="previewPageUrl"
-    [confirming]="confirmingPreview()"
+    [preview]="p.preview"
+    [confirming]="confirmingReport()"
     (confirm)="confirmReport()"
     (discard)="discardReport()"
   />

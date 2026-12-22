@@ -23,16 +23,11 @@ export class ReportsApi {
     return `${this.base(projectId)}/${flightId}/image-results.geojson`;
   }
 
-  /** A page of the confirmed PDF, as an image. */
-  reportPageUrl(projectId: number, flightId: number, page: number): string {
-    return `${this.base(projectId)}/${flightId}/report/pages/${page}`;
-  }
-
   getReportStatus(projectId: number, flightId: number): Observable<ReportDetail> {
     return this.http.get<ReportDetail>(`${this.base(projectId)}/${flightId}/report/status`);
   }
 
-  /** Deletes the PDF with its flight, its results and its chat. */
+  /** Deletes the report with its flight, its results and its chat. */
   deleteReport(projectId: number, flightId: number): Observable<void> {
     return this.http.delete<void>(`${this.base(projectId)}/${flightId}/report`);
   }

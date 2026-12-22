@@ -34,9 +34,9 @@ import { LayerSummary, unionExtent } from '../../../../catalog/domain/model/rast
 import { LayersApi } from '../../../../catalog/infrastructure/layers-api';
 import { ActiveProjectStore } from '../../../../projects/application/active-project.store';
 import {
+  PendingReport,
   Project,
   ProjectSummary as ProjectSummaryEntity,
-  ReportPreview as ReportPreviewEntity,
   VectorFeatureProperties,
   VectorLayer,
 } from '../../../../projects/domain/model/project.entity';
@@ -58,8 +58,7 @@ import { AnswerPoint } from '../../../../reports/domain/model/chat.entity';
 import {
   Flight,
   ImageProperties,
-  ReportDetail,
-  canUploadReport, chatReady,
+  canUploadReport, chatReady, isIndexing,
 } from '../../../../reports/domain/model/flight.entity';
 import { ReportsApi } from '../../../../reports/infrastructure/reports-api';
 import { ChatPanel } from '../../../../reports/presentation/components/chat-panel/chat-panel';
@@ -90,7 +89,7 @@ export type Tab = 'layers' | 'flights';
 
 const TABS: readonly { readonly id: Tab; readonly icon: string }[] = [
   { id: 'layers', icon: 'layers' },
-  { id: 'flights', icon: 'picture_as_pdf' },
+  { id: 'flights', icon: 'fact_check' },
 ];
 
 const FIXED_PANEL_WIDTH = 1024;
@@ -236,7 +235,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
   protected readonly activeFlight = signal<Flight | null>(null);
   protected readonly selectedImage = signal<SelectedImage | null>(null);
   protected readonly totalPoints = signal<number | null>(null);
-  protected readonly failedImages = signal(0);
   protected readonly chatOpen = signal(false);
 
   /** Flight the chat talks about. */
@@ -249,21 +247,15 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     () => this.summary()?.chat.available ?? this.flights().some((f) => chatReady(f)),
   );
 
-  /** PDF uploaded and read, waiting for the user to review and confirm it. */
-  protected readonly preview = signal<ReportPreviewEntity | null>(null);
-  protected readonly confirmingPreview = signal(false);
-  /** URL of page N of the open preview. */
-  protected readonly previewPageUrl = (page: number): string => {
-    const preview = this.preview();
-    const project = this.activeProject.project();
-    return preview && project ? this.projectsApi.previewPageUrl(project.id, preview.token, page) : '';
-  };
+  /** Report chosen and read, waiting for the user to review and confirm it. */
+  protected readonly pendingReport = signal<PendingReport | null>(null);
+  protected readonly confirmingReport = signal(false);
 
   /** What is missing to have a chat. It is shown when trying to open it without one. */
   protected readonly noChatReason = computed(
     () => this.summary()?.chat.message ?? this.translate.instant('viewer.chat-needs-report'),
   );
-  /** One PDF per project: until the flights arrive, it is not known whether it has one. */
+  /** One report per project: until the flights arrive, it is not known whether it has one. */
   protected readonly reportAllowed = computed(() => !this.loadingFlights() && canUploadReport(this.flights()));
   protected readonly projects = signal<readonly Project[]>([]);
 
@@ -797,7 +789,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     this.activeLayer.set(null);
     this.map.unmountRaster();
     this.totalPoints.set(null);
-    this.failedImages.set(0);
     this.map.unmountResults();
     this.closeFeature();
     this.vectorLayers.set([]);
@@ -950,7 +941,7 @@ export class MapViewer implements AfterViewInit, OnDestroy {
       return;
     }
     if (files.report) {
-      // The PDF is NEVER registered directly: first it is seen and confirmed.
+      // The report is NEVER registered directly: first it is seen and confirmed.
       this.previewReport(files.report);
     }
     if (!files.layer) {
@@ -1014,20 +1005,20 @@ export class MapViewer implements AfterViewInit, OnDestroy {
       });
   }
 
-  /** Uploads the PDF of the project. */
+  /** Uploads the report of the project. */
   protected onUploadReport(file: File): void {
     const problem = reportFileProblem(file);
     if (problem) {
-      this.toasts.error(this.t(problem === 'not-pdf' ? 'upload.report-must-be-pdf' : 'upload.too-large',
+      this.toasts.error(this.t(problem === 'not-json' ? 'upload.report-must-be-json' : 'upload.too-large',
                                { name: file.name, max: MAX_REPORT_MB }));
       return;
     }
     this.previewReport(file);
   }
 
-  // ── Preview of the PDF ────────────────────────────────────────────────────
+  // ── Preview of the report ────────────────────────────────────────────────────
 
-  /** Uploads the PDF to the waiting area and opens its preview. */
+  /** The server reads the report and its preview opens; nothing is registered yet. */
   private previewReport(file: File): void {
     const project = this.activeProject.project();
     if (!project) {
@@ -1035,12 +1026,12 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     }
     this.uploadingToProject.set(true);
     this.projectsApi
-      .createPreview(project.id, file)
+      .previewReport(project.id, file)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (preview) => {
           this.uploadingToProject.set(false);
-          this.preview.set(preview);
+          this.pendingReport.set({ file, preview });
         },
         error: (error: unknown) => {
           this.uploadingToProject.set(false);
@@ -1049,20 +1040,20 @@ export class MapViewer implements AfterViewInit, OnDestroy {
       });
   }
 
-  protected confirmPreview(): void {
-    const preview = this.preview();
+  protected confirmReport(): void {
+    const pending = this.pendingReport();
     const project = this.activeProject.project();
-    if (!preview || !project) {
+    if (!pending || !project) {
       return;
     }
-    this.confirmingPreview.set(true);
+    this.confirmingReport.set(true);
     this.projectsApi
-      .confirmPreview(project.id, preview.token)
+      .upload(project.id, pending.file, null)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
-          this.confirmingPreview.set(false);
-          this.preview.set(null);
+          this.confirmingReport.set(false);
+          this.pendingReport.set(null);
           result.notes.forEach((n) => this.toasts.info(n));
           this.toasts.info(this.t('viewer.report-confirmed'));
           this.tab.set('flights');
@@ -1070,35 +1061,19 @@ export class MapViewer implements AfterViewInit, OnDestroy {
           this.loadSummary();
           this.loadProjects(project.id);
           if (result.flightId !== null) {
-            this.waitForProcessing(result.flightId);
+            this.waitForIndex(result.flightId);
           }
         },
         error: (error: unknown) => {
-          this.confirmingPreview.set(false);
-          // 404: the preview expired. It is closed so the user chooses the PDF again.
-          if ((error as { status?: number })?.status === 404) {
-            this.preview.set(null);
-          }
+          this.confirmingReport.set(false);
           this.notifyRejection(error, this.t('viewer.confirm-failed'));
         },
       });
   }
 
-  protected discardPreview(): void {
-    const preview = this.preview();
-    const project = this.activeProject.project();
-    this.preview.set(null);
-    if (preview && project) {
-      // If it already expired, the server answers 404 and there is nothing else to do.
-      this.projectsApi.discardPreview(project.id, preview.token)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({ error: () => undefined });
-    }
-  }
-
-  /** Polls the status until the extraction finishes. */
-  private waitForProcessing(flightId: number, attempt = 0): void {
-    // Extracting takes seconds; indexing (embeddings on CPU), up to a minute.
+  /** Polls the status until the report is indexed. */
+  private waitForIndex(flightId: number, attempt = 0): void {
+    // It takes seconds; without a GPU, up to a minute.
     if (attempt > 90) {
       this.toasts.info(this.t('viewer.still-processing'));
       return;
@@ -1109,58 +1084,27 @@ export class MapViewer implements AfterViewInit, OnDestroy {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (detail) => {
-            const indexing = detail.status === 'READY'
-              && (detail.indexStatus === 'PENDING' || detail.indexStatus === 'INDEXING');
-            if (detail.status === 'PENDING' || detail.status === 'PROCESSING' || indexing) {
-              if (detail.status === 'READY' && attempt > 0 && !this.flights().some(
-                (f) => f.flightId === flightId && f.reportStatus === 'READY')) {
-                // Extracted: the points can already be seen while the index finishes.
-                this.loadFlights();
-              }
-              this.waitForProcessing(flightId, attempt + 1);
+            if (isIndexing(detail)) {
+              this.waitForIndex(flightId, attempt + 1);
               return;
             }
             this.loadFlights();
             this.loadSummary();
-            this.notifyWarnings(detail);
+            // What the user was waiting for: with the report indexed they can already ask.
+            if (detail.chatAvailable) {
+              this.toasts.success(this.t('viewer.chat-ready'));
+            } else if (detail.chatReason) {
+              this.toasts.warning(detail.chatReason);
+            }
           },
           error: () => this.loadFlights(),
         });
     }, 800);
   }
 
-  /** Cross validation. */
-  private notifyWarnings(detail: ReportDetail): void {
-    if (detail.status === 'FAILED') {
-      this.toasts.error(this.t(detail.errorCode === 'UNKNOWN_TEMPLATE'
-        ? 'viewer.unknown-template'
-        : 'viewer.report-failed'));
-      return;
-    }
-
-    const mismatch = (detail.warnings ?? [])
-      .find((w) => w.detail && 'pdf_flight_code' in w.detail);
-    if (mismatch) {
-      this.toasts.error(mismatch.message);
-      return;
-    }
-
-    const unreadable = (detail.warnings ?? []).filter((w) => w.code === 'UNREADABLE_FIELD').length;
-    this.toasts.info(unreadable > 0
-      ? this.t('viewer.report-processed-unreadable', { count: unreadable })
-      : this.t('viewer.report-processed'));
-    // What the user was waiting for: with the report indexed they can already ask.
-    if (detail.chatAvailable ?? true) {
-      this.toasts.success(this.t('viewer.chat-ready'));
-    } else if (detail.chatReason) {
-      this.toasts.warning(detail.chatReason);
-    }
-  }
-
   protected onFlightSelected(flight: Flight | null): void {
     this.selectedImage.set(null);
     this.totalPoints.set(null);
-    this.failedImages.set(0);
 
     if (flight === null) {
       this.activeFlight.set(null);
@@ -1186,8 +1130,7 @@ export class MapViewer implements AfterViewInit, OnDestroy {
           this.map.unmountResults();
           return;
         }
-        this.totalPoints.set(count.total);
-        this.failedImages.set(count.failed);
+        this.totalPoints.set(count);
       });
   }
 

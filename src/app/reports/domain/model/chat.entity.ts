@@ -1,14 +1,13 @@
-/** Model of the conversation about the PDF. */
+/** Model of the conversation about the report. */
 
 export type EventName = 'session' | 'sources' | 'token' | 'result' | 'done' | 'error';
 
-/** A fragment of the PDF retrieved by the semantic search and cited as [F1], [F2]… */
+/** A fragment of the report retrieved by the semantic search and cited as [F1], [F2]… */
 export interface ChatSource {
   readonly ref: string;
-  /** FLIGHT | SUMMARY | IMAGE | FILES | PAGE */
+  /** FLIGHT | SUMMARY | IMAGE */
   readonly kind: string;
   readonly title: string;
-  readonly page: number | null;
   readonly imageIndex: number | null;
   /** 1 = identical to the question. */
   readonly similarity: number;
@@ -23,9 +22,9 @@ export interface ResultEvent {
   /** `false` if the text of the model was discarded for containing foreign figures. */
   readonly verified: boolean;
   readonly fallbackReason: string | null;
-  /** `SEMANTIC`: answer with fragments of the PDF; `NO_CONTEXT`: the PDF does not cover it. */
+  /** `SEMANTIC`: answer with fragments of the report; `NO_CONTEXT`: the report does not cover it. */
   readonly sourceType: 'SEMANTIC' | 'NO_CONTEXT';
-  /** Fragments of the PDF the answer relies on. */
+  /** Fragments of the report the answer relies on. */
   readonly sources?: readonly ChatSource[];
   readonly data: unknown;
   readonly latencyMs: number;

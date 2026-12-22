@@ -33,7 +33,7 @@ server {
 
     include /etc/nginx/conf.d/security-headers.inc;
 
-    # KML and PDF uploads: the only large bodies.
+    # KML layer and flight report: the only large bodies.
     location ~ ^/api/v1/projects/[0-9]+/uploads$ {
         limit_req zone=uploads burst=3 nodelay;
         client_max_body_size ${GEOPORTAL_UPLOAD_MAX_BODY};
@@ -46,9 +46,9 @@ server {
         include /etc/nginx/conf.d/proxy-common.inc;
     }
 
-    # PDF preview.
+    # Report preview: it only reads the file, so it does not spend the upload rate.
     location ~ ^/api/v1/projects/[0-9]+/reports/previews$ {
-        limit_req zone=uploads burst=3 nodelay;
+        limit_req zone=api burst=20 nodelay;
         client_max_body_size ${GEOPORTAL_REPORT_MAX_BODY};
         proxy_pass ${GEOPORTAL_BACKEND_URL};
         include /etc/nginx/conf.d/proxy-common.inc;

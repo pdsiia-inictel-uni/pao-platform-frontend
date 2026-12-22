@@ -15,10 +15,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { Flight, canUploadReport } from '../../../../reports/domain/model/flight.entity';
+import { Flight, canUploadReport, chatReady, isIndexing } from '../../../../reports/domain/model/flight.entity';
 import { ReportsApi } from '../../../../reports/infrastructure/reports-api';
 import { ERRORS_SHOWN_BY_THE_FORM } from '../../../../identity/infrastructure/auth-api';
 import { ToastStore } from '../../../../shared/application/toast.store';
+import { formatDate } from '../../../../shared/infrastructure/i18n/formatting';
 import { ConfirmationDialog } from '../../../../shared/presentation/components/confirmation-dialog/confirmation-dialog';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import {
@@ -28,7 +29,6 @@ import {
 } from '../../../domain/model/palm-inventory';
 import { VectorLayer } from '../../../domain/model/project.entity';
 import { ProjectsApi } from '../../../infrastructure/projects-api';
-import { PdfReader } from '../pdf-reader/pdf-reader';
 import { ReportUpload } from '../report-upload/report-upload';
 
 type Attributes = Readonly<Record<string, string>>;
@@ -41,7 +41,7 @@ interface PreviewFeature {
 
 /** The file waiting for its deletion to be confirmed. */
 interface Doomed {
-  readonly kind: 'kml' | 'pdf';
+  readonly kind: 'kml' | 'report';
   readonly name: string;
   readonly request: () => Observable<void>;
 }
@@ -66,7 +66,7 @@ const PREVIEW_PAD = 10;
 /** More dots than this say nothing more at this size; they only slow the page. */
 const MAX_DOTS = 4000;
 const NEUTRAL_DOT = '#0f6f7a';
-/** While the server reads a PDF: how often to ask, and when to give up. */
+/** While the server indexes a report: how often to ask, and when to give up. */
 const POLL_MS = 3000;
 const MAX_POLLS = 60;
 
@@ -110,7 +110,7 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
 
 @Component({
   selector: 'app-project-files',
-  imports: [ConfirmationDialog, Icon, PdfReader, ReportUpload, TranslatePipe],
+  imports: [ConfirmationDialog, Icon, ReportUpload, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (loading()) {
@@ -172,21 +172,26 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
         <article class="report">
           <header class="report__head">
             <p class="name">{{ 'files.flight' | translate: { code: f.flightCode } }}</p>
-            @if (f.reportStatus === 'READY' && f.pageCount) {
-              <p class="meta">{{ 'files.pages' | translate: { count: f.pageCount } }}</p>
+            @if (f.filename) {
+              <p class="meta">{{ f.filename }}</p>
             }
             <button type="button" class="btn btn--soft delete-link report__delete" (click)="askDeleteReport(f)">
-              <app-icon name="delete" /> {{ 'files.pdf-delete' | translate }}
+              <app-icon name="delete" /> {{ 'files.report-delete' | translate }}
             </button>
           </header>
-          @if (f.reportStatus === 'READY') {
-            <app-pdf-reader [pageUrl]="pageUrlOf(f)" [total]="total(f)" />
-          } @else {
-            <p class="empty">{{ (f.reportStatus === 'FAILED' ? 'files.pdf-failed' : 'files.pdf-processing') | translate }}</p>
-          }
+          <dl class="figures">
+            @if (f.palms !== null) {
+              <div><dt>{{ 'files.palms' | translate }}</dt><dd>{{ f.palms }}</dd></div>
+            }
+            <div><dt>{{ 'flights.images' | translate }}</dt><dd>{{ f.photos }}</dd></div>
+            @if (f.capturedOn) {
+              <div><dt>{{ 'preview.captured-on' | translate }}</dt><dd>{{ date(f.capturedOn) }}</dd></div>
+            }
+          </dl>
+          <p class="empty" aria-live="polite">{{ chatKey(f) | translate }}</p>
         </article>
       } @empty {
-        <p class="empty">{{ 'files.pdf-none' | translate }}</p>
+        <p class="empty">{{ 'files.report-none' | translate }}</p>
       }
       @if (uploadAllowed()) {
         <app-report-upload [projectId]="projectId()" [again]="reports().length > 0" (registered)="onChanged()" />
@@ -195,8 +200,8 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
 
     <app-confirmation-dialog
       [open]="doomed() !== null"
-      [title]="(doomed()?.kind === 'pdf' ? 'files.pdf-delete' : 'files.kml-delete') | translate"
-      [message]="(doomed()?.kind === 'pdf' ? 'files.pdf-delete-message' : 'files.kml-delete-message')
+      [title]="(doomed()?.kind === 'report' ? 'files.report-delete' : 'files.kml-delete') | translate"
+      [message]="(doomed()?.kind === 'report' ? 'files.report-delete-message' : 'files.kml-delete-message')
                  | translate: { name: doomed()?.name }"
       [confirmText]="'projects.delete' | translate"
       [dangerous]="true"
@@ -226,11 +231,15 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
     .species b { font-weight: var(--peso-seminegrita); color: var(--ink); font-variant-numeric: tabular-nums; }
     .species__dot { display: block; width: 10px; height: 10px; }
 
-    /* ── PDF: the page as wide as the reading column allows ── */
+    /* ── Report ── */
     .report { display: flex; flex-direction: column; gap: 12px; }
     .report__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
     .report__head .meta { margin: 0; }
     .report__delete { margin-left: auto; }
+    .figures { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; }
+    .figures dt { font-size: var(--texto-xs); color: var(--muted); }
+    .figures dd { margin: 2px 0 0; font-size: var(--texto-base); font-weight: var(--peso-seminegrita); color: var(--ink);
+                  font-variant-numeric: tabular-nums; }
 
     .upload { align-self: flex-start; }
     .upload:focus-within { outline: 2px solid var(--pri); outline-offset: 2px; }
@@ -252,7 +261,7 @@ export class ProjectFiles {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly projectId = input.required<number>();
-  readonly show = input.required<'kml' | 'pdf'>();
+  readonly show = input.required<'kml' | 'report'>();
   /** «See on the map»: the page decides how the viewer opens. */
   readonly openMap = output<void>();
   /** A file was added or deleted: the counts of the project changed. */
@@ -261,7 +270,7 @@ export class ProjectFiles {
   protected readonly loading = signal(true);
   protected readonly layers = signal<readonly VectorLayer[]>([]);
   private readonly flights = signal<readonly Flight[]>([]);
-  /** A failed request is not «no PDF»: nothing is offered then. */
+  /** A failed request is not «no report»: nothing is offered then. */
   protected readonly flightsKnown = signal(false);
   protected readonly layersKnown = signal(false);
   protected readonly uploading = signal(false);
@@ -270,8 +279,8 @@ export class ProjectFiles {
   protected readonly deleting = signal(false);
   private pollTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly previews = signal<Readonly<Record<string, LayerPreview | null>>>({});
-  /** Flights with a PDF: ready to read, or still being read by the server. */
-  protected readonly reports = computed(() => this.flights().filter((f) => f.reportStatus !== null));
+  /** Flights with a report. */
+  protected readonly reports = computed(() => this.flights().filter((f) => f.reportId !== null));
 
   protected readonly uploadAllowed = computed(() => this.flightsKnown() && canUploadReport(this.flights()));
 
@@ -284,26 +293,20 @@ export class ProjectFiles {
     });
   }
 
-  /** One function per report, kept: the reader would otherwise get a new one on every check. */
-  private readonly pageUrls = new Map<number, (page: number) => string>();
-
-  protected pageUrlOf(f: Flight): (page: number) => string {
-    let url = this.pageUrls.get(f.flightId);
-    if (!url) {
-      const project = this.projectId();
-      url = (page: number) => this.reportsApi.reportPageUrl(project, f.flightId, page);
-      this.pageUrls.set(f.flightId, url);
-    }
-    return url;
+  protected date(iso: string): string {
+    return formatDate(iso, this.translate.getCurrentLang());
   }
 
-  protected total(f: Flight): number {
-    return Math.max(1, f.pageCount ?? 1);
+  protected chatKey(f: Flight): string {
+    if (chatReady(f)) {
+      return 'files.report-ready';
+    }
+    return canUploadReport([f]) ? 'files.report-failed' : 'files.report-processing';
   }
 
   protected onChanged(): void {
     clearTimeout(this.pollTimer);
-    if (this.show() === 'pdf') {
+    if (this.show() === 'report') {
       this.loadFlights(this.projectId());
     } else {
       this.loadLayers(this.projectId());
@@ -318,7 +321,7 @@ export class ProjectFiles {
 
   protected askDeleteReport(f: Flight): void {
     const project = this.projectId();
-    this.doomed.set({ kind: 'pdf', name: f.flightCode, request: () => this.reportsApi.deleteReport(project, f.flightId) });
+    this.doomed.set({ kind: 'report', name: f.flightCode, request: () => this.reportsApi.deleteReport(project, f.flightId) });
   }
 
   protected confirmDelete(): void {
@@ -329,7 +332,7 @@ export class ProjectFiles {
     this.deleting.set(true);
     doomed.request().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.toasts.success(this.translate.instant(doomed.kind === 'pdf' ? 'files.pdf-deleted' : 'files.kml-deleted'));
+        this.toasts.success(this.translate.instant(doomed.kind === 'report' ? 'files.report-deleted' : 'files.kml-deleted'));
         this.closeDeletion();
       },
       // The interceptor says why; reloading shows what is really left.
@@ -372,7 +375,7 @@ export class ProjectFiles {
       });
   }
 
-  /** Asks again while a PDF is being read, so it appears without reopening the page. */
+  /** Asks again while a report is being indexed, so its chat appears without reopening the page. */
   private loadFlights(id: number, polls = 0): void {
     this.reportsApi.getFlights(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (flights) => {
@@ -382,8 +385,7 @@ export class ProjectFiles {
         this.flights.set(flights);
         this.flightsKnown.set(true);
         this.loading.set(false);
-        const reading = flights.some((f) => f.reportStatus === 'PENDING' || f.reportStatus === 'PROCESSING');
-        if (reading && polls < MAX_POLLS) {
+        if (flights.some(isIndexing) && polls < MAX_POLLS) {
           this.pollTimer = setTimeout(() => this.loadFlights(id, polls + 1), POLL_MS);
         }
       },
@@ -391,12 +393,11 @@ export class ProjectFiles {
     });
   }
 
-  private load(id: number, show: 'kml' | 'pdf'): void {
+  private load(id: number, show: 'kml' | 'report'): void {
     this.loading.set(true);
     this.previews.set({});
-    this.pageUrls.clear();
     clearTimeout(this.pollTimer);
-    if (show === 'pdf') {
+    if (show === 'report') {
       this.flightsKnown.set(false);
       this.loadFlights(id);
       return;

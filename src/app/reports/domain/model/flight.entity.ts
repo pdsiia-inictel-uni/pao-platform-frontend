@@ -1,13 +1,7 @@
 /** Model of the reports context. */
 
-/** State of the processing of the report of a flight. */
-export type ReportStatus = 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED';
-
 /** State of the semantic indexing of the report (fragments + embeddings). */
 export type IndexStatus = 'PENDING' | 'INDEXING' | 'READY' | 'FAILED';
-
-/** State of the processing of ONE image of the flight. */
-export type ImageStatus = 'OK' | 'FAILED' | 'PENDING';
 
 export interface Flight {
   readonly flightId: number;
@@ -15,67 +9,48 @@ export interface Flight {
   readonly zone: string | null;
   readonly version: string | null;
   readonly capturedOn: string | null;
-  readonly reportStatus: ReportStatus | null;
+  /** `null` while the flight has no report. */
   readonly reportId: string | null;
-  readonly indexStatus?: IndexStatus | null;
-  /** The server decides it: report extracted AND indexed. */
-  readonly chatAvailable?: boolean;
-  readonly pageCount?: number | null;
-  /** Kind of report: «telepalma-…» (palm inventory) or «tpl-…» (aguajal results). */
-  readonly templateVersion?: string | null;
+  readonly filename: string | null;
+  readonly indexStatus: IndexStatus | null;
+  /** The server decides it: report registered AND indexed. */
+  readonly chatAvailable: boolean;
+  /** Palms of the inventory; `null` if the report did not count them. */
+  readonly palms: number | null;
+  readonly photos: number;
 }
 
-/** Is it a palm inventory? It counts palms by species and does not measure aguajal coverage. */
-export function isPalmInventory(flight: Flight | null | undefined): boolean {
-  return !!flight?.templateVersion?.startsWith('telepalma-');
-}
-
-/** Can people chat about the PDF of this flight? */
+/** Can people chat about the report of this flight? */
 export function chatReady(flight: Flight | null | undefined): boolean {
-  return !!flight && (flight.chatAvailable ?? flight.reportStatus === 'READY');
+  return !!flight?.chatAvailable;
 }
 
-/** One PDF per project: another is accepted only if the one it has could not be processed. */
+/** Is the server still preparing its chat? */
+export function isIndexing(flight: Pick<Flight, 'reportId' | 'indexStatus'>): boolean {
+  return flight.reportId !== null && flight.indexStatus !== 'READY' && flight.indexStatus !== 'FAILED';
+}
+
+/** One report per project: another is accepted only if the one it has could not be indexed. */
 export function canUploadReport(flights: readonly Flight[]): boolean {
-  return flights.every((f) => f.reportStatus === null || f.reportStatus === 'FAILED' || f.indexStatus === 'FAILED');
+  return flights.every((f) => f.reportId === null || f.indexStatus === 'FAILED');
 }
 
 /** Properties of each point of the results GeoJSON. */
 export interface ImageProperties {
   readonly image_index: number;
   readonly filename: string;
-  readonly status: ImageStatus;
-  readonly is_selected: boolean | null;
-  /** `null` when the status is not OK. Never 0: they are different things. */
-  readonly coverage_pct: number | null;
-  readonly area_m2: number | null;
-  readonly tree_count: number | null;
+  /** Palms that appear in the photo; the same one appears in several. */
+  readonly palms: number | null;
 }
 
-/** Non fatal warning recorded during the ingestion (already in the interface language). */
-export interface ReportWarning {
-  readonly code: string;
-  readonly message: string;
-  readonly detail?: Record<string, unknown>;
-}
-
-/** Detailed state of the report of a flight, with its warnings. */
+/** Detailed state of the report of a flight. */
 export interface ReportDetail {
   readonly flightId: number;
   readonly flightCode: string;
   /** `null` when the flight has no report yet. It is NOT an error. */
-  readonly status: ReportStatus | null;
-  readonly reportId?: string;
-  readonly errorCode?: string | null;
-  readonly errorMessage?: string | null;
-  readonly warnings?: readonly ReportWarning[];
-  readonly filename?: string;
-  readonly pageCount?: number;
-  readonly processedAt?: string;
-  readonly indexStatus?: IndexStatus | null;
-  readonly indexError?: string | null;
-  readonly fragmentCount?: number | null;
-  readonly chatAvailable?: boolean;
+  readonly reportId: string | null;
+  readonly indexStatus: IndexStatus | null;
+  readonly chatAvailable: boolean;
   /** What is missing to have a chat, written by the server. */
-  readonly chatReason?: string | null;
+  readonly chatReason: string | null;
 }

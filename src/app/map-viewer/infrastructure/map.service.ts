@@ -40,13 +40,6 @@ function motion(ms: number): number {
 /** Interaction event of the map. */
 type MapEvent = MapBrowserEvent<PointerEvent | KeyboardEvent | WheelEvent>;
 
-/** Count of the results layer, once downloaded. */
-export interface ResultsCount {
-  readonly total: number;
-  /** The ones that matter: the flight covered them and the processing did not measure them. */
-  readonly failed: number;
-}
-
 /** A feature of a vector layer under the cursor, and the layer it belongs to. */
 export interface VectorHit {
   readonly slug: string;
@@ -85,7 +78,7 @@ export class MapService implements OnDestroy {
 
   private readonly clicksSubject = new Subject<GeographicPoint>();
   private readonly movesSubject = new Subject<GeographicPoint>();
-  private readonly resultsLoadedSubject = new Subject<ResultsCount | null>();
+  private readonly resultsLoadedSubject = new Subject<number | null>();
 
   /** Single click on the map, in degrees. */
   readonly clicks$ = this.clicksSubject.asObservable();
@@ -220,11 +213,7 @@ export class MapService implements OnDestroy {
           maxZoom: 17,
         });
       }
-      const features = source.getFeatures();
-      this.resultsLoadedSubject.next({
-        total: features.length,
-        failed: features.filter((f) => f.get('status') === 'FAILED').length,
-      });
+      this.resultsLoadedSubject.next(source.getFeatures().length);
     });
 
     source?.once('featuresloaderror', () => this.resultsLoadedSubject.next(null));

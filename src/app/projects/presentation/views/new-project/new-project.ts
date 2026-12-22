@@ -10,7 +10,8 @@ import { ERRORS_SHOWN_BY_THE_FORM } from '../../../../identity/infrastructure/au
 import { ToastStore } from '../../../../shared/application/toast.store';
 import { ConfirmationDialog } from '../../../../shared/presentation/components/confirmation-dialog/confirmation-dialog';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
-import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/project.entity';
+import { PendingReport } from '../../../domain/model/project.entity';
+import { MAX_REPORT_MB, reportFileProblem } from '../../../domain/model/report-file';
 import { ProjectsApi } from '../../../infrastructure/projects-api';
 import { ReportPreview } from '../../components/report-preview/report-preview';
 
@@ -26,11 +27,8 @@ interface Task {
 /** The page shows every error next to its tasks: no toast repeats it. */
 const IN_PAGE = () => new HttpContext().set(ERRORS_SHOWN_BY_THE_FORM, true);
 
-/** The same caps the server applies; here only to say it before uploading. */
-const MAX_MB = 25;
-/** The palm layer that Telepalma writes. */
-const LAYER_EXTENSIONS = ['.kml'];
-const REPORT_EXTENSIONS = ['.pdf'];
+/** The same cap the server applies; here only to say it before uploading. */
+const MAX_LAYER_MB = 25;
 
 /** Publishing a project, on its own page. */
 @Component({
@@ -41,7 +39,7 @@ const REPORT_EXTENSIONS = ['.pdf'];
   styleUrl: './new-project.scss',
 })
 export class NewProject {
-  protected readonly layerAccept = LAYER_EXTENSIONS.join(',');
+  protected readonly accepted = { layer: '.kml', report: 'application/json,.json' };
 
   private readonly api = inject(ProjectsApi);
   private readonly toasts = inject(ToastStore);
@@ -72,18 +70,12 @@ export class NewProject {
   protected readonly failure = signal<string | null>(null);
   /** The confirmation window, open between «Publish» and the first request. */
   protected readonly confirming = signal(false);
-  protected readonly preview = signal<ReportPreviewEntity | null>(null);
-  protected readonly confirmingPreview = signal(false);
+  protected readonly pending = signal<PendingReport | null>(null);
+  protected readonly confirmingReport = signal(false);
   private projectId: number | null = null;
 
   /** Once the tasks started, the form is no longer edited: it shows what happens. */
   protected readonly started = computed(() => this.tasks().length > 0);
-
-  protected readonly previewPageUrl = (page: number): string => {
-    const preview = this.preview();
-    return preview && this.projectId !== null
-      ? this.api.previewPageUrl(this.projectId, preview.token, page) : '';
-  };
 
   constructor() {
     queueMicrotask(() => this.nameField()?.nativeElement.focus());
@@ -120,14 +112,13 @@ export class NewProject {
 
   private accept(kind: 'layer' | 'report', file: File): void {
     const error = kind === 'layer' ? this.layerError : this.reportError;
-    const extensions = kind === 'layer' ? LAYER_EXTENSIONS : REPORT_EXTENSIONS;
-    const name = file.name.toLowerCase();
-    if (!extensions.some((ext) => name.endsWith(ext))) {
+    const max = kind === 'layer' ? MAX_LAYER_MB : MAX_REPORT_MB;
+    if (kind === 'layer' ? !file.name.toLowerCase().endsWith('.kml') : reportFileProblem(file) === 'not-json') {
       error.set(this.t(kind === 'layer' ? 'publish.wrong-layer' : 'publish.wrong-report'));
       return;
     }
-    if (file.size > MAX_MB * 1024 * 1024) {
-      error.set(this.t('publish.too-big', { size: this.size(file), max: MAX_MB }));
+    if (file.size > max * 1024 * 1024) {
+      error.set(this.t('publish.too-big', { size: this.size(file), max }));
       return;
     }
     error.set(null);
@@ -211,7 +202,7 @@ export class NewProject {
     });
   }
 
-  /** The PDF goes to the waiting area and its preview opens: the user decides. */
+  /** The server reads the report and its preview opens: the user decides. */
   private openReport(): void {
     const file = this.report();
     if (!file || this.projectId === null) {
@@ -219,28 +210,28 @@ export class NewProject {
       this.runNext();
       return;
     }
-    this.api.createPreview(this.projectId, file, IN_PAGE()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (preview) => this.preview.set(preview),
+    this.api.previewReport(this.projectId, file, IN_PAGE()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (preview) => this.pending.set({ file, preview }),
       error: (error: unknown) => this.fail('report', error),
     });
   }
 
   protected confirmReport(): void {
-    const preview = this.preview();
-    if (!preview || this.projectId === null) {
+    const pending = this.pending();
+    if (!pending || this.projectId === null) {
       return;
     }
-    this.confirmingPreview.set(true);
-    this.api.confirmPreview(this.projectId, preview.token, IN_PAGE()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.confirmingReport.set(true);
+    this.api.upload(this.projectId, pending.file, null, IN_PAGE()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.confirmingPreview.set(false);
-        this.preview.set(null);
+        this.confirmingReport.set(false);
+        this.pending.set(null);
         this.mark('report', 'done');
         this.runNext();
       },
       error: (error: unknown) => {
-        this.confirmingPreview.set(false);
-        this.preview.set(null);
+        this.confirmingReport.set(false);
+        this.pending.set(null);
         this.fail('report', error);
       },
     });
@@ -248,12 +239,7 @@ export class NewProject {
 
   /** Not the report that was wanted: the project goes on without it. */
   protected discardReport(): void {
-    const preview = this.preview();
-    this.preview.set(null);
-    if (preview && this.projectId !== null) {
-      this.api.discardPreview(this.projectId, preview.token)
-        .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ error: () => undefined });
-    }
+    this.pending.set(null);
     this.mark('report', 'skipped');
     this.runNext();
   }

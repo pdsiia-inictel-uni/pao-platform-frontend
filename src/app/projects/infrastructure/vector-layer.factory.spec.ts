@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { LEGEND } from '../../reports/infrastructure/results-layer.factory';
+import { PHOTO_COLOR } from '../../reports/infrastructure/results-layer.factory';
 import { VECTOR_PALETTE, palmRadiusPx, vectorColor } from './vector-layer.factory';
 
 /** The colour of a KML layer identifies it in the list AND on the map. */
 describe('colour of the vector layers', () => {
 
-  it('never uses the colours of a failed or pending image', () => {
-    expect(VECTOR_PALETTE).not.toContain(LEGEND.failed);
-    expect(VECTOR_PALETTE).not.toContain(LEGEND.pending);
+  it('never uses the colour of the photos', () => {
+    expect(VECTOR_PALETTE).not.toContain(PHOTO_COLOR);
   });
 
   it('depends only on the slug: the same layer keeps its colour', () => {
