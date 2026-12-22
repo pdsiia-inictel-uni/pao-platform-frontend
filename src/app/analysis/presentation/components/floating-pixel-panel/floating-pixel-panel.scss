@@ -158,46 +158,6 @@
   color: var(--muted);
 }
 
-/* Vegetation index */
-
-.index {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  margin: 10px 12px;
-}
-
-.index__color {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
-}
-
-.index__data {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.index__value {
-  font-variant-numeric: tabular-nums;
-  font-size: var(--texto-xl);
-  font-weight: var(--peso-negrita);
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-
-.index__note {
-  font-size: var(--texto-xs);
-  line-height: 1.35;
-  color: var(--muted);
-
-  em { font-style: normal; color: var(--subtle); }
-}
-
 /* ── Bands ─────────────────────────────────────────────────────────────── */
 
 .bands {

@@ -83,35 +83,6 @@
         </div>
       </div>
 
-    } @else if (indexValue() !== null) {
-
-      <!-- ── Vegetation index: the data IS the number, not the colour ── -->
-      <div class="index">
-        <div
-          class="index__color"
-          [style.background-color]="indexColor()"
-          role="img"
-          [attr.aria-label]="'pixel.index.color' | translate"
-        ></div>
-        <div class="index__data">
-          <span class="index__value">{{ formattedValue(indexValue()!) }}</span>
-          @if (indexOutOfRange()) {
-            <span class="index__note">{{ 'pixel.index.out-of-range' | translate }}</span>
-          } @else {
-            <span class="index__note">{{ indexInterpretation() | translate }} <em>({{ 'pixel.index.indicative' | translate }})</em></span>
-          }
-        </div>
-        <button
-          type="button"
-          class="action"
-          [title]="'pixel.copy.sample' | translate"
-          [attr.aria-label]="'pixel.copy.sample' | translate"
-          (click)="copy()"
-        >
-          <app-icon name="content_copy" />
-        </button>
-      </div>
-
     } @else {
 
       <!-- ── Resulting colour ── -->

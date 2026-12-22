@@ -49,24 +49,21 @@
         @switch (tab()) {
           @case ('layers') {
             <app-layer-selector
-              [layers]="layers()"
               [loading]="loadingLayers()"
-              [activeSlug]="activeLayer()?.slug ?? null"
-              [opacity]="rasterOpacity()"
-              (opacityChange)="onRasterOpacity($event)"
               [vectorLayers]="vectorLayers()"
               [visibleVectors]="visibleVectors()"
               [vectorSpecies]="vectorSpecies()"
               [hiddenSpecies]="hiddenSpecies()"
-              (select)="onLayerSelected($event)"
               (toggleVector)="onToggleVector($event)"
               (toggleSpecies)="onToggleSpecies($event)"
               (resetPalms)="onResetPalms($event)"
             />
-            @if (editable()) {
+            @if (editable() && (reportAllowed() || vectorLayers().length === 0)) {
               <app-project-upload
                 [uploading]="uploadingToProject()"
                 [open]="uploadOpen()"
+                [reportAllowed]="reportAllowed()"
+                [kmlAllowed]="vectorLayers().length === 0"
                 (upload)="onUploadToProject($event)"
               />
             }
@@ -78,20 +75,11 @@
               [activeFlightId]="activeFlight()?.flightId ?? null"
               [totalPoints]="totalPoints()"
               [failed]="failedImages()"
-              [uploading]="uploadingReport()"
+              [busy]="uploadingToProject()"
               [editable]="editable()"
               (select)="onFlightSelected($event)"
               (uploadReport)="onUploadReport($event)"
             />
-            @if (activeFlight()) {
-              <app-consistency-panel
-                [validation]="validation()"
-                [layers]="layers()"
-                [linking]="linkingLayer()"
-                [editable]="editable()"
-                (link)="onLinkLayer($event)"
-              />
-            }
           }
         }
       </div>
@@ -100,7 +88,6 @@
         <app-report-preview
           [preview]="p"
           [pageUrl]="previewPageUrl"
-          [expectedFlight]="expectedPreviewFlight()"
           [confirming]="confirmingPreview()"
           (confirm)="confirmPreview()"
           (discard)="discardPreview()"
@@ -148,7 +135,6 @@
         [sample]="reading.sample"
         [state]="reading.state"
         [layerTitle]="reading.layerTitle"
-        [representation]="activeLayer()?.representation"
         [pinned]="false"
         [allowsTracking]="true"
         [tracking]="tracking()"
@@ -164,7 +150,6 @@
         [sample]="pinned.sample"
         [state]="pinned.state"
         [layerTitle]="pinned.layerTitle"
-        [representation]="activeLayer()?.representation"
         [pinned]="true"
         [allowsTracking]="false"
         (closed)="closePinned(pinned.id)"
@@ -287,12 +272,12 @@
         } @else {
           <button type="button" class="chat-fab" [class.chat-fab--locked]="!hasReports()"
                   [attr.aria-disabled]="!hasReports()"
+                  [attr.aria-label]="(hasReports() ? 'viewer.ask' : 'viewer.chat-unavailable') | translate"
                   [title]="hasReports() ? ('viewer.chat-title' | translate) : noChatReason()"
                   (click)="tryOpenChat()">
-            <app-icon [name]="hasReports() ? 'forum' : 'lock'" />
-            <span>{{ (hasReports() ? 'viewer.ask' : 'viewer.chat-unavailable') | translate }}</span>
-            @if (hasReports()) {
-              <span class="chat-fab__dot" aria-hidden="true"></span>
+            <img class="chat-fab__robot" src="assets/img/chat-assistant.png" alt="" width="216" height="256" />
+            @if (!hasReports()) {
+              <span class="chat-fab__lock" aria-hidden="true"><app-icon name="lock" /></span>
             }
           </button>
         }

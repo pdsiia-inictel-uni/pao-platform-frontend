@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { Flight, chatReady } from './flight.entity';
+import { Flight, chatReady, isPalmInventory } from './flight.entity';
 
 const FLIGHT: Flight = {
   flightId: 1,
@@ -22,5 +22,15 @@ describe('availability of the chat about the PDF', () => {
   it('without report or without flight there is no chat', () => {
     expect(chatReady({ ...FLIGHT, reportStatus: null })).toBe(false);
     expect(chatReady(null)).toBe(false);
+  });
+});
+
+describe('kind of report', () => {
+
+  it('tells the palm inventory apart from the aguajal results', () => {
+    expect(isPalmInventory({ ...FLIGHT, templateVersion: 'telepalma-1' })).toBe(true);
+    expect(isPalmInventory({ ...FLIGHT, templateVersion: 'tpl-0123456789abcdef' })).toBe(false);
+    expect(isPalmInventory(FLIGHT)).toBe(false);
+    expect(isPalmInventory(null)).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-# Frontend — Geoportal de Aguajales (INICTEL-UNI)
+# Frontend - Geoportal de Aguajales (INICTEL-UNI)
 
 Documentación oficial del frontend. Para la API, ver `../backend/CLAUDE.md`.
 
@@ -6,9 +6,10 @@ Documentación oficial del frontend. Para la API, ver `../backend/CLAUDE.md`.
 
 Aplicación web del geoportal, con dos partes:
 
-- **Pública:** portada y visor de mapas de los proyectos publicados. Muestra capas
-  raster, el inventario de palmeras de Telepalma (KML), el reporte PDF de cada vuelo y
-  un chat sobre ese reporte.
+- **Pública:** portada y visor de mapas de los proyectos publicados. Muestra
+  el inventario de palmeras de Telepalma (KML), el reporte PDF de cada vuelo y
+  un chat sobre ese reporte. Cada proyecto tiene una sola capa KML y un solo PDF
+  (no se aceptan GeoTIFF ni KMZ); en su ficha se eliminan y se suben de nuevo.
 - **Privada:** los publicadores crean y publican sus proyectos (KML y PDF); el
   administrador gestiona todos los proyectos y las cuentas.
 
@@ -36,7 +37,7 @@ Cada contexto vive en `src/app/<contexto>/` y se divide en capas:
 | `identity` | Ingreso, cuenta, usuarios (administrador), sesión y guards de rutas |
 | `catalog` | Portada y ficha de las capas curadas |
 | `projects` | Lista de proyectos, formulario de publicación, página del proyecto, lector de PDF, inventario de palmeras, capas KML |
-| `reports` | Vuelos, estado del reporte, consistencia y chat |
+| `reports` | Vuelos, estado del reporte y chat |
 | `analysis` | Panel de consulta de píxel |
 | `map-viewer` | El visor: mapa, capas, medición y coordenadas |
 
@@ -119,11 +120,11 @@ Nginx; los valores por defecto están en el `Dockerfile`.
 | `GEOPORTAL_SERVER_NAME` | Nombre público del sitio | `_` (cualquiera) |
 | `GEOPORTAL_BACKEND_URL` | Backend en la red interna | `http://backend:8000` |
 | `GEOPORTAL_GEOSERVER_URL` | GeoServer en la red interna | `http://geoserver:8080` |
-| `GEOPORTAL_UPLOAD_MAX_BODY` | Tamaño máximo de una capa | `205m` |
+| `GEOPORTAL_UPLOAD_MAX_BODY` | Tamaño máximo de una subida (KML y PDF juntos) | `55m` |
 | `GEOPORTAL_REPORT_MAX_BODY` | Tamaño máximo de un PDF | `26m` |
 
-Los dos límites deben quedar un poco por encima de `APP_UPLOAD_MAX_SIZE_MB` y
-`APP_REPORTS_MAX_SIZE_MB` del backend.
+El primero debe quedar un poco por encima de `APP_VECTOR_MAX_SIZE_MB` +
+`APP_REPORTS_MAX_SIZE_MB` del backend; el segundo, de `APP_REPORTS_MAX_SIZE_MB`.
 
 ## 8. Desarrollo local
 
@@ -177,7 +178,7 @@ Archivos en `deploy/`:
 ## 11. Pruebas y calidad
 
 ```powershell
-npx ng test --watch=false      # 76 pruebas (Vitest)
+npx ng test --watch=false      # 83 pruebas (Vitest)
 npm run build:prod             # build de producción + verificación de CSP
 npm audit --omit=dev           # vulnerabilidades
 ```

@@ -1,33 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { ProductType } from '../../../../catalog/domain/model/raster-layer.entity';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
-import { PRODUCT_ICONS } from '../layer-selector/layer-selector';
 
-/** Which files an upload carries, and what the layer represents. */
+/** Which files an upload carries. */
 export interface UploadFiles {
   readonly report: File | null;
   readonly layer: File | null;
-  readonly type: ProductType;
 }
 
-/** The four products that reach the geoportal. */
-const TYPES: readonly { readonly type: ProductType; readonly pattern: RegExp }[] = [
-  { type: 'ORTHOMOSAIC', pattern: /orto|ortho|mosaic|rgb|dron|drone/i },
-  { type: 'VEGETATION_INDEX', pattern: /ndvi|ndre|gndvi|savi|evi|[ií]ndice|index|vegeta/i },
-  { type: 'HEATMAP', pattern: /heat|calor|densidad|density|cobertura|coverage/i },
-  { type: 'SATELLITE_IMAGE', pattern: /sentinel|landsat|planet|sat[eé]l|spot|rapideye/i },
-];
+/** The same cap the server applies to both; here only to warn before uploading. */
+const MAX_MB = 25;
 
-/** The same caps the server applies; here only to warn before uploading. */
-const MAX_LAYER_MB = 200;
-const MAX_REPORT_MB = 25;
-/** A vector KML is text: 25 MB are already hundreds of thousands of vertices. */
-const MAX_VECTOR_MB = 25;
-const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz', '.kml'];
-
-/** Upload of files to the open project: the PDF report, a layer, or both. */
+/** Upload of files to the open project: its PDF report and its KML layer. */
 @Component({
   selector: 'app-project-upload',
   imports: [Icon, TranslatePipe],
@@ -42,6 +27,7 @@ const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz', '.kml'];
       <p class="panel-text">{{ 'upload.intro' | translate }}</p>
 
       <ul class="files">
+        @if (reportAllowed()) {
         <li class="file" [class.file--chosen]="!!report()">
           <app-icon class="file__icon" [name]="report() ? 'check_circle' : 'upload_file'" />
           <span class="file__text">
@@ -62,7 +48,9 @@ const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz', '.kml'];
             </label>
           }
         </li>
+        }
 
+        @if (kmlAllowed()) {
         <li class="file" [class.file--chosen]="!!layer()">
           <app-icon class="file__icon" [name]="layer() ? 'check_circle' : 'layers'" />
           <span class="file__text">
@@ -72,48 +60,19 @@ const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz', '.kml'];
             </span>
           </span>
           @if (layer()) {
-            <button type="button" class="btn-icon" [disabled]="uploading()" (click)="removeLayer()">
+            <button type="button" class="btn-icon" [disabled]="uploading()" (click)="layer.set(null)">
               <app-icon name="close" [label]="'upload.remove-layer' | translate" />
             </button>
           } @else {
             <label class="btn btn--soft btn--compact">
               {{ 'upload.choose' | translate }}
-              <input class="visually-hidden" type="file" accept=".kmz,.kml,.tif,.tiff"
+              <input class="visually-hidden" type="file" accept=".kml"
                      [disabled]="uploading()" (change)="choose('layer', $event)" />
             </label>
           }
         </li>
+        }
       </ul>
-
-      <!-- ── What the layer is. Only when there is one: without a file there is nothing to type. ── -->
-      @if (vector()) {
-        <p class="vector-note">
-          <app-icon name="info" />
-          {{ 'upload.vector-note' | translate }}
-        </p>
-      } @else if (layer()) {
-        <fieldset class="types">
-          <legend class="types__title">{{ 'upload.what-is-it' | translate }}</legend>
-          @for (option of types; track option.type) {
-            <label class="type" [class.type--chosen]="type() === option.type">
-              <input type="radio" name="layer-type" class="visually-hidden"
-                     [value]="option.type" [checked]="type() === option.type"
-                     [disabled]="uploading()" (change)="chooseType(option.type)" />
-              <app-icon class="type__icon" [name]="icons[option.type]" />
-              <span class="type__text">
-                <span class="type__label">{{ 'product-types.' + option.type + '.label' | translate }}</span>
-                <span class="type__hint">{{ 'product-types.' + option.type + '.hint' | translate }}</span>
-              </span>
-            </label>
-          }
-          @if (suggested()) {
-            <p class="types__suggestion">
-              <app-icon name="info" />
-              {{ 'upload.suggested' | translate }}
-            </p>
-          }
-        </fieldset>
-      }
 
       @if (error(); as message) {
         <p class="error" role="alert">
@@ -201,94 +160,6 @@ const LAYER_EXTENSIONS = ['.tif', '.tiff', '.kmz', '.kml'];
 
     .file--chosen .file__name { color: var(--ink-secondary); }
 
-    /* ── Layer type ── */
-    .types {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin: 0 0 12px;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--bg-alt);
-    }
-
-    .types__title {
-      padding: 0 0 4px;
-      font-size: var(--texto-xs);
-      font-weight: var(--peso-seminegrita);
-      color: var(--ink-secondary);
-    }
-
-    .type {
-      display: grid;
-      grid-template-columns: 20px minmax(0, 1fr);
-      align-items: start;
-      gap: 10px;
-      padding: 7px 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: border-color var(--transition), background var(--transition);
-    }
-
-    .type:hover { border-color: var(--pri); }
-
-    .type:focus-within {
-      outline: 2px solid var(--pri);
-      outline-offset: 1px;
-    }
-
-    .type--chosen {
-      background: var(--pri-bg);
-      border-color: var(--pri);
-    }
-
-    .type__icon { margin-top: 1px; font-size: 18px; color: var(--muted); }
-    .type--chosen .type__icon { color: var(--pri); }
-
-    .type__text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-
-    .type__label {
-      font-size: var(--texto-sm);
-      font-weight: var(--peso-seminegrita);
-      color: var(--ink);
-    }
-
-    .type__hint {
-      font-size: var(--texto-xs);
-      line-height: 1.35;
-      color: var(--muted);
-    }
-
-    .types__suggestion {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 2px 0 0;
-      font-size: var(--texto-xs);
-      color: var(--muted);
-    }
-
-    .types__suggestion app-icon { font-size: 14px; color: var(--pri); }
-
-    .vector-note {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      margin: 0 0 12px;
-      padding: 8px 10px;
-      font-size: var(--texto-xs);
-      line-height: 1.45;
-      color: var(--ink-secondary);
-      background: var(--bg-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-    }
-
-    .vector-note app-icon { flex-shrink: 0; margin-top: 1px; font-size: 16px; color: var(--pri); }
-
     .error {
       display: flex;
       align-items: flex-start;
@@ -312,22 +183,15 @@ export class ProjectUpload {
   /** Open from the start: the viewer opens it when the project has nothing yet. */
   readonly open = input(false);
 
-  readonly upload = output<UploadFiles>();
+  /** One PDF and one KML per project: what it already has is no longer offered. */
+  readonly reportAllowed = input(true);
+  readonly kmlAllowed = input(true);
 
-  protected readonly types = TYPES;
-  protected readonly icons = PRODUCT_ICONS;
+  readonly upload = output<UploadFiles>();
 
   protected readonly report = signal<File | null>(null);
   protected readonly layer = signal<File | null>(null);
-  protected readonly type = signal<ProductType>('ORTHOMOSAIC');
   protected readonly error = signal<string | null>(null);
-
-  /** The file name proposed the type and the user has not touched it yet. */
-  private readonly typeSuggested = signal(false);
-  protected readonly suggested = computed(() => this.typeSuggested() && this.layer() !== null);
-
-  /** The chosen layer is a vector KML: it has no type to ask. */
-  protected readonly vector = computed(() => this.layer()?.name.toLowerCase().endsWith('.kml') ?? false);
 
   protected choose(which: 'report' | 'layer', event: Event): void {
     const field = event.target as HTMLInputElement;
@@ -344,48 +208,21 @@ export class ProjectUpload {
       return;
     }
     this.layer.set(file);
-    if (file) {
-      this.suggestType(file.name);
-    }
-  }
-
-  protected chooseType(type: ProductType): void {
-    this.type.set(type);
-    this.typeSuggested.set(false);
   }
 
   private reject(which: 'report' | 'layer', file: File): boolean {
     const name = file.name.toLowerCase();
-    const maxMb = which === 'report' ? MAX_REPORT_MB
-      : name.endsWith('.kml') ? MAX_VECTOR_MB : MAX_LAYER_MB;
-    if (file.size > maxMb * 1024 * 1024) {
-      this.error.set(this.translate.instant('upload.too-large', { name: file.name, max: maxMb }));
+    if (file.size > MAX_MB * 1024 * 1024) {
+      this.error.set(this.translate.instant('upload.too-large', { name: file.name, max: MAX_MB }));
       return true;
     }
-    const accepted = which === 'report'
-      ? name.endsWith('.pdf')
-      : LAYER_EXTENSIONS.some((extension) => name.endsWith(extension));
-
+    const accepted = name.endsWith(which === 'report' ? '.pdf' : '.kml');
     if (!accepted) {
-      this.error.set(which === 'report'
-        ? this.translate.instant('upload.report-must-be-pdf')
-        : this.translate.instant('upload.layer-format', { extensions: LAYER_EXTENSIONS.join(', ') }));
+      this.error.set(this.translate.instant(
+        which === 'report' ? 'upload.report-must-be-pdf' : 'upload.layer-format'));
       return true;
     }
     return false;
-  }
-
-  /** «NDVI_parinari_v4.tif» → vegetation index. Only a suggestion. */
-  private suggestType(name: string): void {
-    const found = TYPES.find((option) => option.pattern.test(name));
-    this.type.set(found?.type ?? 'ORTHOMOSAIC');
-    this.typeSuggested.set(found !== undefined);
-  }
-
-  protected removeLayer(): void {
-    this.layer.set(null);
-    this.typeSuggested.set(false);
-    this.type.set('ORTHOMOSAIC');
   }
 
   protected send(): void {
@@ -394,9 +231,9 @@ export class ProjectUpload {
     if (!report && !layer) {
       return;
     }
-    this.upload.emit({ report, layer, type: this.type() });
+    this.upload.emit({ report, layer });
     this.report.set(null);
-    this.removeLayer();
+    this.layer.set(null);
     this.error.set(null);
   }
 }

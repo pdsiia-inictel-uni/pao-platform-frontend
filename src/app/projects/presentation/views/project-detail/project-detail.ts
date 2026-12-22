@@ -79,12 +79,12 @@ type Window = 'edit' | 'publish' | 'unpublish' | 'delete' | null;
 
           <section class="setting setting--wide" aria-labelledby="kml-title">
             <h2 id="kml-title" class="setting__title">{{ 'files.kml-title' | translate }}</h2>
-            <app-project-files [projectId]="p.id" show="kml" (openMap)="openInViewer(p)" />
+            <app-project-files [projectId]="p.id" show="kml" (changed)="load()" (openMap)="openInViewer(p)" />
           </section>
 
           <section class="setting setting--wide" aria-labelledby="pdf-title">
             <h2 id="pdf-title" class="setting__title">{{ 'files.pdf-title' | translate }}</h2>
-            <app-project-files [projectId]="p.id" show="pdf" />
+            <app-project-files [projectId]="p.id" show="pdf" (changed)="load()" />
           </section>
         </div>
 
@@ -145,7 +145,7 @@ type Window = 'edit' | 'publish' | 'unpublish' | 'delete' | null;
           (cancel)="close()"
         >
           <ul class="consequence-list">
-            <li>{{ 'manage.consequence-layers' | translate: { count: p.layers + p.vectorLayers } }}</li>
+            <li>{{ 'manage.consequence-layers' | translate: { count: p.vectorLayers } }}</li>
             <li>{{ 'manage.consequence-flights' | translate: { flights: p.flights, reports: p.withReport } }}</li>
             <li>{{ 'manage.consequence-chat' | translate }}</li>
           </ul>
@@ -234,7 +234,7 @@ export class ProjectDetail {
     this.load();
   }
 
-  private load(): void {
+  protected load(): void {
     this.api.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (list) => {
         this.projects.set(list);

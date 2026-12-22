@@ -35,7 +35,6 @@ import { LayersApi } from '../../../../catalog/infrastructure/layers-api';
 import { ActiveProjectStore } from '../../../../projects/application/active-project.store';
 import {
   Project,
-  ProjectLayer,
   ProjectSummary as ProjectSummaryEntity,
   ReportPreview as ReportPreviewEntity,
   VectorFeatureProperties,
@@ -48,6 +47,7 @@ import {
   ProjectUpload,
   UploadFiles,
 } from '../../../../projects/presentation/components/project-upload/project-upload';
+import { MAX_REPORT_MB, reportFileProblem } from '../../../../projects/domain/model/report-file';
 import { ReportPreview } from '../../../../projects/presentation/components/report-preview/report-preview';
 import {
   SpeciesCount,
@@ -59,12 +59,10 @@ import {
   Flight,
   ImageProperties,
   ReportDetail,
-  Validation,
-  chatReady,
+  canUploadReport, chatReady,
 } from '../../../../reports/domain/model/flight.entity';
 import { ReportsApi } from '../../../../reports/infrastructure/reports-api';
 import { ChatPanel } from '../../../../reports/presentation/components/chat-panel/chat-panel';
-import { ConsistencyPanel } from '../../../../reports/presentation/components/consistency-panel/consistency-panel';
 import { FlightSelector } from '../../../../reports/presentation/components/flight-selector/flight-selector';
 import { ImagePanel } from '../../../../reports/presentation/components/image-panel/image-panel';
 import { SessionStore } from '../../../../identity/application/session.store';
@@ -161,7 +159,6 @@ interface Reading {
     FlightSelector,
     ImagePanel,
     ChatPanel,
-    ConsistencyPanel,
     ProjectPanel,
     LayerSelector,
     ProjectUpload,
@@ -229,7 +226,7 @@ export class MapViewer implements AfterViewInit, OnDestroy {
   protected readonly tab = signal<Tab>('layers');
 
   protected readonly tabCount = computed<Record<Tab, number | null>>(() => ({
-    layers: this.layers().length + this.vectorLayers().length,
+    layers: this.vectorLayers().length,
     flights: this.flights().length,
   }));
 
@@ -247,9 +244,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
 
   /** Card of the project: where it is, what it has and whether there is a chat. */
   protected readonly summary = signal<ProjectSummaryEntity | null>(null);
-  /** Opacity of the visible raster, 0–1: lowered to compare it with the satellite or the palms. */
-  protected readonly rasterOpacity = signal(1);
-
   /** Is there anything to ask about? */
   protected readonly hasReports = computed(
     () => this.summary()?.chat.available ?? this.flights().some((f) => chatReady(f)),
@@ -258,9 +252,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
   /** PDF uploaded and read, waiting for the user to review and confirm it. */
   protected readonly preview = signal<ReportPreviewEntity | null>(null);
   protected readonly confirmingPreview = signal(false);
-  /** Flight from which replacing the report was asked (to warn if the PDF is of another). */
-  protected readonly expectedPreviewFlight = signal<string | null>(null);
-
   /** URL of page N of the open preview. */
   protected readonly previewPageUrl = (page: number): string => {
     const preview = this.preview();
@@ -272,12 +263,10 @@ export class MapViewer implements AfterViewInit, OnDestroy {
   protected readonly noChatReason = computed(
     () => this.summary()?.chat.message ?? this.translate.instant('viewer.chat-needs-report'),
   );
-  protected readonly uploadingReport = signal<number | null>(null);
-  protected readonly validation = signal<Validation | null>(null);
+  /** One PDF per project: until the flights arrive, it is not known whether it has one. */
+  protected readonly reportAllowed = computed(() => !this.loadingFlights() && canUploadReport(this.flights()));
   protected readonly projects = signal<readonly Project[]>([]);
 
-  /** Layers of the open project, brought from the SERVER. */
-  protected readonly layers = signal<readonly ProjectLayer[]>([]);
   protected readonly loadingLayers = signal(false);
 
   /** Vector layers (KML) of the open project, and which ones are on the map. */
@@ -290,7 +279,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
   protected readonly hiddenSpecies = signal<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
   protected readonly loadingProjects = signal(true);
   protected readonly uploadingToProject = signal(false);
-  protected readonly linkingLayer = signal<string | null>(null);
 
   private measurement: MeasurementTool | null = null;
   private lastCursorReading = 0;
@@ -721,33 +709,11 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     });
   }
 
-  /** Mounts a layer of the project. */
-  protected onLayerSelected(layer: ProjectLayer | null): void {
-    if (layer === null) {
-      this.deactivateLayer();
-      return;
-    }
-    this.activateLayer(layer);
-  }
-
   private activateLayer(layer: LayerSummary): void {
     this.activeLayer.set(layer);
     this.activeReading.set(null);
     this.map.mountRaster(layer);
-    this.map.setRasterOpacity(this.rasterOpacity());
     this.map.fit(layer);
-  }
-
-  protected onRasterOpacity(opacity: number): void {
-    this.rasterOpacity.set(opacity);
-    this.map.setRasterOpacity(opacity);
-  }
-
-  private deactivateLayer(): void {
-    this.activeLayer.set(null);
-    this.activeReading.set(null);
-    this.map.unmountRaster();
-    void this.router.navigate(['/viewer']);
   }
 
   // ── Projects ──────────────────────────────────────────────────────────────
@@ -802,13 +768,12 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     this.clearProjectView();
     this.activeProject.activate(project);
     // An empty project only allows one thing: uploading files to it.
-    const empty = project.canEdit && project.flights === 0 && project.layers === 0 && !project.vectorLayers;
+    const empty = project.canEdit && project.flights === 0 && !project.vectorLayers;
     this.uploadOpen.set(empty);
     this.tab.set('layers');
     this.loadedProjectId = project.id;
     this.framePending = { summary: true, vectors: true };
     this.loadFlights();
-    this.loadLayers();
     this.loadVectorLayers();
     this.loadSummary();
   }
@@ -828,11 +793,8 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     this.chatFlight.set(null);
     this.chatOpen.set(false);
     this.selectedImage.set(null);
-    this.validation.set(null);
     this.flights.set([]);
-    this.layers.set([]);
     this.activeLayer.set(null);
-    this.rasterOpacity.set(1);
     this.map.unmountRaster();
     this.totalPoints.set(null);
     this.failedImages.set(0);
@@ -845,28 +807,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     this.map.unmountVectors();
   }
 
-  /** Layers of the open project. */
-  private loadLayers(): void {
-    if (this.projectId() === 0) {
-      this.layers.set([]);
-      return;
-    }
-    this.loadingLayers.set(true);
-    this.projectsApi
-      .getLayers(this.projectId())
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (list) => {
-          this.layers.set(list);
-          this.loadingLayers.set(false);
-        },
-        error: () => {
-          this.layers.set([]);
-          this.loadingLayers.set(false);
-        },
-      });
-  }
-
   /** Vector layers (KML) of the open project. */
   private loadVectorLayers(show?: string): void {
     const projectId = this.projectId();
@@ -874,12 +814,14 @@ export class MapViewer implements AfterViewInit, OnDestroy {
       this.vectorLayers.set([]);
       return;
     }
+    this.loadingLayers.set(this.vectorLayers().length === 0);
     this.projectsApi
       .getVectorLayers(projectId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (list) => {
           this.vectorLayers.set(list);
+          this.loadingLayers.set(false);
           const alive = new Set(list.map((v) => v.slug));
           for (const slug of this.visibleVectors()) {
             if (!alive.has(slug)) {
@@ -894,6 +836,7 @@ export class MapViewer implements AfterViewInit, OnDestroy {
         },
         error: () => {
           this.vectorLayers.set([]);
+          this.loadingLayers.set(false);
           this.frameWhenReady('vectors');
         },
       });
@@ -980,7 +923,7 @@ export class MapViewer implements AfterViewInit, OnDestroy {
       });
   }
 
-  /** Frames the map over all the layers of the project: rasters and KML. */
+  /** Frames the map over the KML layer and the images of the project. */
   protected fitProject(): void {
     const extent = unionExtent([this.summary()?.extent, ...this.vectorLayers().map((v) => v.extent)]);
     if (extent) {
@@ -1008,7 +951,7 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     }
     if (files.report) {
       // The PDF is NEVER registered directly: first it is seen and confirmed.
-      this.previewReport(files.report, null);
+      this.previewReport(files.report);
     }
     if (!files.layer) {
       return;
@@ -1016,7 +959,7 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     this.uploadingToProject.set(true);
 
     this.projectsApi
-      .upload(project.id, null, files.layer, files.type)
+      .upload(project.id, null, files.layer)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
@@ -1024,11 +967,8 @@ export class MapViewer implements AfterViewInit, OnDestroy {
           result.notes.forEach((n) => this.toasts.info(n));
           this.loadSummary();
 
-          if (result.layer?.kind === 'VECTOR') {
+          if (result.layer) {
             this.loadVectorLayers(result.layer.slug);
-            this.tab.set('layers');
-          } else if (result.layer) {
-            this.loadLayers();
             this.tab.set('layers');
           }
           this.loadFlights();
@@ -1074,33 +1014,35 @@ export class MapViewer implements AfterViewInit, OnDestroy {
       });
   }
 
-  /** Uploads the PDF of a flight. */
-  protected onUploadReport(event: { flight: Flight; file: File }): void {
-    this.previewReport(event.file, event.flight);
+  /** Uploads the PDF of the project. */
+  protected onUploadReport(file: File): void {
+    const problem = reportFileProblem(file);
+    if (problem) {
+      this.toasts.error(this.t(problem === 'not-pdf' ? 'upload.report-must-be-pdf' : 'upload.too-large',
+                               { name: file.name, max: MAX_REPORT_MB }));
+      return;
+    }
+    this.previewReport(file);
   }
 
   // ── Preview of the PDF ────────────────────────────────────────────────────
 
   /** Uploads the PDF to the waiting area and opens its preview. */
-  private previewReport(file: File, expectedFlight: Flight | null): void {
+  private previewReport(file: File): void {
     const project = this.activeProject.project();
     if (!project) {
       return;
     }
-    this.uploadingReport.set(expectedFlight?.flightId ?? null);
     this.uploadingToProject.set(true);
     this.projectsApi
       .createPreview(project.id, file)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (preview) => {
-          this.uploadingReport.set(null);
           this.uploadingToProject.set(false);
-          this.expectedPreviewFlight.set(expectedFlight?.flightCode ?? null);
           this.preview.set(preview);
         },
         error: (error: unknown) => {
-          this.uploadingReport.set(null);
           this.uploadingToProject.set(false);
           this.notifyRejection(error, this.t('viewer.report-unreadable'));
         },
@@ -1179,13 +1121,8 @@ export class MapViewer implements AfterViewInit, OnDestroy {
               return;
             }
             this.loadFlights();
-            this.loadLayers();
             this.loadSummary();
             this.notifyWarnings(detail);
-            const active = this.activeFlight();
-            if (active?.flightId === flightId) {
-              this.loadValidation(active);
-            }
           },
           error: () => this.loadFlights(),
         });
@@ -1220,47 +1157,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     }
   }
 
-  /** Is the published layer the one the report describes? */
-  private loadValidation(flight: Flight): void {
-    this.validation.set(null);
-    this.reportsApi
-      .getValidation(this.projectId(), flight.flightId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (v) => {
-          this.validation.set(v);
-          const severe = v.findings.find((f) => f.severity === 'SEVERE');
-          if (severe) {
-            this.toasts.error(severe.message);
-          }
-        },
-        error: () => this.validation.set(null),
-      });
-  }
-
-  protected onLinkLayer(slug: string): void {
-    const flight = this.activeFlight();
-    if (!flight) {
-      return;
-    }
-    this.linkingLayer.set(slug);
-    this.reportsApi
-      .linkLayer(this.projectId(), flight.flightId, slug)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.linkingLayer.set(null);
-          this.toasts.info(this.t('viewer.layer-linked'));
-          this.loadLayers();
-          this.loadValidation(flight);
-        },
-        error: (error: unknown) => {
-          this.linkingLayer.set(null);
-          this.notifyRejection(error, this.t('viewer.link-failed'));
-        },
-      });
-  }
-
   protected onFlightSelected(flight: Flight | null): void {
     this.selectedImage.set(null);
     this.totalPoints.set(null);
@@ -1268,7 +1164,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
 
     if (flight === null) {
       this.activeFlight.set(null);
-      this.validation.set(null);
       this.map.unmountResults();
       return;
     }
@@ -1277,7 +1172,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     if (chatReady(flight)) {
       this.chatFlight.set(flight);
     }
-    this.loadValidation(flight);
     this.listenToResultsLoad();
     this.map.mountResults(this.reportsApi.resultsUrl(this.projectId(), flight.flightId));
   }

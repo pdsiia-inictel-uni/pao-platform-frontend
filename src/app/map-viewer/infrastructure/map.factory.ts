@@ -8,7 +8,6 @@ import { environment } from '../../../environments/environment';
 import { Extent, LayerSummary } from '../../catalog/domain/model/raster-layer.entity';
 import { SATELLITE_BASE_MAP } from './base-map.config';
 import { createFallbackTileLoader } from './fallback-tiles';
-import { indexSld } from './wms-styles';
 
 /** CRS of the map view and of the base tiles. */
 export const VIEW_CRS = 'EPSG:3857';
@@ -43,15 +42,6 @@ export function createRasterLayer(layer: LayerSummary): TileLayer<TileWMS> {
     TRANSPARENT: true,
     TILED: true,
   };
-
-  if (layer.representation === 'INDEX_RAMP') {
-    const sld = indexSld(layer.wmsLayer);
-    if (sld) {
-      params['SLD_BODY'] = sld;
-      // And WITHOUT TILED.
-      delete params['TILED'];
-    }
-  }
 
   return new TileLayer({
     source: new TileWMS({

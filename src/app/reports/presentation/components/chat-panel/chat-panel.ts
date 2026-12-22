@@ -19,7 +19,7 @@ import { environment } from '../../../../../environments/environment';
 import { formatDate } from '../../../../shared/infrastructure/i18n/formatting';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { AnswerPoint, ChatSource, ResultEvent, Turn, pointOf } from '../../../domain/model/chat.entity';
-import { Flight, chatReady } from '../../../domain/model/flight.entity';
+import { Flight, chatReady, isPalmInventory } from '../../../domain/model/flight.entity';
 import { ChatApi } from '../../../infrastructure/chat-api';
 
 /** Chat about a flight, as a floating card over the map. */
@@ -101,7 +101,7 @@ import { ChatApi } from '../../../infrastructure/chat-api';
               <p class="welcome__title">{{ 'chat.welcome-title' | translate }}</p>
               <p class="welcome__note">{{ 'chat.welcome-note' | translate }}</p>
               <div class="suggestions">
-                @for (s of suggestions; track s) {
+                @for (s of suggestions(); track s) {
                   <button type="button" (click)="quickAsk(s)">{{ s | translate }}</button>
                 }
               </div>
@@ -357,12 +357,21 @@ export class ChatPanel {
   protected readonly queryable = computed(() => this.flights().filter((f) => chatReady(f)));
 
   /** Translation keys of the suggested questions. */
-  protected readonly suggestions = [
-    'chat.suggestions.failed',
-    'chat.suggestions.trees',
-    'chat.suggestions.most-trees',
-    'chat.suggestions.coverage',
-  ];
+  protected readonly suggestions = computed(() =>
+    isPalmInventory(this.flight())
+      ? [
+          'chat.suggestions.palms-by-species',
+          'chat.suggestions.palms-total',
+          'chat.suggestions.heatmap',
+          'chat.suggestions.most-palms',
+        ]
+      : [
+          'chat.suggestions.failed',
+          'chat.suggestions.trees',
+          'chat.suggestions.most-trees',
+          'chat.suggestions.coverage',
+        ],
+  );
 
   protected date(iso: string): string {
     return formatDate(iso, this.translate.getCurrentLang());

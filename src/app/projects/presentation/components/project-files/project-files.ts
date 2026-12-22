@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,11 +12,14 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslatePipe } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { Flight } from '../../../../reports/domain/model/flight.entity';
+import { Flight, canUploadReport } from '../../../../reports/domain/model/flight.entity';
 import { ReportsApi } from '../../../../reports/infrastructure/reports-api';
+import { ERRORS_SHOWN_BY_THE_FORM } from '../../../../identity/infrastructure/auth-api';
+import { ToastStore } from '../../../../shared/application/toast.store';
+import { ConfirmationDialog } from '../../../../shared/presentation/components/confirmation-dialog/confirmation-dialog';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import {
   SpeciesCount,
@@ -26,6 +29,7 @@ import {
 import { VectorLayer } from '../../../domain/model/project.entity';
 import { ProjectsApi } from '../../../infrastructure/projects-api';
 import { PdfReader } from '../pdf-reader/pdf-reader';
+import { ReportUpload } from '../report-upload/report-upload';
 
 type Attributes = Readonly<Record<string, string>>;
 
@@ -33,6 +37,13 @@ type Attributes = Readonly<Record<string, string>>;
 interface PreviewFeature {
   readonly geometry: { readonly type: string; readonly coordinates: unknown } | null;
   readonly properties: { readonly attributes?: Attributes | null } | null;
+}
+
+/** The file waiting for its deletion to be confirmed. */
+interface Doomed {
+  readonly kind: 'kml' | 'pdf';
+  readonly name: string;
+  readonly request: () => Observable<void>;
 }
 
 /** A dot of the preview, already in the coordinates of its SVG. */
@@ -55,6 +66,9 @@ const PREVIEW_PAD = 10;
 /** More dots than this say nothing more at this size; they only slow the page. */
 const MAX_DOTS = 4000;
 const NEUTRAL_DOT = '#0f6f7a';
+/** While the server reads a PDF: how often to ask, and when to give up. */
+const POLL_MS = 3000;
+const MAX_POLLS = 60;
 
 export function layerPreview(features: readonly PreviewFeature[]): LayerPreview | null {
   const points: { lon: number; lat: number; props: Attributes | null }[] = [];
@@ -96,7 +110,7 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
 
 @Component({
   selector: 'app-project-files',
-  imports: [Icon, PdfReader, TranslatePipe],
+  imports: [ConfirmationDialog, Icon, PdfReader, ReportUpload, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (loading()) {
@@ -134,10 +148,24 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
             <button type="button" class="btn btn--tint" (click)="openMap.emit()">
               <app-icon name="map" /> {{ 'files.see-map' | translate }}
             </button>
+            <button type="button" class="btn btn--soft delete-link" (click)="askDeleteLayer(l)">
+              <app-icon name="delete" /> {{ 'files.kml-delete' | translate }}
+            </button>
           </div>
         </article>
       } @empty {
         <p class="empty">{{ 'files.kml-none' | translate }}</p>
+        @if (layersKnown()) {
+          <label class="btn btn--primary upload" [class.upload--busy]="uploading()">
+            <input class="visually-hidden" type="file" accept=".kml" [disabled]="uploading()"
+                   (change)="onKmlPicked($event)" />
+            <app-icon [name]="uploading() ? 'hourglass_empty' : 'upload_file'" />
+            {{ (uploading() ? 'upload.uploading' : 'files.kml-upload') | translate }}
+          </label>
+        }
+        @if (kmlError(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
       }
     } @else {
       @for (f of reports(); track f.flightId) {
@@ -147,6 +175,9 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
             @if (f.reportStatus === 'READY' && f.pageCount) {
               <p class="meta">{{ 'files.pages' | translate: { count: f.pageCount } }}</p>
             }
+            <button type="button" class="btn btn--soft delete-link report__delete" (click)="askDeleteReport(f)">
+              <app-icon name="delete" /> {{ 'files.pdf-delete' | translate }}
+            </button>
           </header>
           @if (f.reportStatus === 'READY') {
             <app-pdf-reader [pageUrl]="pageUrlOf(f)" [total]="total(f)" />
@@ -157,7 +188,22 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
       } @empty {
         <p class="empty">{{ 'files.pdf-none' | translate }}</p>
       }
+      @if (uploadAllowed()) {
+        <app-report-upload [projectId]="projectId()" [again]="reports().length > 0" (registered)="onChanged()" />
+      }
     }
+
+    <app-confirmation-dialog
+      [open]="doomed() !== null"
+      [title]="(doomed()?.kind === 'pdf' ? 'files.pdf-delete' : 'files.kml-delete') | translate"
+      [message]="(doomed()?.kind === 'pdf' ? 'files.pdf-delete-message' : 'files.kml-delete-message')
+                 | translate: { name: doomed()?.name }"
+      [confirmText]="'projects.delete' | translate"
+      [dangerous]="true"
+      [busy]="deleting()"
+      (confirm)="confirmDelete()"
+      (cancel)="doomed.set(null)"
+    />
   `,
   styles: `
     :host { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
@@ -184,6 +230,12 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
     .report { display: flex; flex-direction: column; gap: 12px; }
     .report__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
     .report__head .meta { margin: 0; }
+    .report__delete { margin-left: auto; }
+
+    .upload { align-self: flex-start; }
+    .upload:focus-within { outline: 2px solid var(--pri); outline-offset: 2px; }
+    .upload--busy { opacity: 0.6; cursor: progress; }
+    .error { margin: 0; font-size: var(--texto-sm); color: var(--danger); }
 
 
     @media (max-width: 760px) {
@@ -195,21 +247,36 @@ export class ProjectFiles {
   private readonly projects = inject(ProjectsApi);
   private readonly reportsApi = inject(ReportsApi);
   private readonly http = inject(HttpClient);
+  private readonly toasts = inject(ToastStore);
+  private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly projectId = input.required<number>();
   readonly show = input.required<'kml' | 'pdf'>();
   /** «See on the map»: the page decides how the viewer opens. */
   readonly openMap = output<void>();
+  /** A file was added or deleted: the counts of the project changed. */
+  readonly changed = output<void>();
 
   protected readonly loading = signal(true);
   protected readonly layers = signal<readonly VectorLayer[]>([]);
   private readonly flights = signal<readonly Flight[]>([]);
+  /** A failed request is not «no PDF»: nothing is offered then. */
+  protected readonly flightsKnown = signal(false);
+  protected readonly layersKnown = signal(false);
+  protected readonly uploading = signal(false);
+  protected readonly kmlError = signal<string | null>(null);
+  protected readonly doomed = signal<Doomed | null>(null);
+  protected readonly deleting = signal(false);
+  private pollTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly previews = signal<Readonly<Record<string, LayerPreview | null>>>({});
   /** Flights with a PDF: ready to read, or still being read by the server. */
   protected readonly reports = computed(() => this.flights().filter((f) => f.reportStatus !== null));
 
+  protected readonly uploadAllowed = computed(() => this.flightsKnown() && canUploadReport(this.flights()));
+
   constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.pollTimer));
     effect(() => {
       const id = this.projectId();
       const show = this.show();
@@ -234,21 +301,115 @@ export class ProjectFiles {
     return Math.max(1, f.pageCount ?? 1);
   }
 
+  protected onChanged(): void {
+    clearTimeout(this.pollTimer);
+    if (this.show() === 'pdf') {
+      this.loadFlights(this.projectId());
+    } else {
+      this.loadLayers(this.projectId());
+    }
+    this.changed.emit();
+  }
+
+  protected askDeleteLayer(l: VectorLayer): void {
+    const project = this.projectId();
+    this.doomed.set({ kind: 'kml', name: l.title, request: () => this.projects.deleteVectorLayer(project, l.slug) });
+  }
+
+  protected askDeleteReport(f: Flight): void {
+    const project = this.projectId();
+    this.doomed.set({ kind: 'pdf', name: f.flightCode, request: () => this.reportsApi.deleteReport(project, f.flightId) });
+  }
+
+  protected confirmDelete(): void {
+    const doomed = this.doomed();
+    if (!doomed || this.deleting()) {
+      return;
+    }
+    this.deleting.set(true);
+    doomed.request().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.toasts.success(this.translate.instant(doomed.kind === 'pdf' ? 'files.pdf-deleted' : 'files.kml-deleted'));
+        this.closeDeletion();
+      },
+      // The interceptor says why; reloading shows what is really left.
+      error: () => this.closeDeletion(),
+    });
+  }
+
+  private closeDeletion(): void {
+    this.deleting.set(false);
+    this.doomed.set(null);
+    this.onChanged();
+  }
+
+  protected onKmlPicked(event: Event): void {
+    const field = event.target as HTMLInputElement;
+    const file = field.files?.[0];
+    field.value = ''; // choosing the same file again must fire the change
+    if (!file) {
+      return;
+    }
+    if (!file.name.toLowerCase().endsWith('.kml')) {
+      this.kmlError.set(this.translate.instant('files.kml-wrong'));
+      return;
+    }
+    this.kmlError.set(null);
+    this.uploading.set(true);
+    const inPage = new HttpContext().set(ERRORS_SHOWN_BY_THE_FORM, true);
+    this.projects.upload(this.projectId(), null, file, inPage)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.uploading.set(false);
+          result.notes.forEach((n) => this.toasts.info(n));
+          this.onChanged();
+        },
+        error: (error: unknown) => {
+          this.uploading.set(false);
+          this.kmlError.set(this.toasts.errorMessage(error, this.translate.instant('viewer.upload-failed')));
+        },
+      });
+  }
+
+  /** Asks again while a PDF is being read, so it appears without reopening the page. */
+  private loadFlights(id: number, polls = 0): void {
+    this.reportsApi.getFlights(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (flights) => {
+        if (id !== this.projectId()) {
+          return;
+        }
+        this.flights.set(flights);
+        this.flightsKnown.set(true);
+        this.loading.set(false);
+        const reading = flights.some((f) => f.reportStatus === 'PENDING' || f.reportStatus === 'PROCESSING');
+        if (reading && polls < MAX_POLLS) {
+          this.pollTimer = setTimeout(() => this.loadFlights(id, polls + 1), POLL_MS);
+        }
+      },
+      error: () => this.loading.set(false),
+    });
+  }
+
   private load(id: number, show: 'kml' | 'pdf'): void {
     this.loading.set(true);
     this.previews.set({});
     this.pageUrls.clear();
+    clearTimeout(this.pollTimer);
     if (show === 'pdf') {
-      this.reportsApi.getFlights(id).pipe(catchError(() => of([] as Flight[])), takeUntilDestroyed(this.destroyRef))
-        .subscribe((flights) => {
-          this.flights.set(flights);
-          this.loading.set(false);
-        });
+      this.flightsKnown.set(false);
+      this.loadFlights(id);
       return;
     }
-    this.projects.getVectorLayers(id).pipe(catchError(() => of([] as VectorLayer[])), takeUntilDestroyed(this.destroyRef))
-      .subscribe((layers) => {
+    this.layersKnown.set(false);
+    this.loadLayers(id);
+  }
+
+  private loadLayers(id: number): void {
+    this.projects.getVectorLayers(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (layers) => {
         this.layers.set(layers);
+        this.layersKnown.set(true);
         this.loading.set(false);
         for (const l of layers) {
           this.http
@@ -258,6 +419,8 @@ export class ProjectFiles {
               this.previews.update((all) => ({ ...all, [l.slug]: layerPreview(fc.features ?? []) }));
             });
         }
-      });
+      },
+      error: () => this.loading.set(false),
+    });
   }
 }

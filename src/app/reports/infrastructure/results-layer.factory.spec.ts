@@ -25,7 +25,10 @@ describe('colour of the results per image', () => {
   });
 
   it('an OK without coverage does not take a colour of the scale', () => {
-    expect(colorForStatus('OK', null)).toBe(LEGEND.pending);
+    // Nor the one of a pending image: it was processed (palm inventory).
+    expect(colorForStatus('OK', null)).toBe(LEGEND.counted);
+    expect(LEGEND.coverage.some((b) => b.color === LEGEND.counted)).toBe(false);
+    expect([LEGEND.failed, LEGEND.pending]).not.toContain(LEGEND.counted);
   });
 
   it('the coverage scale is monotonic and covers 0-100', () => {

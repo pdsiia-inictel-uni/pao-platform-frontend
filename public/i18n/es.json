@@ -74,7 +74,11 @@
     "suggestions": {
       "coverage": "¿cuál fue la cobertura media?",
       "failed": "¿cuántas imágenes fallaron?",
+      "heatmap": "¿dónde se concentra el aguaje?",
+      "most-palms": "¿qué fotos tienen más palmeras?",
       "most-trees": "¿qué imágenes tienen más árboles?",
+      "palms-by-species": "¿cuántas palmeras hay de cada especie?",
+      "palms-total": "¿cuántas palmeras hay en total?",
       "trees": "¿cuántos árboles de aguaje se estimaron?"
     },
     "waiting": "Esperando respuesta",
@@ -90,19 +94,6 @@
     "optional": "opcional",
     "saving": "Guardando…",
     "close": "Cerrar"
-  },
-  "consistency": {
-    "check-layer": "Revise la ortofoto",
-    "correct": "La ortofoto corresponde con el reporte.",
-    "flight-check": "Comprobación del vuelo",
-    "link": "Vincular",
-    "link-hint": "Vincule una ortofoto del proyecto a este vuelo:",
-    "linked-to": "vinculada a",
-    "nothing": "nada",
-    "published": "Publicado en este vuelo",
-    "report-declares": "El reporte declara",
-    "see-compared": "Ver qué se comparó",
-    "title": "Reporte y ortofoto"
   },
   "coordinates": {
     "lon-lat": "Lon/Lat"
@@ -143,29 +134,41 @@
   },
   "files": {
     "features": "{{count}} elementos",
+    "pdf-again": "Hubo un problema al procesarlo. Puede volver a subirlo.",
+    "kml-delete": "Eliminar KML",
+    "kml-delete-message": "Se eliminará la capa «{{name}}» del mapa. Después podrá subir otro KML. No se puede deshacer.",
+    "kml-deleted": "Capa KML eliminada.",
+    "kml-upload": "Subir capa KML",
+    "kml-wrong": "Ese archivo no es un KML.",
+    "pdf-delete": "Eliminar PDF",
+    "pdf-delete-message": "Se eliminará el reporte del vuelo {{name}} con sus resultados y su chat. Después podrá subir otro PDF. No se puede deshacer.",
+    "pdf-deleted": "Reporte PDF eliminado.",
     "flight": "Vuelo {{code}}",
-    "kml-none": "Este proyecto no tiene capas KML o KMZ.",
+    "kml-none": "Este proyecto no tiene capa KML.",
     "kml-preview": "Vista de las palmeras de «{{name}}»",
-    "kml-title": "Capa de palmeras (KML o KMZ)",
+    "kml-title": "Capa de palmeras (KML)",
     "next": "Página siguiente",
     "page-alt": "Página {{page}} de {{total}} del reporte",
     "pages": "{{count}} páginas",
     "pdf-failed": "No se pudo leer este PDF.",
+    "pdf-later": "Puede subirlo ahora. Verá una vista previa antes de registrarlo.",
     "pdf-none": "Este proyecto no tiene reportes PDF.",
-    "pdf-processing": "El servidor está leyendo el PDF. Vuelva a abrir la ficha en unos minutos.",
+    "pdf-processing": "El servidor está leyendo el PDF. Aparecerá aquí en cuanto termine.",
+    "pdf-reading": "Leyendo el PDF…",
     "pdf-title": "Reporte PDF",
+    "pdf-upload": "Subir reporte PDF",
     "previous": "Página anterior",
     "see-map": "Ver en el mapa"
   },
   "flights": {
     "images": "Imágenes",
     "legend-failed": "<strong>Sin procesar</strong> — el vuelo cubrió el punto, pero no se pudo medir",
+    "legend-photo": "Foto del vuelo. Tóquela para ver cuántas palmeras aparecen en ella; una misma palmera sale en varias fotos.",
     "legend-pending": "<strong>Pendiente</strong> — el reporte la registra como pendiente",
     "legend-scale": "Escala de cobertura de 0 a más de {{max}} %",
     "legend-title": "Cobertura de aguajal por imagen (%)",
     "loading": "Cargando vuelos…",
-    "none": "Este proyecto todavía no tiene vuelos. Se registran solos al subir el reporte PDF de cada uno.",
-    "replace-report": "Reemplazar el reporte de {{flight}} (se archiva el anterior)",
+    "none": "Este proyecto todavía no tiene un vuelo. Se registra solo al subir el reporte PDF.",
     "status": {
       "failed": "Con error",
       "indexing": "Indexando",
@@ -180,8 +183,7 @@
     "title-no-report": "Este vuelo aún no tiene reporte PDF cargado",
     "title-processing": "El reporte se está procesando",
     "title-ready": "Ver los resultados de {{flight}}",
-    "unprocessed": "Sin procesar",
-    "upload-report": "Subir el reporte PDF de {{flight}}"
+    "unprocessed": "Sin procesar"
   },
   "footer": {
     "about": "Geoportal del INICTEL-UNI, parte de su investigación en teledetección. Telepalma, un modelo de visión por computadora, reconoce en las fotos de dron cada palmera del aguajal y su especie, y el geoportal las ubica en el mapa.",
@@ -246,6 +248,7 @@
     "close": "Cerrar",
     "coverage": "Cobertura",
     "failed": "El vuelo cubrió este punto, pero el procesamiento no pudo medirlo. No hay cobertura, área ni conteo de árboles.",
+    "palms": "Palmeras en la foto",
     "title": "Imagen {{index}}",
     "trees": "Árboles"
   },
@@ -287,12 +290,8 @@
   },
   "layers": {
     "hide": "Ocultar la capa",
-    "index-legend": "Índice de vegetación",
-    "index-note": "Valores altos (verde) indican vegetación densa y vigorosa; los bajos, suelo desnudo o agua. Las zonas sin dato no se pintan.",
-    "index-scale": "Escala del índice, de −1 a 1",
     "loading": "Cargando capas…",
-    "none": "Este proyecto aún no tiene capas. Súbalas desde «Añadir archivos»: ortomosaicos, índices de vegetación, mapas de calor, imágenes satelitales o capas KML (parcelas, recorridos, puntos).",
-    "opacity": "Opacidad",
+    "none": "Este proyecto aún no tiene su capa KML.",
     "show": "Mostrar la capa en el mapa",
     "species-hide": "Ocultar {{name}}",
     "species-legend": "Especies de {{title}}",
@@ -302,14 +301,13 @@
     "vector-lines": "{{count}} línea(s)",
     "vector-points": "{{count}} punto(s)",
     "palms-count": "{{count}} palmeras",
-    "vector-polygons": "{{count}} polígono(s)",
-    "vector-title": "Capas vectoriales (KML)"
+    "vector-polygons": "{{count}} polígono(s)"
   },
   "manage": {
     "title-all": "Proyectos",
     "title-mine": "Mis proyectos",
     "none-title": "Todavía no hay proyectos",
-    "none-text": "Publique el primero: suba su capa de palmeras (KML o KMZ) y, si tiene, el reporte en PDF.",
+    "none-text": "Publique el primero: suba su capa de palmeras (KML) y, si tiene, el reporte en PDF.",
     "search-placeholder": "Buscar por nombre, descripción o publicador",
     "status": "Estado",
     "status-all": "Todos los estados",
@@ -375,16 +373,6 @@
     "error-text": "El servidor de mapas no respondió. Inténtelo de nuevo en unos segundos.",
     "error-title": "No se pudo consultar el píxel",
     "hint": "Haga clic sobre la ortofoto para consultar los valores del píxel.",
-    "index": {
-      "bare": "Suelo desnudo o vegetación muy rala",
-      "color": "Color del índice en el mapa",
-      "dense": "Vegetación densa",
-      "indicative": "referencial",
-      "moderate": "Vegetación moderada",
-      "out-of-range": "Fuera del rango del índice (−1 a 1): es el relleno «sin dato» del archivo.",
-      "sparse": "Vegetación rala",
-      "water": "Agua o superficie sin vegetación"
-    },
     "loading": "Consultando el ráster…",
     "no-data": "Sin dato",
     "no-data-alpha": "El píxel es transparente (ALPHA_BAND = 0): está dentro del archivo pero fuera del área realmente cubierta por el vuelo.",
@@ -416,7 +404,6 @@
     "images-total": "en total",
     "next-page": "Página siguiente",
     "original-text": "Texto original: {{text}}",
-    "other-flight": "Este PDF es del vuelo «{{flight}}», no de «{{expected}}». Si confirma, se registrará en el vuelo que dice el PDF.",
     "page-alt": "Página {{page}} de {{total}} del reporte",
     "page-of": "Página {{page}} de {{total}}",
     "pages": "{{count}} páginas",
@@ -428,24 +415,6 @@
     "title": "Vista previa del reporte",
     "unreadable": "ilegible en el PDF",
     "zone-version": "Zona / versión"
-  },
-  "product-types": {
-    "HEATMAP": {
-      "hint": "Cobertura o densidad ya coloreada.",
-      "label": "Mapa de calor"
-    },
-    "ORTHOMOSAIC": {
-      "hint": "La imagen del vuelo en color (RGB o RGBA).",
-      "label": "Ortomosaico de dron"
-    },
-    "SATELLITE_IMAGE": {
-      "hint": "Escena de satélite en color verdadero.",
-      "label": "Imagen satelital"
-    },
-    "VEGETATION_INDEX": {
-      "hint": "NDVI, NDRE, GNDVI… Una banda de valores; se pinta con rampa de color.",
-      "label": "Índice de vegetación"
-    }
   },
   "projects": {
     "clear-filters": "Quitar filtros",
@@ -477,7 +446,7 @@
   },
   "publish": {
     "change": "Cambiar",
-    "choose-layer": "Elegir archivo KML, KMZ o TIF",
+    "choose-layer": "Elegir archivo KML",
     "choose-report": "Elegir archivo PDF",
     "confirm-draft-text": "«{{name}}» solo lo verán usted y el administrador.",
     "confirm-draft-title": "¿Guardar como borrador?",
@@ -513,7 +482,7 @@
     "too-big": "El archivo pesa {{size}}; el máximo es {{max}} MB.",
     "visibility": "¿Quién lo verá?",
     "working": "Publicando…",
-    "wrong-layer": "Ese archivo no es un KML, un KMZ ni un TIF.",
+    "wrong-layer": "Ese archivo no es un KML (.kml).",
     "wrong-report": "Ese archivo no es un PDF."
   },
   "reader": {
@@ -545,21 +514,18 @@
   },
   "upload": {
     "choose": "Elegir",
-    "intro": "Suba el reporte PDF de un vuelo, una capa (GeoTIFF, KMZ o KML) o ambos a la vez. El vuelo se identifica leyendo el reporte.",
-    "layer": "Capa: GeoTIFF, KMZ o KML",
-    "layer-format": "Una capa se sube como GeoTIFF, KMZ o KML ({{extensions}}).",
+    "intro": "Cada proyecto admite un solo reporte PDF y una sola capa KML.",
+    "layer": "Capa KML",
+    "layer-format": "La capa debe ser un archivo KML (.kml).",
     "none-chosen": "Ningún archivo elegido",
     "remove-layer": "Quitar la capa",
     "remove-report": "Quitar el reporte",
     "report": "Reporte PDF",
     "report-must-be-pdf": "El reporte debe ser un archivo PDF.",
     "submit": "Subir al proyecto",
-    "suggested": "Sugerido por el nombre del archivo. Cámbielo si no es lo que subió.",
     "title": "Añadir archivos",
     "too-large": "«{{name}}» pesa más de {{max}} MB, que es el máximo admitido.",
-    "uploading": "Subiendo…",
-    "vector-note": "Un KML se añade como capa vectorial: sus puntos, líneas y polígonos se dibujan sobre el mapa tal como vienen en el archivo, así que no hay tipo que elegir.",
-    "what-is-it": "¿Qué es esta capa?"
+    "uploading": "Subiendo…"
   },
   "users": {
     "consequence-account": "Su cuenta: ya no podrá ingresar.",
@@ -618,8 +584,6 @@
     "hide-panel": "Ocultar panel",
     "hint-image": "Haga clic sobre un punto para ver las métricas de esa imagen.",
     "hint-pixel": "Haga clic sobre el mapa para consultar los valores del píxel.",
-    "layer-linked": "Ortofoto vinculada al vuelo.",
-    "link-failed": "No se pudo vincular la ortofoto.",
     "management": "Gestión de proyectos",
     "management-short": "Gestión",
     "map": "Mapa interactivo de ortofotos",

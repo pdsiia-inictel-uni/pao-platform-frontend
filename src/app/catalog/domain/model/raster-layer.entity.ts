@@ -22,16 +22,6 @@ export function unionExtent(extents: readonly (Extent | null | undefined)[]): Ex
   };
 }
 
-/** The four products uploaded to the geoportal. */
-export type ProductType =
-  | 'ORTHOMOSAIC'
-  | 'VEGETATION_INDEX'
-  | 'HEATMAP'
-  | 'SATELLITE_IMAGE';
-
-/** How a layer is painted. */
-export type Representation = 'COLOR' | 'INDEX_RAMP';
-
 /** Entry of the catalog: `GET /api/v1/layers`. */
 export interface LayerSummary {
   readonly slug: string;
@@ -42,11 +32,6 @@ export interface LayerSummary {
   readonly extent: Extent;
   readonly gsdCm: number | null;
   readonly capturedOn: string | null;
-
-  /** Missing in the curated catalog, which always holds colour orthophotos. */
-  readonly representation?: Representation;
-  readonly productType?: ProductType;
-  readonly productLabel?: string;
 }
 
 export interface Plot {

@@ -1,6 +1,6 @@
 # Geoportal de Aguajales — Frontend
 
-Interfaz web del geoportal de aguajales: visor de mapas público con capas raster,
+Interfaz web del geoportal de aguajales: visor de mapas público con capas KML,
 inventario de palmeras, reporte PDF y chat por vuelo, y área privada para publicar
 proyectos y administrar usuarios.
 

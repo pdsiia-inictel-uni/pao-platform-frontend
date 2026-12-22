@@ -3,12 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { ProductType } from '../../catalog/domain/model/raster-layer.entity';
 import {
   CreateProject,
   Project,
   ProjectDeletion,
-  ProjectLayer,
   ProjectSummary,
   ProjectUpload,
   ReportPreview,
@@ -44,14 +42,13 @@ export class ProjectsApi {
     return this.http.delete<Project>(`${this.base}/${id}/publication`);
   }
 
-  /** Layers of THIS project, from the server. */
-  getLayers(projectId: number): Observable<ProjectLayer[]> {
-    return this.http.get<ProjectLayer[]>(`${this.base}/${projectId}/layers`);
-  }
-
   /** Vector layers (KML) of THIS project: points, lines and polygons. */
   getVectorLayers(projectId: number): Observable<VectorLayer[]> {
     return this.http.get<VectorLayer[]>(`${this.base}/${projectId}/vector-layers`);
+  }
+
+  deleteVectorLayer(projectId: number, slug: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/${projectId}/vector-layers/${encodeURIComponent(slug)}`);
   }
 
   /** GeoJSON of a vector layer. */
@@ -59,7 +56,7 @@ export class ProjectsApi {
     return `${this.base}/${projectId}/vector-layers/${encodeURIComponent(slug)}/features.geojson`;
   }
 
-  /** Card of the project: location, layers, area and chat state. */
+  /** Card of the project: location, layers and chat state. */
   getSummary(projectId: number): Observable<ProjectSummary> {
     return this.http.get<ProjectSummary>(`${this.base}/${projectId}/summary`);
   }
@@ -69,16 +66,15 @@ export class ProjectsApi {
     return this.http.delete<ProjectDeletion>(`${this.base}/${id}`);
   }
 
-  /** Uploads the report, the layer, or both at once. */
+  /** Uploads the report, the KML layer, or both at once. */
   upload(projectId: number, report: File | null, layer: File | null,
-         type: ProductType = 'ORTHOMOSAIC', context?: HttpContext): Observable<ProjectUpload> {
+         context?: HttpContext): Observable<ProjectUpload> {
     const body = new FormData();
     if (report) {
       body.append('report', report);
     }
     if (layer) {
       body.append('layer', layer);
-      body.append('type', type);
     }
     return this.http.post<ProjectUpload>(`${this.base}/${projectId}/uploads`, body, { context });
   }

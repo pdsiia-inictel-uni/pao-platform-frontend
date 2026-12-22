@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { formatDate } from '../../../../shared/infrastructure/i18n/formatting';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { LoadingIndicator } from '../../../../shared/presentation/components/loading-indicator/loading-indicator';
-import { Flight } from '../../../domain/model/flight.entity';
+import { Flight, canUploadReport, isPalmInventory } from '../../../domain/model/flight.entity';
 import { LEGEND } from '../../../infrastructure/results-layer.factory';
 
 /** Flights of the project and legend of the results layer. */
@@ -47,48 +47,55 @@ import { LEGEND } from '../../../infrastructure/results-layer.factory';
                 </span>
               </button>
 
-              <!-- The upload of the PDF lives NEXT to the flight. -->
-              @if (editable()) {
-                <label class="btn-icon" [title]="uploadKey(flight) | translate: { flight: flight.flightCode }">
-                  <input class="visually-hidden" type="file" accept="application/pdf,.pdf"
-                         [attr.aria-label]="uploadKey(flight) | translate: { flight: flight.flightCode }"
-                         [disabled]="uploading() === flight.flightId"
-                         (change)="onFileChosen(flight, $event)" />
-                  <app-icon [name]="uploading() === flight.flightId
-                      ? 'hourglass_empty'
-                      : (flight.reportStatus ? 'refresh' : 'upload_file')" />
-                </label>
-              }
             </li>
           }
         </ul>
       }
 
+      <!-- One PDF per project: its flight registers itself. -->
+      @if (offerUpload()) {
+        <label class="btn btn--primary btn--block upload-report" [class.upload-report--busy]="busy()">
+          <input class="visually-hidden" type="file" accept="application/pdf,.pdf"
+                 [disabled]="busy()" (change)="onFileChosen($event)" />
+          <app-icon [name]="busy() ? 'hourglass_empty' : 'upload_file'" />
+          {{ (busy() ? 'files.pdf-reading' : 'files.pdf-upload') | translate }}
+        </label>
+      }
+
       @if (activeFlightId() !== null) {
         <div class="legend">
-          <p class="legend__title">{{ 'flights.legend-title' | translate }}</p>
-          <div class="ramp" role="img"
-               [attr.aria-label]="'flights.legend-scale' | translate: { max: lastBand }">
-            @for (band of legend.coverage; track band.color) {
-              <span [style.background-color]="band.color"></span>
-            }
-          </div>
-          <div class="ramp__marks" aria-hidden="true">
-            @for (band of legend.coverage; track band.color) {
-              <span>{{ band.to === null ? '≥ ' + band.from : band.from }}</span>
-            }
-          </div>
+          @if (inventory()) {
+            <ul class="legend__categories">
+              <li>
+                <span class="dot" [style.background-color]="legend.counted"></span>
+                <span>{{ 'flights.legend-photo' | translate }}</span>
+              </li>
+            </ul>
+          } @else {
+            <p class="legend__title">{{ 'flights.legend-title' | translate }}</p>
+            <div class="ramp" role="img"
+                 [attr.aria-label]="'flights.legend-scale' | translate: { max: lastBand }">
+              @for (band of legend.coverage; track band.color) {
+                <span [style.background-color]="band.color"></span>
+              }
+            </div>
+            <div class="ramp__marks" aria-hidden="true">
+              @for (band of legend.coverage; track band.color) {
+                <span>{{ band.to === null ? '≥ ' + band.from : band.from }}</span>
+              }
+            </div>
 
-          <ul class="legend__categories">
-            <li>
-              <span class="dot" [style.background-color]="legend.failed"></span>
-              <span [innerHTML]="'flights.legend-failed' | translate"></span>
-            </li>
-            <li>
-              <span class="dot" [style.background-color]="legend.pending"></span>
-              <span [innerHTML]="'flights.legend-pending' | translate"></span>
-            </li>
-          </ul>
+            <ul class="legend__categories">
+              <li>
+                <span class="dot" [style.background-color]="legend.failed"></span>
+                <span [innerHTML]="'flights.legend-failed' | translate"></span>
+              </li>
+              <li>
+                <span class="dot" [style.background-color]="legend.pending"></span>
+                <span [innerHTML]="'flights.legend-pending' | translate"></span>
+              </li>
+            </ul>
+          }
 
           @if (totalPoints() !== null) {
             <dl class="figures figures--two">
@@ -106,6 +113,10 @@ import { LEGEND } from '../../../infrastructure/results-layer.factory';
   styles: `
     .flight { display: flex; align-items: center; gap: 2px; }
     .flight .panel-row { flex: 1 1 auto; min-width: 0; }
+
+    .upload-report { margin-top: 12px; }
+    .upload-report:focus-within { outline: 2px solid var(--pri); outline-offset: 2px; }
+    .upload-report--busy { opacity: 0.6; cursor: progress; }
 
     /* ── Legend ── */
     .legend {
@@ -177,14 +188,21 @@ export class FlightSelector {
   readonly activeFlightId = input<number | null>(null);
   readonly totalPoints = input<number | null>(null);
   readonly failed = input(0);
-  /** Flight whose report is being uploaded, to disable its button. */
-  readonly uploading = input<number | null>(null);
-  /** Only the owner and the administrator upload or replace a PDF. */
+  /** Only the owner and the administrator upload the PDF. */
   readonly editable = input(false);
+  /** Some file of the project is being uploaded. */
+  readonly busy = input(false);
 
   /** `null` means «turn the layer off». */
   readonly select = output<Flight | null>();
-  readonly uploadReport = output<{ flight: Flight; file: File }>();
+  readonly uploadReport = output<File>();
+
+  protected readonly offerUpload = computed(() =>
+    this.editable() && !this.loading() && canUploadReport(this.flights()));
+
+  protected readonly inventory = computed(() =>
+    isPalmInventory(this.flights().find((f) => f.flightId === this.activeFlightId())),
+  );
 
   protected readonly legend = LEGEND;
   protected readonly lastBand = LEGEND.coverage[LEGEND.coverage.length - 1].from;
@@ -198,17 +216,13 @@ export class FlightSelector {
     this.select.emit(flight.flightId === this.activeFlightId() ? null : flight);
   }
 
-  protected onFileChosen(flight: Flight, event: Event): void {
+  protected onFileChosen(event: Event): void {
     const field = event.target as HTMLInputElement;
     const file = field.files?.[0];
     if (file) {
-      this.uploadReport.emit({ flight, file });
+      this.uploadReport.emit(file);
     }
     field.value = '';
-  }
-
-  protected uploadKey(flight: Flight): string {
-    return flight.reportStatus ? 'flights.replace-report' : 'flights.upload-report';
   }
 
   /** A report extracted but not indexed yet does not allow the chat yet. */

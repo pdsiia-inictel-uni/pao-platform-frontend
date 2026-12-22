@@ -21,11 +21,23 @@ export interface Flight {
   /** The server decides it: report extracted AND indexed. */
   readonly chatAvailable?: boolean;
   readonly pageCount?: number | null;
+  /** Kind of report: «telepalma-…» (palm inventory) or «tpl-…» (aguajal results). */
+  readonly templateVersion?: string | null;
+}
+
+/** Is it a palm inventory? It counts palms by species and does not measure aguajal coverage. */
+export function isPalmInventory(flight: Flight | null | undefined): boolean {
+  return !!flight?.templateVersion?.startsWith('telepalma-');
 }
 
 /** Can people chat about the PDF of this flight? */
 export function chatReady(flight: Flight | null | undefined): boolean {
   return !!flight && (flight.chatAvailable ?? flight.reportStatus === 'READY');
+}
+
+/** One PDF per project: another is accepted only if the one it has could not be processed. */
+export function canUploadReport(flights: readonly Flight[]): boolean {
+  return flights.every((f) => f.reportStatus === null || f.reportStatus === 'FAILED' || f.indexStatus === 'FAILED');
 }
 
 /** Properties of each point of the results GeoJSON. */
@@ -66,22 +78,4 @@ export interface ReportDetail {
   readonly chatAvailable?: boolean;
   /** What is missing to have a chat, written by the server. */
   readonly chatReason?: string | null;
-}
-
-/** Severity of a consistency finding. */
-export type Severity = 'OK' | 'WARNING' | 'SEVERE';
-
-export interface Finding {
-  readonly code: string;
-  readonly severity: Severity;
-  readonly message: string;
-}
-
-/** Consistency between what the report declares and the layer actually published. */
-export interface Validation {
-  readonly flightId: number;
-  readonly flightCode: string | null;
-  readonly declared: Record<string, string>;
-  readonly published: readonly { slug: string; title: string }[];
-  readonly findings: readonly Finding[];
 }

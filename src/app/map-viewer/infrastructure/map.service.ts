@@ -161,11 +161,6 @@ export class MapService implements OnDestroy {
     this.allowDeepZoom(true);
   }
 
-  /** Opacity of the visible raster, 0–1. Kept on the layer: nothing is downloaded again. */
-  setRasterOpacity(opacity: number): void {
-    this.rasterLayer?.setOpacity(Math.min(1, Math.max(0, opacity)));
-  }
-
   unmountRaster(): void {
     if (this.rasterLayer) {
       this.map?.removeLayer(this.rasterLayer);

@@ -33,7 +33,7 @@ server {
 
     include /etc/nginx/conf.d/security-headers.inc;
 
-    # Raster/KML uploads: the only large bodies.
+    # KML and PDF uploads: the only large bodies.
     location ~ ^/api/v1/projects/[0-9]+/uploads$ {
         limit_req zone=uploads burst=3 nodelay;
         client_max_body_size ${GEOPORTAL_UPLOAD_MAX_BODY};

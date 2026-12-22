@@ -17,6 +17,8 @@ import { ImageProperties, ImageStatus } from '../domain/model/flight.entity';
 const FAILED_COLOR = '#dc2626';
 /** Pending amber. */
 const PENDING_COLOR = '#d97706';
+/** Processed without coverage: the photos of a palm inventory. */
+const COUNTED_COLOR = '#475569';
 
 /** Sequential coverage scale, from lowest to highest. */
 const SCALE: readonly { readonly upTo: number; readonly color: string }[] = [
@@ -36,6 +38,7 @@ export const LEGEND = {
   })),
   failed: FAILED_COLOR,
   pending: PENDING_COLOR,
+  counted: COUNTED_COLOR,
 } as const;
 
 export function colorForCoverage(pct: number): string {
@@ -49,7 +52,7 @@ export function colorForStatus(status: ImageStatus, coverage: number | null): st
   if (status === 'PENDING') {
     return PENDING_COLOR;
   }
-  return coverage === null ? PENDING_COLOR : colorForCoverage(coverage);
+  return coverage === null ? COUNTED_COLOR : colorForCoverage(coverage);
 }
 
 /** Style of a point. */

@@ -56,13 +56,6 @@ import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/proj
 
         <!-- ── What was read ── -->
         <section class="data" [attr.aria-label]="'preview.data-label' | translate">
-          @if (differentCode()) {
-            <p class="alert alert--severe" role="alert">
-              <app-icon name="warning_amber" />
-              {{ 'preview.other-flight' | translate: { flight: preview().flight.code, expected: expectedFlight() } }}
-            </p>
-          }
-
           <div class="data-card">
             <h3>{{ 'preview.flight' | translate }}</h3>
             <p class="flight__code panel-code">{{ preview().flight.code }}</p>
@@ -225,9 +218,6 @@ import { ReportPreview as ReportPreviewEntity } from '../../../domain/model/proj
     .alert app-icon { flex: 0 0 auto; font-size: 16px; color: var(--warning); }
     .alert--info { padding: .5rem .65rem; border-radius: var(--radius-sm); background: var(--pri-bg); }
     .alert--info app-icon { color: var(--pri); }
-    .alert--severe { padding: .6rem .7rem; border-radius: var(--radius-sm);
-                     background: var(--danger-bg); color: #991b1b; font-weight: var(--peso-seminegrita); }
-    .alert--severe app-icon { color: var(--danger); }
 
     .preview__actions { display: flex; align-items: center; gap: .6rem; padding: .8rem 1.1rem;
                         border-top: 1px solid var(--border); background: var(--bg-alt); }
@@ -244,8 +234,6 @@ export class ReportPreview {
   readonly preview = input.required<ReportPreviewEntity>();
   /** Builds the URL of page N; whoever knows the project decides it. */
   readonly pageUrl = input.required<(page: number) => string>();
-  /** Flight from which replacing the report was asked, to warn if the PDF belongs to another one. */
-  readonly expectedFlight = input<string | null>(null);
   readonly confirming = input(false);
 
   readonly confirm = output<void>();
@@ -265,11 +253,6 @@ export class ReportPreview {
   protected readonly assets = computed(() =>
     Object.entries(this.preview().assets).map(([type, name]) => ({ type, name })),
   );
-
-  protected readonly differentCode = computed(() => {
-    const expected = this.expectedFlight();
-    return expected !== null && expected !== this.preview().flight.code;
-  });
 
   constructor() {
     // Native modal: it traps the focus, blocks the background and closes with Esc.

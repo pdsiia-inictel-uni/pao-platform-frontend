@@ -74,7 +74,11 @@
     "suggestions": {
       "coverage": "what was the mean coverage?",
       "failed": "how many images failed?",
+      "heatmap": "where is aguaje concentrated?",
+      "most-palms": "which photos have the most palms?",
       "most-trees": "which images have the most trees?",
+      "palms-by-species": "how many palms are there of each species?",
+      "palms-total": "how many palms are there in total?",
       "trees": "how many aguaje trees were estimated?"
     },
     "waiting": "Waiting for the answer",
@@ -90,19 +94,6 @@
     "optional": "optional",
     "saving": "Saving…",
     "close": "Close"
-  },
-  "consistency": {
-    "check-layer": "Check the layer",
-    "correct": "The layer matches the report.",
-    "flight-check": "Check of the flight",
-    "link": "Link",
-    "link-hint": "Link a layer of the project to this flight:",
-    "linked-to": "linked to",
-    "nothing": "nothing",
-    "published": "Published in this flight",
-    "report-declares": "The report declares",
-    "see-compared": "See what was compared",
-    "title": "Report and layer"
   },
   "coordinates": {
     "lon-lat": "Lon/Lat"
@@ -143,29 +134,41 @@
   },
   "files": {
     "features": "{{count}} features",
+    "pdf-again": "There was a problem processing it. You can upload it again.",
+    "kml-delete": "Delete KML",
+    "kml-delete-message": "The layer «{{name}}» will be removed from the map. You can upload another KML afterwards. This cannot be undone.",
+    "kml-deleted": "KML layer deleted.",
+    "kml-upload": "Upload KML layer",
+    "kml-wrong": "That file is not a KML.",
+    "pdf-delete": "Delete PDF",
+    "pdf-delete-message": "The report of flight {{name}} will be deleted with its results and its chat. You can upload another PDF afterwards. This cannot be undone.",
+    "pdf-deleted": "PDF report deleted.",
     "flight": "Flight {{code}}",
-    "kml-none": "This project has no KML or KMZ layers.",
+    "kml-none": "This project has no KML layer.",
     "kml-preview": "Palms of «{{name}}» seen from above",
-    "kml-title": "Palm layer (KML or KMZ)",
+    "kml-title": "Palm layer (KML)",
     "next": "Next page",
     "page-alt": "Page {{page}} of {{total}} of the report",
     "pages": "{{count}} pages",
     "pdf-failed": "This PDF could not be read.",
+    "pdf-later": "You can upload it now. You will see a preview before it is registered.",
     "pdf-none": "This project has no PDF reports.",
-    "pdf-processing": "The server is reading the PDF. Open the card again in a few minutes.",
+    "pdf-processing": "The server is reading the PDF. It will appear here as soon as it is ready.",
+    "pdf-reading": "Reading the PDF…",
     "pdf-title": "PDF report",
+    "pdf-upload": "Upload PDF report",
     "previous": "Previous page",
     "see-map": "See on the map"
   },
   "flights": {
     "images": "Images",
     "legend-failed": "<strong>Not processed</strong> — the flight covered the point, but it could not be measured",
+    "legend-photo": "Photo of the flight. Tap it to see how many palms appear in it; the same palm appears in several photos.",
     "legend-pending": "<strong>Pending</strong> — the report records it as pending",
     "legend-scale": "Coverage scale from 0 to more than {{max}} %",
     "legend-title": "Aguajal coverage per image (%)",
     "loading": "Loading flights…",
-    "none": "This project has no flights yet. They register themselves when the PDF report of each one is uploaded.",
-    "replace-report": "Replace the report of {{flight}} (the previous one is archived)",
+    "none": "This project has no flight yet. It registers itself when the PDF report is uploaded.",
     "status": {
       "failed": "With error",
       "indexing": "Indexing",
@@ -180,8 +183,7 @@
     "title-no-report": "This flight has no PDF report loaded yet",
     "title-processing": "The report is being processed",
     "title-ready": "See the results of {{flight}}",
-    "unprocessed": "Not processed",
-    "upload-report": "Upload the PDF report of {{flight}}"
+    "unprocessed": "Not processed"
   },
   "footer": {
     "about": "Geoportal of INICTEL-UNI, part of its remote sensing research. Telepalma, a computer vision model, recognizes every aguajal palm and its species in drone photos, and the geoportal places them on the map.",
@@ -246,6 +248,7 @@
     "close": "Close",
     "coverage": "Coverage",
     "failed": "The flight covered this point, but the processing could not measure it. There is no coverage, area or tree count.",
+    "palms": "Palms in the photo",
     "title": "Image {{index}}",
     "trees": "Trees"
   },
@@ -287,12 +290,8 @@
   },
   "layers": {
     "hide": "Hide the layer",
-    "index-legend": "Vegetation index",
-    "index-note": "High values (green) mean dense and vigorous vegetation; low ones, bare soil or water. Areas without data are not painted.",
-    "index-scale": "Scale of the index, from −1 to 1",
     "loading": "Loading layers…",
-    "none": "This project has no layers yet. Upload them from «Add files»: orthomosaics, vegetation indexes, heatmaps, satellite images or KML layers (parcels, tracks, points).",
-    "opacity": "Opacity",
+    "none": "This project does not have its KML layer yet.",
     "show": "Show the layer on the map",
     "species-hide": "Hide {{name}}",
     "species-legend": "Species of {{title}}",
@@ -302,14 +301,13 @@
     "vector-lines": "{{count}} line(s)",
     "vector-points": "{{count}} point(s)",
     "palms-count": "{{count}} palms",
-    "vector-polygons": "{{count}} polygon(s)",
-    "vector-title": "Vector layers (KML)"
+    "vector-polygons": "{{count}} polygon(s)"
   },
   "manage": {
     "title-all": "Projects",
     "title-mine": "My projects",
     "none-title": "No projects yet",
-    "none-text": "Publish the first one: upload its palm layer (KML or KMZ) and, if you have it, the PDF report.",
+    "none-text": "Publish the first one: upload its palm layer (KML) and, if you have it, the PDF report.",
     "search-placeholder": "Search by name, description or publisher",
     "status": "Status",
     "status-all": "All statuses",
@@ -375,16 +373,6 @@
     "error-text": "The map server did not answer. Try again in a few seconds.",
     "error-title": "The pixel could not be queried",
     "hint": "Click on the orthophoto to query the values of the pixel.",
-    "index": {
-      "bare": "Bare soil or very sparse vegetation",
-      "color": "Colour of the index on the map",
-      "dense": "Dense vegetation",
-      "indicative": "indicative",
-      "moderate": "Moderate vegetation",
-      "out-of-range": "Outside the range of the index (−1 to 1): it is the «no data» filler of the file.",
-      "sparse": "Sparse vegetation",
-      "water": "Water or surface without vegetation"
-    },
     "loading": "Querying the raster…",
     "no-data": "No data",
     "no-data-alpha": "The pixel is transparent (ALPHA_BAND = 0): it is inside the file but outside the area really covered by the flight.",
@@ -416,7 +404,6 @@
     "images-total": "in total",
     "next-page": "Next page",
     "original-text": "Original text: {{text}}",
-    "other-flight": "This PDF belongs to flight «{{flight}}», not to «{{expected}}». If you confirm, it will be registered in the flight the PDF says.",
     "page-alt": "Page {{page}} of {{total}} of the report",
     "page-of": "Page {{page}} of {{total}}",
     "pages": "{{count}} pages",
@@ -428,24 +415,6 @@
     "title": "Report preview",
     "unreadable": "unreadable in the PDF",
     "zone-version": "Zone / version"
-  },
-  "product-types": {
-    "HEATMAP": {
-      "hint": "Coverage or density already coloured.",
-      "label": "Heatmap"
-    },
-    "ORTHOMOSAIC": {
-      "hint": "The image of the flight in colour (RGB or RGBA).",
-      "label": "Drone orthomosaic"
-    },
-    "SATELLITE_IMAGE": {
-      "hint": "Satellite scene in true colour.",
-      "label": "Satellite image"
-    },
-    "VEGETATION_INDEX": {
-      "hint": "NDVI, NDRE, GNDVI… A band of values; painted with a colour ramp.",
-      "label": "Vegetation index"
-    }
   },
   "projects": {
     "clear-filters": "Clear filters",
@@ -477,7 +446,7 @@
   },
   "publish": {
     "change": "Change",
-    "choose-layer": "Choose a KML, KMZ or TIF file",
+    "choose-layer": "Choose a KML file",
     "choose-report": "Choose a PDF file",
     "confirm-draft-text": "Only you and the administrator will see «{{name}}».",
     "confirm-draft-title": "Save as a draft?",
@@ -513,7 +482,7 @@
     "too-big": "The file is {{size}}; the maximum is {{max}} MB.",
     "visibility": "Who will see it?",
     "working": "Publishing…",
-    "wrong-layer": "That file is not a KML, a KMZ or a TIF.",
+    "wrong-layer": "That file is not a KML (.kml).",
     "wrong-report": "That file is not a PDF."
   },
   "reader": {
@@ -545,21 +514,18 @@
   },
   "upload": {
     "choose": "Choose",
-    "intro": "Upload the PDF report of a flight, a layer (GeoTIFF, KMZ or KML) or both at once. The flight is identified by reading the report.",
-    "layer": "Layer: GeoTIFF, KMZ or KML",
-    "layer-format": "A layer is uploaded as GeoTIFF, KMZ or KML ({{extensions}}).",
+    "intro": "Each project takes a single PDF report and a single KML layer.",
+    "layer": "KML layer",
+    "layer-format": "The layer must be a KML file (.kml).",
     "none-chosen": "No file chosen",
     "remove-layer": "Remove the layer",
     "remove-report": "Remove the report",
     "report": "PDF report",
     "report-must-be-pdf": "The report must be a PDF file.",
     "submit": "Upload to the project",
-    "suggested": "Suggested by the file name. Change it if it is not what you uploaded.",
     "title": "Add files",
     "too-large": "«{{name}}» weighs more than {{max}} MB, which is the maximum allowed.",
-    "uploading": "Uploading…",
-    "vector-note": "A KML is added as a vector layer: its points, lines and polygons are drawn over the map as they come in the file, so there is no type to choose.",
-    "what-is-it": "What is this layer?"
+    "uploading": "Uploading…"
   },
   "users": {
     "consequence-account": "Their account: they will no longer sign in.",
@@ -618,8 +584,6 @@
     "hide-panel": "Hide panel",
     "hint-image": "Click on a point to see the metrics of that image.",
     "hint-pixel": "Click on the map to query the pixel values.",
-    "layer-linked": "Layer linked to the flight.",
-    "link-failed": "The layer could not be linked.",
     "management": "Project management",
     "management-short": "Management",
     "map": "Interactive orthophoto map",

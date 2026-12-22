@@ -4,9 +4,9 @@ import { LayerSummary } from '../../catalog/domain/model/raster-layer.entity';
 import { createRasterLayer } from './map.factory';
 
 const LAYER: LayerSummary = {
-  slug: 'upload-abcdef123456',
-  title: 'ndvi-single-band',
-  wmsLayer: 'uploads:upload-abcdef123456',
+  slug: 'aguajal-parinari',
+  title: 'Parinari',
+  wmsLayer: 'inictel:aguajal-parinari',
   nativeSrid: 32718,
   extent: { minLon: -73.75, minLat: -4.92, maxLon: -73.71, maxLat: -4.88 },
   gsdCm: 5,
@@ -22,20 +22,7 @@ describe('raster layer of the viewer', () => {
   it('a colour layer is requested as is, tiled', () => {
     const p = params(LAYER);
 
-    expect(p['LAYERS']).toBe('uploads:upload-abcdef123456');
+    expect(p['LAYERS']).toBe('inictel:aguajal-parinari');
     expect(p['TILED']).toBe(true);
-    expect(p['SLD_BODY']).toBeUndefined();
-  });
-
-  it('a vegetation index carries its style in the request', () => {
-    const p = params({ ...LAYER, representation: 'INDEX_RAMP' });
-
-    expect(p['SLD_BODY']).toContain('<ColorMap type="ramp">');
-    expect(p['SLD_BODY']).toContain('<Name>uploads:upload-abcdef123456</Name>');
-  });
-
-  it('and has NO TILED: a cached tile was generated with the default style', () => {
-    // With TILED, GeoServer can serve the tile from GeoWebCache.
-    expect(params({ ...LAYER, representation: 'INDEX_RAMP' })['TILED']).toBeUndefined();
   });
 });

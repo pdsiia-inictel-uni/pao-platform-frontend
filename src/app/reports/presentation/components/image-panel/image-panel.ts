@@ -32,16 +32,19 @@ import { colorForStatus } from '../../../infrastructure/results-layer.factory';
         </p>
       } @else {
         <dl class="panel__metrics">
+          <!-- A palm inventory does not measure coverage: only its count is shown. -->
+          @if (measured()) {
+            <div>
+              <dt>{{ 'image.coverage' | translate }}</dt>
+              <dd>{{ number(data().coverage_pct) }} <span>%</span></dd>
+            </div>
+            <div>
+              <dt>{{ 'image.area' | translate }}</dt>
+              <dd>{{ number(data().area_m2) }} <span>m²</span></dd>
+            </div>
+          }
           <div>
-            <dt>{{ 'image.coverage' | translate }}</dt>
-            <dd>{{ number(data().coverage_pct) }} <span>%</span></dd>
-          </div>
-          <div>
-            <dt>{{ 'image.area' | translate }}</dt>
-            <dd>{{ number(data().area_m2) }} <span>m²</span></dd>
-          </div>
-          <div>
-            <dt>{{ 'image.trees' | translate }}</dt>
+            <dt>{{ (measured() ? 'image.trees' : 'image.palms') | translate }}</dt>
             <dd>{{ data().tree_count ?? '—' }}</dd>
           </div>
         </dl>
@@ -107,6 +110,10 @@ export class ImagePanel {
   readonly close = output<void>();
 
   protected readonly failed = computed(() => this.data().status !== 'OK');
+
+  protected readonly measured = computed(
+    () => this.data().coverage_pct !== null || this.data().area_m2 !== null,
+  );
 
   protected readonly color = computed(() =>
     colorForStatus(this.data().status, this.data().coverage_pct),

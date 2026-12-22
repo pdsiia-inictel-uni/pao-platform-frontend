@@ -1,23 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
-import { ProductType } from '../../../../catalog/domain/model/raster-layer.entity';
-import { INDEX_RAMP } from '../../../../map-viewer/infrastructure/wms-styles';
-import { formatDate, formatNumber } from '../../../../shared/infrastructure/i18n/formatting';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { LoadingIndicator } from '../../../../shared/presentation/components/loading-indicator/loading-indicator';
 import { SpeciesCount } from '../../../domain/model/palm-inventory';
-import { ProjectLayer, VectorLayer } from '../../../domain/model/project.entity';
+import { VectorLayer } from '../../../domain/model/project.entity';
 import { vectorColor } from '../../../infrastructure/vector-layer.factory';
 import { PalmInventoryPanel } from '../palm-inventory-panel/palm-inventory-panel';
-
-/** Icon of each layer type. The same one the upload form uses. */
-export const PRODUCT_ICONS: Record<ProductType, string> = {
-  ORTHOMOSAIC: 'terrain',
-  VEGETATION_INDEX: 'eco',
-  HEATMAP: 'whatshot',
-  SATELLITE_IMAGE: 'satellite',
-};
 
 /** Layers of the open project, as the server lists them. */
 @Component({
@@ -28,76 +17,11 @@ export const PRODUCT_ICONS: Record<ProductType, string> = {
     <section class="panel-section" [attr.aria-label]="'layers.title' | translate">
       @if (loading()) {
         <app-loading-indicator message="layers.loading" />
-      } @else if (layers().length === 0 && vectorLayers().length === 0) {
+      } @else if (vectorLayers().length === 0) {
         <p class="panel-text">{{ 'layers.none' | translate }}</p>
       } @else {
-        @if (layers().length) {
-          <ul class="panel-list">
-            @for (l of layers(); track l.slug) {
-              <li>
-                <button
-                  type="button"
-                  class="panel-row"
-                  [class.panel-row--active]="l.slug === activeSlug()"
-                  [attr.aria-pressed]="l.slug === activeSlug()"
-                  [title]="(l.slug === activeSlug() ? 'layers.hide' : 'layers.show') | translate"
-                  (click)="toggle(l)"
-                >
-                  <app-icon class="panel-row__icon" [name]="icon(l)" />
-                  <span class="panel-row__text">
-                    <span class="panel-row__title">{{ l.title }}</span>
-                    <span class="panel-row__meta">
-                      <span class="type">{{ l.productLabel }}</span>
-                      @if (l.flightCode) {
-                        <span class="panel-code">{{ l.flightCode }}</span>
-                      }
-                      @if (l.capturedOn) {
-                        <span>{{ date(l.capturedOn) }}</span>
-                      }
-                      @if (l.gsdCm) {
-                        <span>{{ resolution(l.gsdCm) }}</span>
-                      }
-                    </span>
-                  </span>
-                  <app-icon class="panel-row__eye"
-                            [name]="l.slug === activeSlug() ? 'visibility' : 'visibility_off'" />
-                </button>
-              </li>
-            }
-          </ul>
-
-          <!-- Opacity of the visible layer: to compare it with the satellite or the palms. -->
-          @if (activeSlug() && hasActiveRaster()) {
-            <div class="opacity">
-              <label class="opacity__label" for="raster-opacity">
-                {{ 'layers.opacity' | translate }}
-                <strong>{{ percent(opacity()) }}</strong>
-              </label>
-              <input id="raster-opacity" class="opacity__range" type="range" min="0" max="100" step="5"
-                     [value]="round(opacity() * 100)"
-                     [attr.aria-valuetext]="percent(opacity())"
-                     (input)="onOpacity($event)" />
-            </div>
-          }
-
-          @if (activeIndex()) {
-            <div class="legend">
-              <p class="legend__title">{{ 'layers.index-legend' | translate }}</p>
-              <div class="ramp" role="img" [attr.aria-label]="'layers.index-scale' | translate"
-                   [style.background-image]="gradient()"></div>
-              <div class="ramp__marks" aria-hidden="true">
-                <span>−1</span><span>0</span><span>{{ half() }}</span><span>1</span>
-              </div>
-              <p class="legend__note">{{ 'layers.index-note' | translate }}</p>
-            </div>
-          }
-        }
-
         @if (vectorLayers().length) {
           <div class="vectors">
-            @if (layers().length) {
-              <h3 class="vectors__title">{{ 'layers.vector-title' | translate }}</h3>
-            }
             <ul class="panel-list">
               @for (v of vectorLayers(); track v.slug) {
                 <li>
@@ -173,18 +97,6 @@ export const PRODUCT_ICONS: Record<ProductType, string> = {
     /* The «·» separator of the panel must not appear after the type label. */
     .panel-row__meta > .type + span::before { content: none; margin-right: 0; }
 
-    .panel-list + .vectors, .legend + .vectors { margin-top: 14px; }
-    /* A divider only when the raster list (or its legend) is above. */
-    .panel-list + .vectors,
-    .legend + .vectors { padding-top: 14px; border-top: 1px dashed var(--border); }
-
-    .vectors__title {
-      margin: 0 0 6px;
-      font-size: var(--texto-xs);
-      font-weight: var(--peso-seminegrita);
-      color: var(--ink-secondary);
-    }
-
     /* The colour of the layer on the map: filled while it is visible. */
     .swatch {
       flex-shrink: 0;
@@ -198,55 +110,10 @@ export const PRODUCT_ICONS: Record<ProductType, string> = {
     /* Three species in one square: the layer has one colour per species. */
     .swatch--species { border: 0; }
 
-    .opacity { margin-top: 12px; padding: 10px 12px; background: var(--bg-alt);
-               border-radius: var(--radius-sm); }
-    .opacity__label { display: flex; justify-content: space-between; align-items: baseline;
-                      font-size: var(--texto-xs); color: var(--ink-secondary); }
-    .opacity__label strong { font-variant-numeric: tabular-nums; color: var(--ink); }
-    .opacity__range { width: 100%; margin: 6px 0 0; accent-color: var(--pri); cursor: pointer; }
-
-    .legend {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .legend__title {
-      margin: 0 0 8px;
-      font-size: var(--texto-xs);
-      font-weight: var(--peso-seminegrita);
-      color: var(--ink-secondary);
-    }
-
-    .ramp {
-      height: 10px;
-      border-radius: 3px;
-    }
-
-    .ramp__marks {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 4px;
-      font-size: var(--texto-xs);
-      font-variant-numeric: tabular-nums;
-      color: var(--muted);
-    }
-
-    .legend__note {
-      margin: 8px 0 0;
-      font-size: var(--texto-xs);
-      line-height: 1.45;
-      color: var(--muted);
-    }
   `,
 })
 export class LayerSelector {
-  private readonly translate = inject(TranslateService);
-
-  readonly layers = input.required<readonly ProjectLayer[]>();
   readonly loading = input(false);
-  readonly activeSlug = input<string | null>(null);
-
   /** Vector layers (KML) of the project, and which ones are on the map. */
   readonly vectorLayers = input<readonly VectorLayer[]>([]);
   readonly visibleVectors = input<ReadonlySet<string>>(new Set());
@@ -255,12 +122,6 @@ export class LayerSelector {
   readonly vectorSpecies = input<ReadonlyMap<string, readonly SpeciesCount[]>>(new Map());
   readonly hiddenSpecies = input<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
 
-  /** Opacity of the visible raster, 0–1. */
-  readonly opacity = input(1);
-  readonly opacityChange = output<number>();
-
-  /** `null` means «turn the layer off». */
-  readonly select = output<ProjectLayer | null>();
   /** Shows or hides a vector layer; the others stay as they are. */
   readonly toggleVector = output<VectorLayer>();
   /** Turns a species of an inventory on or off. */
@@ -269,48 +130,6 @@ export class LayerSelector {
   readonly resetPalms = output<string>();
 
   protected readonly noneHidden: ReadonlySet<string> = new Set();
-
-  /** The visible layer is painted with the index ramp: it must be explained. */
-  protected readonly activeIndex = computed(() =>
-    this.layers().some((l) => l.slug === this.activeSlug() && l.representation === 'INDEX_RAMP'),
-  );
-
-  /** The gradient is built with the SAME steps as the style of the map. */
-  protected readonly gradient = computed(() => {
-    const steps = INDEX_RAMP.map((s) => `${s.color} ${Math.round(((s.value + 1) / 2) * 100)}%`);
-    return `linear-gradient(to right, ${steps.join(', ')})`;
-  });
-
-  protected readonly hasActiveRaster = computed(() =>
-    this.layers().some((l) => l.slug === this.activeSlug()),
-  );
-
-  protected onOpacity(event: Event): void {
-    this.opacityChange.emit(Number((event.target as HTMLInputElement).value) / 100);
-  }
-
-  protected percent(value: number): string {
-    return `${Math.round(value * 100)} %`;
-  }
-
-  protected round(value: number): number {
-    return Math.round(value);
-  }
-
-  protected resolution(gsdCm: number): string {
-    const lang = this.translate.getCurrentLang();
-    return gsdCm >= 100
-      ? `${formatNumber(Math.round(gsdCm) / 100, lang, 2)} m/px`
-      : `${formatNumber(Math.round(gsdCm * 10) / 10, lang, gsdCm < 10 ? 1 : 0)} cm/px`;
-  }
-
-  protected half(): string {
-    return this.translate.getCurrentLang() === 'es' ? '0,5' : '0.5';
-  }
-
-  protected date(iso: string): string {
-    return formatDate(iso, this.translate.getCurrentLang());
-  }
 
   protected color(slug: string): string {
     return vectorColor(slug);
@@ -331,13 +150,5 @@ export class LayerSelector {
     const step = 100 / list.length;
     const stops = list.map((s, i) => `${s.color} ${i * step}% ${(i + 1) * step}%`);
     return `linear-gradient(135deg, ${stops.join(', ')})`;
-  }
-
-  protected icon(l: ProjectLayer): string {
-    return PRODUCT_ICONS[l.productType] ?? 'layers';
-  }
-
-  protected toggle(l: ProjectLayer): void {
-    this.select.emit(l.slug === this.activeSlug() ? null : l);
   }
 }

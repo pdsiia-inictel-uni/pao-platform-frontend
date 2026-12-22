@@ -13,8 +13,6 @@ import {
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { Representation } from '../../../../catalog/domain/model/raster-layer.entity';
-import { indexColor } from '../../../../map-viewer/infrastructure/wms-styles';
 import { ToastStore } from '../../../../shared/application/toast.store';
 import { formatDegrees, formatMetres } from '../../../../shared/infrastructure/geo/utm';
 import { formatNumber } from '../../../../shared/infrastructure/i18n/formatting';
@@ -43,8 +41,6 @@ export class FloatingPixelPanel {
   readonly sample = input<PixelSample | null>(null);
   readonly state = input<ReadingState>('ready');
   readonly layerTitle = input<string>('');
-  /** How the queried layer is painted. */
-  readonly representation = input<Representation | undefined>(undefined);
   /** A pinned reading is not replaced when another point is queried. */
   readonly pinned = input<boolean>(false);
   /** The tracking switch is only offered in the active panel. */
@@ -84,38 +80,6 @@ export class FloatingPixelPanel {
   });
 
   protected readonly noData = computed(() => this.sample()?.noData === true || this.zeroAlpha());
-
-  // ── Vegetation index ──────────────────────────────────────────────────────
-
-  /** Value of the index if the queried layer is one; `null` otherwise. */
-  protected readonly indexValue = computed<number | null>(() => {
-    if (this.representation() !== 'INDEX_RAMP') {
-      return null;
-    }
-    const band = this.sample()?.bands.find((b) => b.name.toUpperCase() === 'GRAY_INDEX');
-    return band?.value ?? null;
-  });
-
-  /** The same colour that value is painted with on the map. */
-  protected readonly indexColor = computed(() => indexColor(this.indexValue() ?? NaN));
-
-  protected readonly indexOutOfRange = computed(() => {
-    const value = this.indexValue();
-    return value !== null && (value < -1 || value > 1);
-  });
-
-  /** Indicative reading of the value (translation key). */
-  protected readonly indexInterpretation = computed(() => {
-    const value = this.indexValue();
-    if (value === null || this.indexOutOfRange()) {
-      return '';
-    }
-    if (value < 0) return 'pixel.index.water';
-    if (value < 0.2) return 'pixel.index.bare';
-    if (value < 0.4) return 'pixel.index.sparse';
-    if (value < 0.6) return 'pixel.index.moderate';
-    return 'pixel.index.dense';
-  });
 
   /** With decimals when it has them: an index lives between −1 and 1. */
   protected formattedValue(value: number): string {

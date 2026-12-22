@@ -28,9 +28,8 @@ const IN_PAGE = () => new HttpContext().set(ERRORS_SHOWN_BY_THE_FORM, true);
 
 /** The same caps the server applies; here only to say it before uploading. */
 const MAX_MB = 25;
-/** The palm layer (KML/KMZ) or the density raster (GeoTIFF) that Telepalma writes. */
-const LAYER_EXTENSIONS = ['.kml', '.kmz', '.tif', '.tiff'];
-const RASTER_EXTENSIONS = ['.tif', '.tiff'];
+/** The palm layer that Telepalma writes. */
+const LAYER_EXTENSIONS = ['.kml'];
 const REPORT_EXTENSIONS = ['.pdf'];
 
 /** Publishing a project, on its own page. */
@@ -119,12 +118,6 @@ export class NewProject {
     (kind === 'layer' ? this.layer : this.report).set(null);
   }
 
-  /** What the chosen layer represents. */
-  private layerProduct(): 'HEATMAP' | 'ORTHOMOSAIC' {
-    const name = this.layer()?.name.toLowerCase() ?? '';
-    return RASTER_EXTENSIONS.some((ext) => name.endsWith(ext)) ? 'HEATMAP' : 'ORTHOMOSAIC';
-  }
-
   private accept(kind: 'layer' | 'report', file: File): void {
     const error = kind === 'layer' ? this.layerError : this.reportError;
     const extensions = kind === 'layer' ? LAYER_EXTENSIONS : REPORT_EXTENSIONS;
@@ -200,7 +193,7 @@ export class NewProject {
         this.projectId = project.id;
       });
       case 'layer': return this.run(task.id,
-        this.api.upload(this.projectId!, null, this.layer(), this.layerProduct(), IN_PAGE()),
+        this.api.upload(this.projectId!, null, this.layer(), IN_PAGE()),
         () => undefined);
       case 'report': return this.openReport();
       case 'publish': return this.run(task.id, this.api.publish(this.projectId!, IN_PAGE()), () => undefined);
