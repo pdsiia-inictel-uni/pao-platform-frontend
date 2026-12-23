@@ -26,7 +26,6 @@ export const routes: Routes = [
   { path: 'sign-in', title: 'titles.sign-in', loadComponent: signIn, canActivate: [visitorGuard] },
   { path: 'account', title: 'titles.account', loadComponent: account, canActivate: [signedInGuard] },
   { path: 'users', title: 'titles.users', loadComponent: users, canActivate: [adminGuard] },
-  // Publishing a project is its own page, not a form squeezed into the viewer panel.
   { path: 'projects', title: 'titles.projects', loadComponent: manageProjects, canActivate: [publisherGuard] },
   { path: 'projects/new', title: 'titles.publish', loadComponent: newProject, canActivate: [publisherGuard] },
   { path: 'projects/:id', title: 'titles.project', loadComponent: projectDetail, canActivate: [publisherGuard] },

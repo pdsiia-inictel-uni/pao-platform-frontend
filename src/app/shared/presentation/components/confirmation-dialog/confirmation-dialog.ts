@@ -10,7 +10,6 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 
 
-/** Confirmation dialog for irreversible actions. */
 @Component({
   selector: 'app-confirmation-dialog',
   imports: [TranslatePipe],

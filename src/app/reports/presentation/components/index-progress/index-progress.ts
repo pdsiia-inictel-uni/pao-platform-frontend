@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-/** How far the server is with the chat of a report. */
 @Component({
   selector: 'app-index-progress',
   imports: [TranslatePipe],

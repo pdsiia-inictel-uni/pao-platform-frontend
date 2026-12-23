@@ -36,7 +36,6 @@ import { TranslatePipe } from '@ngx-translate/core';
       to { transform: rotate(360deg); }
     }
 
-    /* Honours the system preference of reducing animations. */
     @media (prefers-reduced-motion: reduce) {
       .spinner { animation-duration: 2.5s; }
     }

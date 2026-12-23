@@ -7,7 +7,6 @@ import { SessionStore } from '../../identity/application/session.store';
 import { ToastStore } from '../application/toast.store';
 import { ERRORS_SHOWN_BY_THE_FORM, HANDLED_BY_THE_COMPONENT } from './http-errors';
 
-/** Turns HTTP failures into readable notifications. */
 export const httpErrorInterceptor: HttpInterceptorFn = (request, next) => {
   // The services are resolved only when a request FAILS, never up front.
   const injector = inject(Injector);

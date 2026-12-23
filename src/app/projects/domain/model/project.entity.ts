@@ -31,7 +31,6 @@ export interface UpdateProject extends CreateProject {
   readonly id: number;
 }
 
-/** Result of uploading the report, the KML layer, or both at once. */
 export interface ProjectUpload {
   readonly flightId: number | null;
   readonly flightCode: string | null;
@@ -59,7 +58,6 @@ export interface ProjectDeletion {
   readonly message: string;
 }
 
-/** A vector layer of the project (KML): points, lines and polygons. */
 export interface VectorLayer {
   readonly slug: string;
   readonly title: string;
@@ -88,7 +86,6 @@ export interface ChatState {
   readonly message: string;
 }
 
-/** Card of the project: where it is, what it has and whether there is a chat. */
 export interface ProjectSummary {
   readonly projectId: number;
   readonly name: string;

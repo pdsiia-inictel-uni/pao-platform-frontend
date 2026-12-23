@@ -18,14 +18,12 @@
   box-shadow: var(--shadow-md);
 }
 
-/* The map: the ground goes quiet and every palm is a point of its species. */
 .ground { fill: #E4ECE8; }
 .point { stroke: #fff; stroke-width: 5; }
 
 .halo { fill: none; stroke: rgba(255, 255, 255, .8); stroke-width: 10; }
 .ring { fill: none; stroke-width: 5; }
 
-/* Numbered because they ARE a sequence. */
 .stage__text { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; }
 
 .stage__marker {

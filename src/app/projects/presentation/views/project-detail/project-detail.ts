@@ -89,7 +89,6 @@ type Window = 'edit' | 'publish' | 'unpublish' | 'delete' | null;
           </section>
         </div>
 
-        <!-- Deleting is apart, at the end: it cannot be undone. -->
         <div class="danger">
           <div>
             <p class="danger__title">{{ 'projects.delete-title' | translate }}</p>
@@ -179,7 +178,6 @@ type Window = 'edit' | 'publish' | 'unpublish' | 'delete' | null;
     .setting { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 16px 40px;
                padding: 24px 28px; }
     .setting + .setting { border-top: 1px solid var(--border); }
-    /* The files take the whole width of the sheet: the drawing of the layer needs room. */
     .setting--wide { grid-template-columns: minmax(0, 1fr); }
     .setting__title { margin: 0; font-size: var(--texto-base); }
 

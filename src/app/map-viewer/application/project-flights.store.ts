@@ -15,7 +15,6 @@ import { ReportsApi } from '../../reports/infrastructure/reports-api';
 import { ToastStore } from '../../shared/application/toast.store';
 import { GeographicPoint, MapService, ResultHit } from '../infrastructure/map.service';
 
-/** Flights of the open project and the selected photo. */
 @Injectable()
 export class ProjectFlightsStore {
   private readonly api = inject(ReportsApi);
@@ -49,7 +48,6 @@ export class ProjectFlightsStore {
     this.destroyRef.onDestroy(() => clearTimeout(this.pollTimer));
   }
 
-  /** Polls while a report is being indexed. */
   load(projectId: number, polls = 0): void {
     clearTimeout(this.pollTimer);
     this.projectId = projectId;

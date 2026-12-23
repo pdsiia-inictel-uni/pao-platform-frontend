@@ -35,7 +35,6 @@ export class AuthApi {
   }
 }
 
-/** Administration of the publishers. Only the administrator gets answers here. */
 @Injectable({ providedIn: 'root' })
 export class UsersApi {
   private readonly http = inject(HttpClient);

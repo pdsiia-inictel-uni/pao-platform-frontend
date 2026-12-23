@@ -47,7 +47,6 @@ import { LANGUAGES, Language, rememberLanguage, supportedLanguage } from '../../
 
     .switcher__option:hover { color: var(--marca-700); }
 
-    /* The language in use: a white chip lifted from the track, in teal. */
     .switcher__option--active,
     .switcher__option--active:hover {
       color: var(--marca-600);

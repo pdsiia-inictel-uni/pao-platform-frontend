@@ -4,7 +4,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { SessionStore } from '../../../../identity/application/session.store';
 
-/** Foot of every page except the viewer, where the map takes the whole screen. */
 @Component({
   selector: 'app-footer',
   imports: [RouterLink, TranslatePipe],
@@ -48,7 +47,6 @@ import { SessionStore } from '../../../../identity/application/session.store';
   styles: `
     :host { display: block; }
 
-    /* Same background as the sections. */
     .footer {
       color: var(--muted);
       background: var(--card);
@@ -99,7 +97,6 @@ import { SessionStore } from '../../../../identity/application/session.store';
     /* The global paragraph colour is darker: here they inherit the soft one. */
     .footer p { color: inherit; }
 
-    /* The last line: small, soft and centred, it only closes the page. */
     .footer__bottom {
       max-width: calc(var(--container) + 48px);
       margin: 0 auto;

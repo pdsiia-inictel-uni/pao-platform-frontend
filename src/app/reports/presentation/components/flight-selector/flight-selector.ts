@@ -8,7 +8,6 @@ import { Flight, canUploadReport, isIndexing } from '../../../domain/model/fligh
 import { IndexProgress } from '../index-progress/index-progress';
 import { PHOTO_COLOR } from '../../../infrastructure/results-layer.factory';
 
-/** Flights of the project and legend of the results layer. */
 @Component({
   selector: 'app-flight-selector',
   imports: [Icon, IndexProgress, LoadingIndicator, TranslatePipe],
@@ -55,7 +54,6 @@ import { PHOTO_COLOR } from '../../../infrastructure/results-layer.factory';
         </ul>
       }
 
-      <!-- One report per project: its flight registers itself. -->
       @if (offerUpload()) {
         <label class="btn btn--primary btn--block upload-report" [class.upload-report--busy]="busy()">
           <input class="visually-hidden" type="file" accept="application/json,.json"
@@ -127,7 +125,6 @@ export class FlightSelector {
   readonly totalPoints = input<number | null>(null);
   /** Only the owner and the administrator upload the report. */
   readonly editable = input(false);
-  /** Some file of the project is being uploaded. */
   readonly busy = input(false);
 
   /** `null` means «turn the layer off». */

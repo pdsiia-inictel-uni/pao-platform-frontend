@@ -23,7 +23,6 @@ interface Task {
   readonly state: TaskState;
 }
 
-/** Publishing a project, on its own page. */
 @Component({
   selector: 'app-new-project',
   imports: [FormsModule, RouterLink, Icon, ReportPreview, ConfirmationDialog, TranslatePipe],

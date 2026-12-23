@@ -107,7 +107,6 @@ import { LanguageSwitcher } from '../language-switcher/language-switcher';
       padding: 0 1.5rem;
       background: var(--blanco);
       border-bottom: 1px solid var(--gris-200);
-      /* A soft shadow instead of a hard line: the bar floats over the page. */
       box-shadow: 0 6px 18px -14px rgba(15, 109, 122, .45);
       position: relative;
       z-index: 10;
@@ -173,7 +172,6 @@ import { LanguageSwitcher } from '../language-switcher/language-switcher';
     .nav__link:hover { background: var(--marca-50); color: var(--marca-800); }
     .nav__link:hover app-icon { color: var(--marca-600); }
 
-    /* The page you are on: a light teal pill, never a dark block. */
     .nav__link--active,
     .nav__link--active:hover {
       background: var(--marca-50);
@@ -233,7 +231,6 @@ import { LanguageSwitcher } from '../language-switcher/language-switcher';
       box-shadow: 0 0 0 2px var(--blanco), 0 0 0 3px var(--marca-100);
     }
 
-    /* A temporary password is still pending: a dot, explained on hover and in the page. */
     .me__alert {
       position: absolute;
       top: 2px;
@@ -245,7 +242,6 @@ import { LanguageSwitcher } from '../language-switcher/language-switcher';
       border-radius: 50%;
     }
 
-    /* «Sign in»: light, with the colour of the geoportal, and easy to find. */
     .sign-in {
       gap: .4rem;
       padding: 0 .9rem;
@@ -321,7 +317,6 @@ import { LanguageSwitcher } from '../language-switcher/language-switcher';
 
     .menu__separator { height: 1px; margin: .3rem .25rem; background: var(--gris-100); }
 
-    /* Narrower: the navigation keeps its icons, the account its initials. */
     @media (max-width: 1100px) {
       .me__data { display: none; }
       .me { padding: .2rem; }
@@ -344,7 +339,6 @@ import { LanguageSwitcher } from '../language-switcher/language-switcher';
       .sign-in span { display: none; }
     }
 
-    /* Very narrow: only the logos; they already say the name. */
     @media (max-width: 480px) {
       .brand__text { display: none; }
     }

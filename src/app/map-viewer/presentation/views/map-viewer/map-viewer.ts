@@ -64,7 +64,6 @@ const PANEL_TRANSITION_MS = 270;
 
 const isWideScreen = () => window.innerWidth >= FIXED_PANEL_WIDTH;
 
-/** Coordinates the project stores, the map and the panels. */
 @Component({
   selector: 'app-map-viewer',
   imports: [
@@ -184,7 +183,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     this.featureAnchor.release();
   }
 
-  // Projects
 
   protected openProject(project: Project): void {
     this.clearProject();
@@ -294,7 +292,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     }
   }
 
-  // Uploads
 
   protected onUpload({ report, layer }: UploadFiles): void {
     if (report) {
@@ -315,7 +312,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     this.loadProjects();
   }
 
-  // Map
 
   private onClick(point: GeographicPoint): void {
     // During a measurement, the click belongs to the drawing tool.
@@ -351,7 +347,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     this.measurement?.clear();
   }
 
-  // Flights and chat
 
   protected onFlightSelected(flight: Flight | null): void {
     this.flights.show(flight);
@@ -386,7 +381,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     }
   }
 
-  // Side panel
 
   /** Esc and the backdrop close the panel only while it is a drawer. */
   protected closeDrawer(): void {

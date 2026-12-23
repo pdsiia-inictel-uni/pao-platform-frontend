@@ -22,7 +22,6 @@ import { ToastStore } from '../../../application/toast.store';
     </div>
   `,
   styles: `
-    /* Under the header: the bottom of the map belongs to the coordinates and the chat. */
     .stack {
       position: fixed;
       top: 76px;

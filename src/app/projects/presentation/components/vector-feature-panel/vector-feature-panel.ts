@@ -7,14 +7,12 @@ import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { VectorFeatureProperties } from '../../../domain/model/project.entity';
 import { vectorColor } from '../../../infrastructure/vector-layer.factory';
 
-/** A feature of a vector layer (KML), anchored to the point clicked. */
 @Component({
   selector: 'app-vector-feature-panel',
   imports: [Icon, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (palm(); as p) {
-      <!-- A palm of a Telepalma inventory: its data with their meaning. -->
       <article class="panel panel--palm" [style.--species]="p.species.color">
         <header class="panel__header">
           <span class="panel__dot"></span>
@@ -179,7 +177,6 @@ export class VectorFeaturePanel {
 
   protected readonly color = computed(() => vectorColor(this.slug()));
 
-  /** The palm, if the feature belongs to a Telepalma inventory. */
   protected readonly palm = computed(() => palmFacts(this.data().attributes));
 
   protected readonly level = computed(() => {

@@ -9,7 +9,6 @@ import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { safeNext } from '../../../application/guards';
 import { SessionStore } from '../../../application/session.store';
 
-/** Sign in for publishers and the administrator. */
 @Component({
   selector: 'app-sign-in',
   imports: [FormsModule, Icon, TranslatePipe],
@@ -27,7 +26,6 @@ import { SessionStore } from '../../../application/session.store';
           @if (error(); as e) {
             <p class="form-alert" role="alert"><app-icon name="error_outline" /> {{ e }}</p>
           }
-          <!-- Outlined fields: the label sits on the top border. -->
           <div class="input-field">
             <label class="input-field__label" for="sign-in-email">{{ 'auth.email' | translate }}</label>
             <input placeholder=" " id="sign-in-email" type="email" name="email" [(ngModel)]="email" autocomplete="username"
@@ -59,7 +57,6 @@ import { SessionStore } from '../../../application/session.store';
   styles: `
     :host { display: block; min-height: 100%; }
 
-    /* The aguajal photo fills the page; the sign-in card floats over it. */
     .page {
       position: relative;
       display: grid;
@@ -78,7 +75,6 @@ import { SessionStore } from '../../../application/session.store';
       object-fit: cover;
     }
 
-    /* Darkens the canopy so the card stands out without hiding the palms. */
     .page::after {
       content: '';
       position: absolute;
@@ -86,7 +82,6 @@ import { SessionStore } from '../../../application/session.store';
       background: linear-gradient(180deg, rgb(6 40 36 / .35), rgb(6 40 36 / .6));
     }
 
-    /* A white card with soft edges, floating over the canopy. */
     .card {
       position: relative;
       z-index: 1;

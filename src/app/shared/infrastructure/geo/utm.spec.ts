@@ -3,9 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { formatNumber } from '../i18n/formatting';
 import { formatArea, formatDistance, formatMetres, toUtm, utmZoneOf } from './utm';
 
-/** Known WGS84 to UTM conversions. */
 describe('UTM conversion', () => {
-
   it('assigns the zone that corresponds to the longitude', () => {
     expect(utmZoneOf(-180)).toBe(1);
     expect(utmZoneOf(-78.0)).toBe(18);   // zone 18 spans [-78, -72)
@@ -44,7 +42,6 @@ describe('UTM conversion', () => {
 });
 
 describe('format of magnitudes', () => {
-
   it('expresses the distance in metres below the kilometre', () => {
     expect(formatDistance(945.5)).toBe('945.50 m');
     expect(formatDistance(1500)).toBe('1.500 km');

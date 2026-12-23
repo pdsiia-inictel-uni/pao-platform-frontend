@@ -10,7 +10,6 @@ const TABS: readonly { readonly id: Tab; readonly icon: string }[] = [
   { id: 'flights', icon: 'fact_check' },
 ];
 
-/** Tabs of an open project, with the keyboard of the ARIA tabs pattern. */
 @Component({
   selector: 'app-project-tabs',
   imports: [Icon, TranslatePipe],

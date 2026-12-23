@@ -1,4 +1,3 @@
-<!-- Cover: a drone photo of an aguajal, read by Telepalma -->
 <section class="cover" [attr.aria-label]="'home.cover.legend-label' | translate">
   <div class="cover__media">
     <svg class="cover__photo" [attr.viewBox]="'0 0 ' + photo.width + ' ' + photo.height"
@@ -15,7 +14,6 @@
           </g>
         }
       </g>
-      <!-- What the model decided about the crown under the pointer. -->
       @if (inspected(); as c) {
         <text class="tag" [attr.x]="c.x * photo.width" [attr.y]="(c.y - c.r * photo.width / photo.height) * photo.height - 16"
               text-anchor="middle">{{ 'home.cover.tag' | translate: { name: nameOf(c), confidence: percent(c) } }}</text>

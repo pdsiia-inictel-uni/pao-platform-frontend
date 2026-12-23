@@ -22,7 +22,6 @@ export class ReportsApi {
     return `${this.base(projectId)}/${flightId}/image-results.geojson`;
   }
 
-  /** Deletes the report with its flight, its results and its chat. */
   deleteReport(projectId: number, flightId: number): Observable<void> {
     return this.http.delete<void>(`${this.base(projectId)}/${flightId}/report`);
   }

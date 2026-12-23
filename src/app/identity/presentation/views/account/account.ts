@@ -207,7 +207,6 @@ import { MIN_PASSWORD_LENGTH, fullName, initialsOf } from '../../../domain/model
     .count--ok { color: var(--success); }
     .input-field__hint--bad { color: var(--danger); }
 
-    /* Edit profile: the colour of the geoportal, lighter than the main action. */
 
     @media (max-width: 720px) {
       .setting { grid-template-columns: minmax(0, 1fr); padding: 20px; }
@@ -244,7 +243,6 @@ export class Account {
   protected readonly savingPassword = signal(false);
   protected readonly passwordError = signal<string | null>(null);
 
-  /** The window open over the page, if any. */
   protected readonly window = signal<'profile' | 'password' | null>(null);
 
   constructor() {
@@ -260,7 +258,6 @@ export class Account {
     });
   }
 
-  /** Opens «Edit profile» filled with the saved data. */
   protected openProfile(): void {
     const user = this.session.user();
     if (!user) {

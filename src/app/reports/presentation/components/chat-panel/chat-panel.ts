@@ -21,7 +21,6 @@ import { AnswerPoint, ResultEvent, Turn, pointOf } from '../../../domain/model/c
 import { Flight, chatReady } from '../../../domain/model/flight.entity';
 import { ChatApi } from '../../../infrastructure/chat-api';
 
-/** Chat about a flight, as a floating card over the map. */
 @Component({
   selector: 'app-chat-panel',
   imports: [FormsModule, Icon, TranslatePipe],
@@ -91,7 +90,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
           }
         </div>
       } @else {
-
         <div class="chat__body" #thread role="log" aria-live="polite">
           @if (turns().length === 0) {
             <div class="welcome">
@@ -263,7 +261,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
                      color: #b91c1c; }
     .bubble__error app-icon { flex: 0 0 auto; font-size: 16px; }
 
-    /* Typing dots while the model answers. */
     .typing { display: inline-flex; gap: .22rem; padding: .15rem 0; }
     .typing i { width: .35rem; height: .35rem; border-radius: 50%;
                 background: currentColor; opacity: .35;
@@ -316,7 +313,6 @@ export class ChatPanel {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly projectId = input.required<number>();
-  /** All the flights of the project, to choose without leaving the chat. */
   readonly flights = input.required<readonly Flight[]>();
   /** `null` while none has been chosen. */
   readonly flight = input<Flight | null>(null);

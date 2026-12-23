@@ -14,7 +14,6 @@ import { formatArea, formatDistance } from '../../shared/infrastructure/geo/utm'
 
 export type MeasureMode = 'distance' | 'area' | null;
 
-/** Measurement of distances and areas on the map. */
 export class MeasurementTool {
   private readonly source = new VectorSource();
   private readonly layer: VectorLayer<VectorSource>;

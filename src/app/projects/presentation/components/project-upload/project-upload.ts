@@ -9,7 +9,6 @@ export interface UploadFiles {
   readonly layer: File | null;
 }
 
-/** Upload of files to the open project: its flight report and its KML layer. */
 @Component({
   selector: 'app-project-upload',
   imports: [Icon, TranslatePipe],

@@ -10,7 +10,6 @@
     }
   </header>
 
-  <!-- Everything on one page: data, files and who sees it. -->
   <form class="sheet" (submit)="$event.preventDefault(); submit()" novalidate>
     <!-- While it is sent nothing is edited: the whole form is locked at once. -->
     <fieldset class="lock" [disabled]="started()">
@@ -139,7 +138,6 @@
     </div>
   </form>
 
-  <!-- One last check before anything is sent. -->
   <app-confirmation-dialog
     [open]="confirming()"
     [title]="(visibility() === 'published' ? 'publish.confirm-published-title' : 'publish.confirm-draft-title') | translate"

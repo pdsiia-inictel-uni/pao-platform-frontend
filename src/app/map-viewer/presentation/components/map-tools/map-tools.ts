@@ -4,7 +4,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { MeasureMode } from '../../../infrastructure/measurement-tool';
 
-/** Map toolbar: measuring and side panel drawer. */
 @Component({
   selector: 'app-map-tools',
   imports: [Icon, TranslatePipe],

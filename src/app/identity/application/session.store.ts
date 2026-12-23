@@ -4,7 +4,6 @@ import { Observable, catchError, firstValueFrom, of, tap } from 'rxjs';
 import { Profile, User } from '../domain/model/user.entity';
 import { AuthApi } from '../infrastructure/auth-api';
 
-/** Who is using the geoportal right now. */
 @Injectable({ providedIn: 'root' })
 export class SessionStore {
   private readonly api = inject(AuthApi);

@@ -10,7 +10,6 @@ export interface User {
   readonly mustChangePassword: boolean;
 }
 
-/** A row of the administrator's list: the account and what it owns. */
 export interface UserSummary extends User {
   readonly projects: number;
   readonly publishedProjects: number;

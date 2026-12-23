@@ -27,7 +27,6 @@ import { searchText } from '../../../../shared/domain/model/search-text';
 
 type Window = 'card' | 'create' | 'create-confirm' | 'issued' | 'reset' | 'delete' | null;
 
-/** Users: what only the administrator does. */
 @Component({
   selector: 'app-users',
   imports: [FormsModule, Icon, LoadingIndicator, Modal, ConfirmationDialog, TranslatePipe],
@@ -63,7 +62,6 @@ export class Users implements OnInit {
   protected readonly fullName = fullName;
   protected readonly initialsOf = initialsOf;
 
-  /** The administrator first, then the publishers by name. */
   protected readonly visible = computed(() => {
     const text = searchText(this.query().trim());
     return [...this.users()]

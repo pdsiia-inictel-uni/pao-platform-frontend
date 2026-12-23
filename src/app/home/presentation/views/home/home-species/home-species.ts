@@ -3,7 +3,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { PALM_SPECIES } from '../../../../../projects/domain/model/palm-inventory';
 
-/** The three palms of the study, one beside the other. */
 @Component({
   selector: 'app-home-species',
   imports: [TranslatePipe],
@@ -44,7 +43,6 @@ import { PALM_SPECIES } from '../../../../../projects/domain/model/palm-inventor
     }
 
     .plate__name { font-size: var(--texto-xl); }
-    /* Scientific names go in italics: the botanical convention, not a decoration. */
     .plate__latin { margin-top: 2px; font-style: italic; color: var(--muted); }
 
     .plate__seen {

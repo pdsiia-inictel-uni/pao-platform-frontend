@@ -17,15 +17,12 @@ export class HomeCover {
   protected readonly photoSrc = coverPhotoSrc();
   protected readonly colorOf = crownColor;
 
-  /** The species of the photo with their crowns, in the order of the palm inventory. */
   protected readonly coverSpecies = PALM_SPECIES
     .map((s) => ({ ...s, count: COVER_CROWNS.filter((c) => c.species === s.key).length }))
     .filter((s) => s.count > 0);
 
-  /** The species the reader picked in the legend; `null` shows all of them. */
   protected readonly focus = signal<CoverSpecies | null>(null);
 
-  /** The crown under the pointer: its species and the confidence of the model. */
   protected readonly inspected = signal<CoverCrown | null>(null);
 
   protected nameOf(crown: CoverCrown): string {

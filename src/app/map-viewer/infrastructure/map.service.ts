@@ -37,7 +37,6 @@ export interface VectorHit {
   readonly feature: Feature;
 }
 
-/** A photo of the flight under the cursor. */
 export interface ResultHit extends GeographicPoint {
   readonly properties: ImageProperties;
   readonly coordinate: Coordinate;
@@ -56,7 +55,6 @@ export interface GeographicPoint {
   readonly lat: number;
 }
 
-/** Owner of the `ol/Map`. */
 @Injectable()
 export class MapService implements OnDestroy {
   private map: Map | null = null;
@@ -130,7 +128,6 @@ export class MapService implements OnDestroy {
     this.fit(extentToView(extent), 16);
   }
 
-  /** Mounts the results of the flight and frames the map over them. */
   mountResults(url: string): void {
     this.unmountResults();
 
@@ -191,7 +188,6 @@ export class MapService implements OnDestroy {
     });
   }
 
-  /** Shows a vector layer of the project and frames the map over it. */
   mountVector(slug: string, url: string): void {
     if (this.vectorLayers.has(slug)) {
       return;

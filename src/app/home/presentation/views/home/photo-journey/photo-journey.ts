@@ -11,7 +11,6 @@ const DETAIL = {
   height: COVER_PHOTO.height * 0.48,
 };
 
-/** «From the photo to the map», in three steps. */
 @Component({
   selector: 'app-photo-journey',
   imports: [TranslatePipe],

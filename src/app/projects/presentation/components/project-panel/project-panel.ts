@@ -13,7 +13,6 @@ import { searchText } from '../../../../shared/domain/model/search-text';
 /** From this many projects on, a search box earns its place. */
 const SEARCH_FROM = 7;
 
-/** The projects in the viewer: find one and open it. */
 @Component({
   selector: 'app-project-panel',
   imports: [FormsModule, RouterLink, Icon, LoadingIndicator, TranslatePipe],
@@ -121,7 +120,6 @@ const SEARCH_FROM = 7;
                     border-radius: var(--radio-md); }
     .search input:focus { outline: none; border-color: var(--marca-600); box-shadow: 0 0 0 2px var(--anillo-foco); }
 
-    /* One line per project, separated by a soft rule: no cards, no counters. */
     .list { margin: 0 -18px; padding: 0; list-style: none; }
     .list li + li { border-top: 1px solid var(--gris-100); }
     .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px;

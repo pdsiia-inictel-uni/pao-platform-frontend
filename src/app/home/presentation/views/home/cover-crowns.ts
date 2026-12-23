@@ -1,6 +1,5 @@
 import { PALM_SPECIES, UNKNOWN_SPECIES_COLOR } from '../../../../projects/domain/model/palm-inventory';
 
-/** The cover photo of the home page and the palm crowns Telepalma found in it. */
 
 export type CoverSpecies = 'huasai' | 'ungurahui' | 'aguaje';
 
@@ -55,7 +54,6 @@ export function coverPhotoSrc(): string {
   return globalThis.matchMedia?.('(max-width: 767.98px)').matches ? COVER_PHOTO.srcSmall : COVER_PHOTO.src;
 }
 
-/** The colour of a crown: the one of its species in the palm inventory of the map. */
 export function crownColor(crown: CoverCrown): string {
   return PALM_SPECIES.find((s) => s.key === crown.species)?.color ?? UNKNOWN_SPECIES_COLOR;
 }

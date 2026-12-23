@@ -69,7 +69,6 @@ import { SpeciesCount } from '../../../domain/model/palm-inventory';
     .species__count { font-size: var(--texto-sm); font-weight: var(--peso-seminegrita); color: var(--ink); font-variant-numeric: tabular-nums; }
     .species__of { font-weight: var(--peso-medio); color: var(--muted); }
 
-    /* Off: still listed, so it can be turned back on, but clearly not on the map. */
     .species__row--off { opacity: .45; }
     .species__row--off .species__dot { background: transparent !important; box-shadow: inset 0 0 0 2px var(--muted); }
     .species__row--off .species__name { text-decoration: line-through; }
@@ -105,7 +104,6 @@ export class PalmInventoryPanel {
   readonly toggleSpecies = output<string>();
   readonly reset = output<void>();
 
-  /** Each species, and whether the reader turned it off. */
   protected readonly rows = computed(() => {
     const hidden = this.hidden();
     return this.species().map((s) => ({ ...s, off: hidden.has(s.key), shown: s.count }));

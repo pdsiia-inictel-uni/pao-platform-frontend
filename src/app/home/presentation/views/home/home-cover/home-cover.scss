@@ -1,11 +1,9 @@
 :host { display: block; }
 
-/* Cover */
 .cover { color: #fff; background: var(--canopy); }
 
 .cover__media {
   position: relative;
-  /* The opening of the page, from the header. */
   height: clamp(460px, calc(76vh - var(--header-h)), 720px);
   overflow: hidden;
 }
@@ -89,7 +87,6 @@
 .species-key__count { font-weight: var(--peso-negrita); }
 
 @media (max-width: 767.98px) {
-  /* Smaller legend: one row on phones. */
   .cover__media { height: 68vh; min-height: 440px; }
   .reading { bottom: 14px; padding: 0 12px; }
   .reading__species { gap: 6px; }
@@ -97,7 +94,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* The rings are there from the start: no drawing, no delay. */
   .crown__ring, .crown__halo { animation: none; stroke-dashoffset: 0; }
   .crown, .species-key { transition: none; }
 }

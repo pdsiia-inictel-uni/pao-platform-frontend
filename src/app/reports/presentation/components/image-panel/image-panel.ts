@@ -5,7 +5,6 @@ import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { ImageProperties } from '../../../domain/model/flight.entity';
 import { PHOTO_COLOR } from '../../../infrastructure/results-layer.factory';
 
-/** Palms counted in a photo of the flight, anchored to its point on the map. */
 @Component({
   selector: 'app-image-panel',
   imports: [Icon, TranslatePipe],

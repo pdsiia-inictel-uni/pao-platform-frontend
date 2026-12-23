@@ -9,7 +9,6 @@ import type Feature from 'ol/Feature';
 
 import { GEOGRAPHIC_CRS, VIEW_CRS } from '../../map-viewer/infrastructure/map.factory';
 
-/** Photos of a flight. */
 export const PHOTO_COLOR = '#475569';
 
 const PHOTO_STYLE = new Style({

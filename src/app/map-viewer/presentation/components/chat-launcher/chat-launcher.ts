@@ -3,10 +3,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 
-/** How long the robot invites to ask. */
 export const GREETING_MS = 6000;
 
-/** Opens the chat; greets once per project. */
 @Component({
   selector: 'app-chat-launcher',
   imports: [Icon, TranslatePipe],
@@ -51,7 +49,6 @@ export const GREETING_MS = 6000;
     .chat-fab:hover { transform: translateY(-3px); }
     .chat-fab:active { transform: translateY(0); }
 
-    /* Without a processed report there is nothing to ask. */
     .chat-fab--locked:hover { transform: none; }
 
     .chat-fab--locked .chat-fab__robot {
@@ -59,7 +56,6 @@ export const GREETING_MS = 6000;
       opacity: 0.75;
     }
 
-    /* The robot leans in and waves while it invites to ask; a few seconds, once per project. */
     .chat-fab--greeting .chat-fab__robot {
       transform-origin: 50% 100%;
       animation: robot-wave 1.5s ease-in-out 3;

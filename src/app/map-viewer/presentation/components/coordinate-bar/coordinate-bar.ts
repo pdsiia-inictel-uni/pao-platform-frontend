@@ -10,7 +10,6 @@ export interface CursorReading {
   readonly utm: UtmCoordinate;
 }
 
-/** Reading of the coordinates under the pointer, in WGS84 and UTM. */
 @Component({
   selector: 'app-coordinate-bar',
   imports: [Icon, TranslatePipe],

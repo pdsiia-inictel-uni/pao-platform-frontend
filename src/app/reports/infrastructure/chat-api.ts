@@ -9,12 +9,10 @@ export interface SseEvent {
   readonly data: any;
 }
 
-/** Client of the chat over Server-Sent Events. */
 @Injectable({ providedIn: 'root' })
 export class ChatApi {
   private readonly translate = inject(TranslateService);
 
-  /** Opens the conversation and yields events as they arrive. */
   async *converse(
     projectId: number,
     flightId: number,
@@ -22,7 +20,6 @@ export class ChatApi {
     sessionId: number | null,
     signal: AbortSignal,
   ): AsyncGenerator<SseEvent> {
-
     const response = await fetch(
       `${environment.apiUrl}/projects/${projectId}/flights/${flightId}/chat`,
       {

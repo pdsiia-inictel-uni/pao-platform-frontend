@@ -5,7 +5,6 @@ import { Project } from '../domain/model/project.entity';
 /** Where the project is remembered between reloads. */
 const STORAGE_KEY = 'geoportal.activeProject';
 
-/** The project being looked at. */
 @Injectable({ providedIn: 'root' })
 export class ActiveProjectStore {
   private readonly projectSignal = signal<Project | null>(null);

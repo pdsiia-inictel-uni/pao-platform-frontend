@@ -42,7 +42,6 @@ function decimalsOf(value: number): number {
   return dot < 0 ? 0 : text.length - dot - 1;
 }
 
-/** Short date in the language of the interface: «Dec 18, 2025» / «18 dic 2025». */
 export function formatDate(value: string | Date | null | undefined, language: string): string {
   if (!value) {
     return '—';

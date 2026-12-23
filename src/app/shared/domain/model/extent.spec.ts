@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { unionExtent } from './extent';
 
-/** The union must hold every extent. */
 describe('union of extents', () => {
-
   it('holds every extent and ignores the missing ones', () => {
     expect(unionExtent([
       { minLon: -74.70, minLat: -8.60, maxLon: -74.69, maxLat: -8.59 },

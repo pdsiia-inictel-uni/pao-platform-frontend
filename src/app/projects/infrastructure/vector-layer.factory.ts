@@ -62,7 +62,6 @@ export function palmRadiusPx(resolution: number): number {
   return resolution < NEAR_RESOLUTION ? PALM_RADIUS_NEAR : PALM_RADIUS_FAR;
 }
 
-/** Palm style: species dot with a white ring. */
 function palmStyles(color: string, radius: number, selected: boolean): Style[] {
   const styles: Style[] = [];
   if (selected) {
@@ -86,7 +85,6 @@ function palmStyles(color: string, radius: number, selected: boolean): Style[] {
   return styles;
 }
 
-/** Style function of a palm, or `null` if the feature is not one. */
 function palmStyle(layer: ProjectVectorLayer) {
   const cache = new Map<string, Style[]>();
   return (feature: FeatureLike, resolution: number): Style[] | undefined | null => {

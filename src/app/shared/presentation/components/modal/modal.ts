@@ -89,7 +89,6 @@ import { Icon } from '../icon/icon';
       .modal__actions { padding-bottom: .75rem; }
     }
 
-    /* Phone: the window takes the screen, with its header and actions in sight. */
     @media (max-width: 560px) {
       .modal, .modal--wide {
         width: 100vw;

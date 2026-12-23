@@ -30,7 +30,7 @@ npm audit --omit=dev
 
 ## Producción
 
-Copiar `.env.production` a `.env` en el servidor y ajustar sus valores:
+Copiar `.env.production.example` a `.env` en el servidor y ajustar sus valores:
 
 ```bash
 docker build -t geoportal-frontend .

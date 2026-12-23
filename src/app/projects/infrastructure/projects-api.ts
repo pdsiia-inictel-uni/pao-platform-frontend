@@ -32,12 +32,10 @@ export class ProjectsApi {
                                   { name: project.name, description: project.description ?? null });
   }
 
-  /** From now on everyone sees it, read only. */
   publish(id: number, context?: HttpContext): Observable<Project> {
     return this.http.put<Project>(`${this.base}/${id}/publication`, {}, { context });
   }
 
-  /** Back to draft: only its owner and the administrator see it. */
   unpublish(id: number): Observable<Project> {
     return this.http.delete<Project>(`${this.base}/${id}/publication`);
   }

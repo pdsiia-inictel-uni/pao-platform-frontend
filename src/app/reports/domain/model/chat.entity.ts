@@ -22,7 +22,6 @@ export interface ResultEvent {
   readonly fallbackReason: string | null;
   /** `NO_CONTEXT`: the report does not cover it. */
   readonly sourceType: 'SEMANTIC' | 'NO_CONTEXT';
-  /** Fragments of the report the answer relies on. */
   readonly sources?: readonly ChatSource[];
   readonly data: unknown;
   readonly latencyMs: number;

@@ -12,7 +12,6 @@ export interface SpeciesCount extends PalmSpecies {
   readonly count: number;
 }
 
-/** What a palm says about itself, already read as numbers. */
 export interface PalmFacts {
   readonly species: PalmSpecies;
   readonly id: string | null;

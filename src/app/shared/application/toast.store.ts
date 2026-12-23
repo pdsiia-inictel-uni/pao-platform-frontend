@@ -9,7 +9,6 @@ export interface Toast {
   message: string;
 }
 
-/** Global visual notifications (instead of `alert()`). */
 @Injectable({ providedIn: 'root' })
 export class ToastStore {
   private readonly translate = inject(TranslateService);

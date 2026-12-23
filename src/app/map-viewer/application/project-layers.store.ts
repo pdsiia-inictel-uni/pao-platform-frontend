@@ -16,7 +16,6 @@ export interface SelectedFeature {
   readonly coordinate: Coordinate;
 }
 
-/** KML layers of the open project, legend and selection. */
 @Injectable()
 export class ProjectLayersStore {
   private readonly api = inject(ProjectsApi);

@@ -8,7 +8,6 @@ import { VectorLayer } from '../../../domain/model/project.entity';
 import { vectorColor } from '../../../infrastructure/vector-layer.factory';
 import { PalmInventoryPanel } from '../palm-inventory-panel/palm-inventory-panel';
 
-/** Layers of the open project, as the server lists them. */
 @Component({
   selector: 'app-layer-selector',
   imports: [Icon, LoadingIndicator, TranslatePipe, PalmInventoryPanel],
@@ -34,7 +33,6 @@ import { PalmInventoryPanel } from '../palm-inventory-panel/palm-inventory-panel
                     (click)="toggleVector.emit(v)"
                   >
                     @if (species(v.slug); as list) {
-                      <!-- An inventory has no single colour: one per species. -->
                       <span class="swatch swatch--species" [style.background]="speciesSwatch(list)"></span>
                     } @else {
                       <span class="swatch" [style.border-color]="color(v.slug)"
@@ -63,7 +61,6 @@ import { PalmInventoryPanel } from '../palm-inventory-panel/palm-inventory-panel
                               [name]="visibleVectors().has(v.slug) ? 'visibility' : 'visibility_off'" />
                   </button>
 
-                  <!-- A palm inventory: its legend by species, in its own panel. -->
                   @if (species(v.slug); as list) {
                     <app-palm-inventory-panel
                       [title]="v.title"
@@ -97,7 +94,6 @@ import { PalmInventoryPanel } from '../palm-inventory-panel/palm-inventory-panel
     /* The «·» separator of the panel must not appear after the type label. */
     .panel-row__meta > .type + span::before { content: none; margin-right: 0; }
 
-    /* The colour of the layer on the map: filled while it is visible. */
     .swatch {
       flex-shrink: 0;
       width: 14px;
@@ -107,7 +103,6 @@ import { PalmInventoryPanel } from '../palm-inventory-panel/palm-inventory-panel
       box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.35);
     }
 
-    /* Three species in one square: the layer has one colour per species. */
     .swatch--species { border: 0; }
 
   `,
@@ -136,7 +131,6 @@ export class LayerSelector {
     return this.visibleVectors().has(slug) ? (this.vectorSpecies().get(slug) ?? null) : null;
   }
 
-  /** The species colours side by side, in the square of the layer. */
   protected speciesSwatch(list: readonly SpeciesCount[]): string {
     const step = 100 / list.length;
     const stops = list.map((s, i) => `${s.color} ${i * step}% ${(i + 1) * step}%`);

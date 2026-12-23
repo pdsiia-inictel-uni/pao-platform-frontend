@@ -405,7 +405,6 @@ export class ProjectFiles {
       });
   }
 
-  /** Polls while a report is being indexed. */
   private loadFlights(id: number, polls = 0): void {
     this.reportsApi.getFlights(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (flights) => {
