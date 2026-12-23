@@ -9,7 +9,8 @@ Aplicación web del geoportal, con dos partes:
 - **Pública:** portada y visor de mapas de los proyectos publicados. Muestra
   el inventario de palmeras de Telepalma (KML), el reporte de cada vuelo y
   un chat sobre ese reporte. Cada proyecto tiene una sola capa KML y un solo
-  reporte `datos_vuelo.json` (no se acepta ningún otro formato); en su ficha se eliminan y se suben de nuevo.
+  reporte `datos_vuelo.json` (no se acepta ningún otro formato); en su ficha se
+  eliminan y se suben de nuevo.
 - **Privada:** los publicadores crean y publican sus proyectos (KML y JSON); el
   administrador gestiona todos los proyectos y las cuentas.
 
@@ -38,21 +39,40 @@ Cada contexto vive en `src/app/<contexto>/` y se divide en capas:
 | `home` | Portada |
 | `projects` | Lista de proyectos, formulario de publicación, página del proyecto, vista previa del reporte, inventario de palmeras, capas KML |
 | `reports` | Vuelos, estado del reporte y chat |
-| `map-viewer` | El visor: mapa, capas, medición y coordenadas |
+| `map-viewer` | El visor: mapa, capas, medición, coordenadas y acceso al chat |
 
 Reglas:
 
 - OpenLayers se usa solo en `map-viewer/infrastructure` y en las fábricas de capas
   (`*-layer.factory.ts`). Ninguna vista ni componente lo importa; `application/` solo usa
   su tipo `Coordinate`.
-- La vista del visor (`map-viewer.ts`) solo coordina. El estado del proyecto abierto está en
-  `map-viewer/application/`: `project-layers.store.ts` (capas KML), `project-flights.store.ts`
-  (vuelos e indexación) y `project-upload.store.ts` (subidas).
-- Los formatos y tamaños que se aceptan están en un solo lugar:
-  `projects/domain/model/upload-file.ts`.
 - `domain/` contiene funciones puras, sin Angular ni OpenLayers (por ejemplo,
   `projects/domain/model/palm-inventory.ts`).
 - Cada llamada a la API pasa por un cliente de `infrastructure/` (`*-api.ts`).
+- Una regla se escribe una sola vez:
+
+| Regla | Archivo |
+|---|---|
+| Formatos y tamaños que se aceptan (deben coincidir con el backend) | `projects/domain/model/upload-file.ts` |
+| Especies, colores y niveles de confianza | `projects/domain/model/palm-inventory.ts` |
+| Búsqueda sin acentos ni mayúsculas | `shared/domain/model/search-text.ts` |
+| Qué errores HTTP muestra cada pantalla | `shared/infrastructure/http-errors.ts` |
+
+### El visor
+
+La vista `map-viewer.ts` solo coordina; cada pieza tiene una responsabilidad:
+
+| Pieza | Responsabilidad |
+|---|---|
+| `application/project-layers.store.ts` | Capas KML visibles, leyenda por especie y palmera seleccionada |
+| `application/project-flights.store.ts` | Vuelos, avance de la indexación, fotos en el mapa y foto seleccionada |
+| `application/project-upload.store.ts` | Subida del KML; vista previa y confirmación del reporte |
+| `infrastructure/map.service.ts` | Único dueño del mapa de OpenLayers |
+| `infrastructure/anchored-panel.ts` | Panel anclado a un punto del mapa |
+| `infrastructure/panel-preference.ts` | Recuerda si el usuario ocultó el panel lateral |
+| `presentation/components/` | Barra de herramientas, pestañas, robot del chat y coordenadas |
+
+Los almacenes se crean y se destruyen con el visor (`providers` del componente).
 
 ## 4. Rutas
 
@@ -67,6 +87,12 @@ Reglas:
 
 Las restricciones están en `identity/application/guards.ts`; el backend las vuelve a
 comprobar en cada petición.
+
+`/viewer?project=7` abre ese proyecto y `/viewer?project=7&chat=1` abre también su chat. Los
+parámetros se aplican una vez y se quitan de la dirección.
+
+Mientras un reporte se indexa, el visor y la ficha del proyecto consultan su avance cada
+1,5 s, hasta 10 minutos, y muestran el porcentaje.
 
 ## 5. Diseño de interfaz
 
@@ -83,6 +109,13 @@ nada que no aporte.
   `placeholder=" "` para que la etiqueta suba al escribir. Contraseñas con `.secret` y
   el botón de ojo `.secret__eye`.
 - **Confirmaciones:** `app-confirmation-dialog`, nunca `window.confirm`.
+- **Avisos** (`app-toast-stack`): barra de color sólido con texto blanco y botón «Cerrar»,
+  arriba y centrada. Sin íconos, para que se lean aunque el servidor no responda.
+- **Sin franjas laterales de color** en avisos, tarjetas ni filas seleccionadas: la
+  selección se marca con el fondo.
+- **Robot del chat:** saluda con «¡Pregúntame!» 6 segundos, una vez por proyecto y solo si
+  el chat está disponible.
+- **Animaciones:** pocas y breves; todas respetan `prefers-reduced-motion`.
 - **Íconos:** SVG en `src/assets/icons`, usados con `<app-icon name="…">`. Para uno
   nuevo, agregar el SVG y su regla `.mi-<nombre>` en `src/fonts/fonts.css`.
 - **Colores de especies:** los mismos que el informe de Telepalma (Huasaí morado,
@@ -149,7 +182,8 @@ docker run -d --env-file .env -p 80:80 geoportal-frontend
 - La imagen compila con Node y publica solo los archivos estáticos con un Nginx sin
   privilegios de root.
 - Nginx es la única entrada pública: reenvía `/api` al backend.
-- Aplica cuotas por IP, límites de subida y cabeceras de seguridad.
+- Aplica cuotas por IP (10 peticiones por segundo a la API y 6 subidas por minuto), límites
+  de tamaño y cabeceras de seguridad.
 - El HTTPS se termina delante de este contenedor.
 
 Archivos en `deploy/`:
@@ -168,8 +202,7 @@ Archivos en `deploy/`:
 - **Único origen externo:** el mapa base satelital (`server.arcgisonline.com`),
   declarado en la CSP y en `map-viewer/infrastructure/base-map.config.ts`.
 - **Datos de usuario como texto:** nombres, descripciones y atributos de los KML se
-  muestran siempre como texto. `innerHTML` solo se usa en dos textos de traducción
-  propios, saneados por Angular.
+  muestran siempre como texto. No se usa `innerHTML` ni se omite el saneado de Angular.
 - **Sesión:** cookie `HttpOnly` que pone el backend; la aplicación no guarda tokens.
 - **Dependencias:** `npm audit --omit=dev` debe dar 0 vulnerabilidades antes de cada
   versión.
@@ -181,6 +214,9 @@ npx ng test --watch=false      # pruebas (Vitest)
 npm run build:prod             # build de producción + verificación de CSP
 npm audit --omit=dev           # vulnerabilidades
 ```
+
+Las pruebas están junto al código (`*.spec.ts`). Una pieza nueva con lógica (almacén,
+función de dominio o componente con estados) lleva la suya.
 
 ## 12. Antes de entregar un cambio
 

@@ -435,14 +435,8 @@ export class ChatPanel {
         this.sessionId = data.sessionId;
         break;
 
-      case 'token':
-        this.update(id, (t) => ({ ...t, text: t.text + data.text }));
-        this.scrollToEnd();
-        break;
-
       case 'result': {
         const result = data as ResultEvent;
-        // The authoritative text is the one of `result`, not the sum of the tokens.
         this.update(id, (t) => ({ ...t, text: result.answer, result }));
         this.scrollToEnd();
         break;

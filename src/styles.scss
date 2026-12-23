@@ -338,7 +338,6 @@ label.btn-icon:focus-within {
 .panel-row--active,
 .panel-row--active:hover:not(:disabled) {
   background: var(--pri-bg);
-  box-shadow: inset 3px 0 0 var(--pri);
 }
 
 .panel-row:disabled { cursor: not-allowed; }

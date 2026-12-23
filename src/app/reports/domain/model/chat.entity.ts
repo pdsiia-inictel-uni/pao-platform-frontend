@@ -1,9 +1,9 @@
-export type EventName = 'session' | 'sources' | 'token' | 'result' | 'done' | 'error';
+export type EventName = 'session' | 'sources' | 'result' | 'done' | 'error';
 
 /** A fragment of the report retrieved by the semantic search and cited as [F1], [F2]… */
 export interface ChatSource {
   readonly ref: string;
-  /** FLIGHT | SUMMARY | IMAGE */
+  /** FLIGHT | PHOTOS | INVENTORY | METHOD | IMAGE */
   readonly kind: string;
   readonly title: string;
   readonly imageIndex: number | null;
@@ -15,9 +15,9 @@ export interface ChatSource {
 }
 
 export interface ResultEvent {
-  /** The AUTHORITATIVE answer. It may differ from the sum of the tokens. */
+  /** Already checked by the backend: no draft of the model is ever received. */
   readonly answer: string;
-  /** `false` if the text of the model was discarded for containing foreign figures. */
+  /** `false` if the text of the model did not pass the checks and the literal passages are given. */
   readonly verified: boolean;
   readonly fallbackReason: string | null;
   /** `SEMANTIC`: answer with fragments of the report; `NO_CONTEXT`: the report does not cover it. */
@@ -33,7 +33,7 @@ export interface Turn {
   readonly role: 'user' | 'assistant';
   text: string;
   result?: ResultEvent;
-  /** `true` while tokens keep arriving. */
+  /** `true` until the checked answer arrives. */
   inProgress?: boolean;
   error?: string;
 }

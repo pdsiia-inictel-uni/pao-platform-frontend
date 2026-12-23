@@ -63,7 +63,7 @@
       "area": "¿Cuánta superficie se fotografió?"
     },
     "waiting": "Esperando respuesta",
-    "welcome-note": "Se buscan los pasajes del reporte más parecidos a su pregunta y la respuesta los cita. Si una cifra no está en ellos, la respuesta se descarta.",
+    "welcome-note": "Se buscan los pasajes del reporte más parecidos a su pregunta y la respuesta los cita. Antes de mostrarla se comprueba con el reporte; si algo no tiene respaldo, verá los pasajes originales.",
     "welcome-title": "Pregunte sobre el reporte de este vuelo.",
     "which-flight": "¿Sobre qué vuelo quiere preguntar?",
     "from-report": "según el reporte"
@@ -381,7 +381,7 @@
     "viewer": "Visor de proyectos"
   },
   "toasts": {
-    "close": "Cerrar notificación",
+    "close": "Cerrar",
     "region": "Notificaciones"
   },
   "upload": {

@@ -63,7 +63,7 @@
       "area": "How much area was photographed?"
     },
     "waiting": "Waiting for the answer",
-    "welcome-note": "The passages of the report most similar to your question are searched and the answer cites them. If a figure is not in them, the answer is discarded.",
+    "welcome-note": "The passages of the report most similar to your question are searched and the answer cites them. It is checked against the report before you see it; if something has no support, you get the original passages.",
     "welcome-title": "Ask about the report of this flight.",
     "which-flight": "Which flight do you want to ask about?",
     "from-report": "according to the report"
@@ -381,7 +381,7 @@
     "viewer": "Project viewer"
   },
   "toasts": {
-    "close": "Close notification",
+    "close": "Close",
     "region": "Notifications"
   },
   "upload": {

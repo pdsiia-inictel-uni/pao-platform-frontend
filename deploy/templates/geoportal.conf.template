@@ -1,5 +1,5 @@
 # Nginx: the only public entry point. The backend stays internal.
-# ${GEOPORTAL_*} values come from the container environment (see .env.production.example).
+# ${GEOPORTAL_*} values come from the container environment (see .env.production).
 
 limit_req_zone  $binary_remote_addr zone=api:10m     rate=10r/s;
 limit_req_zone  $binary_remote_addr zone=uploads:10m rate=6r/m;
