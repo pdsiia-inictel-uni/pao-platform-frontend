@@ -1,6 +1,5 @@
 :root {
   /* Brand: institutional teal */
-  --marca-900: #073238;
   --marca-800: #0b5560;
   --marca-700: #0f6d7a;   /* primary action */
   --marca-600: #12808f;
@@ -8,7 +7,6 @@
   --marca-100: #e2f1f3;
   --marca-50:  #f2f9fa;
 
-  /* ── Warm neutrals ── */
   --gris-900: #1c1917;
   --gris-700: #44403c;
   --gris-500: #706a62;
@@ -19,7 +17,6 @@
   --gris-50:  #faf9f7;
   --blanco: #ffffff;
 
-  /* ── States: colour AND text AND icon, never colour alone ── */
   --verde: #15683f;   --verde-suave: #e4f2e9;
   --ambar: #8a5300;   --ambar-suave: #fbf1de;
   --rojo: #ad2d21;    --rojo-suave: #fceae7;   --rojo-oscuro: #8e2119;
@@ -52,19 +49,15 @@
   --texto-secundario: var(--gris-700);
   --texto-tenue: var(--gris-500);
 
-  /* ── Controls: one height ── */
   --alto-control: 36px;
   --alto-control-sm: 30px;
-  --alto-control-lg: 40px;
 
-  /* ── Shapes: 8 px cards, 6 px controls, 4 px badges ── */
   --radio: 8px;
   --radio-md: 6px;
   --radio-sm: 4px;
   --anillo-foco: rgba(15, 109, 122, .2);
   --velo: rgba(28, 25, 23, .5);
 
-  /* ── Aliases used by the components of the geoportal ── */
   --pri: var(--marca-700);
   --pri-dark: var(--marca-800);
   --pri-bg: rgba(15, 109, 122, .08);
@@ -84,13 +77,11 @@
   --bg-alt: var(--gris-100);
   --card: var(--blanco);
   --border: var(--gris-200);
-  --border-light: var(--gris-100);
 
   /* Canopy: the deep green of the palm swamp seen from the drone. */
   --canopy: #14332B;
 
   /* Shadows barely noticeable: cards are separated by their border. */
-  --shadow-xs: 0 1px 2px rgba(28, 25, 23, .05);
   --shadow-sm: 0 1px 2px rgba(28, 25, 23, .06);
   --shadow-md: 0 2px 8px rgba(28, 25, 23, .08);
   --shadow-lg: 0 8px 24px rgba(28, 25, 23, .14);
@@ -421,7 +412,8 @@ label.btn-icon:focus-within {
 /* Figures in a grid: three or two cells with label and value. */
 .figures {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 1px;
   margin: 12px 0 0;
   overflow: hidden;

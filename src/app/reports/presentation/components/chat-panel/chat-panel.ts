@@ -65,7 +65,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
         </button>
       </header>
 
-      <!-- ── No flight chosen: chosen right here ── -->
       @if (!flight()) {
         <div class="chat__body">
           @if (queryable().length === 0) {
@@ -93,7 +92,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
         </div>
       } @else {
 
-        <!-- ── Thread ── -->
         <div class="chat__body" #thread role="log" aria-live="polite">
           @if (turns().length === 0) {
             <div class="welcome">
@@ -165,7 +163,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
           }
         </div>
 
-        <!-- ── Input ── -->
         <form class="chat__input" (submit)="send($event)">
           <input
             type="text"
@@ -197,7 +194,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
       overflow: hidden;
     }
 
-    /* ── Header ── */
     .chat__header { display: flex; align-items: center; gap: .5rem;
                     padding: .55rem .5rem .55rem .75rem;
                     border-bottom: 1px solid var(--border);
@@ -216,7 +212,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
                   border-radius: 6px; }
     .chat__icon:hover { color: var(--ink); background: var(--border); }
 
-    /* ── Body ── */
     .chat__body { flex: 1 1 auto; overflow-y: auto; padding: .75rem;
                   display: flex; flex-direction: column; gap: .55rem; }
 
@@ -240,7 +235,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
     .notice app-icon { flex: 0 0 auto; font-size: 20px; color: var(--warning); }
     .notice p { margin: 0; }
 
-    /* ── Welcome ── */
     .welcome { margin: auto 0; text-align: center; }
     .welcome__title { margin: 0; font-size: var(--texto-base); font-weight: var(--peso-seminegrita); color: var(--ink); }
     .welcome__note { margin: .3rem 0 0; font-size: var(--texto-xs); color: var(--muted); }
@@ -252,7 +246,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
                           background: var(--pri-bg); }
     .suggestions button:hover { background: rgba(0,87,168,.14); }
 
-    /* ── Turns ── */
     .turn { display: flex; }
     .turn--user { justify-content: flex-end; }
 
@@ -281,7 +274,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
                       30% { opacity: .9; transform: translateY(-.15rem); } }
     @media (prefers-reduced-motion: reduce) { .typing i { animation: none; } }
 
-    /* ── Footer of the answer ── */
     .footer { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; }
     .tag { display: inline-flex; align-items: center; gap: .22rem;
            font-size: var(--texto-xs); padding: .12rem .45rem; border-radius: 999px;
@@ -292,7 +284,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
                 color: var(--pri); background: rgba(0,87,168,.12); }
     .tag--fly:hover { background: rgba(0,87,168,.22); }
 
-    /* ── Cited sources ── */
     .sources { margin-top: .4rem; font-size: var(--texto-xs); }
     .sources summary { cursor: pointer; color: var(--pri); }
     .sources ol { margin: .35rem 0 0; padding: 0; list-style: none;
@@ -304,7 +295,6 @@ import { ChatApi } from '../../../infrastructure/chat-api';
     .sources__excerpt { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3;
                         -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
 
-    /* ── Input ── */
     .chat__input { display: flex; gap: .4rem; padding: .55rem;
                    border-top: 1px solid var(--border); }
     .chat__input input { flex: 1 1 auto; min-width: 0; padding: .5rem .7rem; font: inherit;
@@ -346,7 +336,6 @@ export class ChatPanel {
   /** Only an indexed report accepts questions. */
   protected readonly queryable = computed(() => this.flights().filter((f) => chatReady(f)));
 
-  /** Translation keys of the suggested questions. */
   protected readonly suggestions = [
     'chat.suggestions.palms-by-species',
     'chat.suggestions.palms-total',

@@ -1,13 +1,12 @@
 <div class="viewer" [class.viewer--panel-closed]="!sidePanelOpen()">
 
-  <!-- Management panel (left) -->
   @if (sidePanelOpen()) {
-    <div class="backdrop" aria-hidden="true" (click)="closePanelIfFloating()"></div>
+    <div class="backdrop" aria-hidden="true" (click)="closeDrawer()"></div>
   }
   <aside id="management-panel" class="side" [class.side--open]="sidePanelOpen()"
          [attr.aria-label]="'viewer.management' | translate" [attr.aria-hidden]="!sidePanelOpen()"
          [attr.inert]="sidePanelOpen() ? null : ''"
-         (keydown.escape)="closePanelIfFloating()">
+         (keydown.escape)="closeDrawer()">
 
     <div class="side__mobile-header">
       <span class="side__brand"><app-icon name="map" /> {{ 'viewer.management-short' | translate }}</span>
@@ -25,75 +24,58 @@
     />
 
     @if (activeProject.project()) {
-      <div class="tabs" role="tablist" [attr.aria-label]="'viewer.sections' | translate"
-           (keydown)="onTabsKeydown($event)">
-        @for (t of tabs(); track t.id) {
-          <button type="button" role="tab" class="tab"
-                  [id]="'tab-' + t.id"
-                  [class.tab--active]="tab() === t.id"
-                  [attr.aria-selected]="tab() === t.id"
-                  [attr.aria-controls]="'tabpanel-' + t.id"
-                  [attr.tabindex]="tab() === t.id ? 0 : -1"
-                  (click)="tab.set(t.id)">
-            <app-icon [name]="t.icon" />
-            <span class="tab__text">{{ 'viewer.tabs.' + t.id | translate }}</span>
-            @if (tabCount()[t.id] !== null) {
-              <span class="tab__count">{{ tabCount()[t.id] }}</span>
-            }
-          </button>
-        }
-      </div>
+      <app-project-tabs [(active)]="tab" [counts]="tabCounts()" />
 
       <div class="side__content" role="tabpanel"
            [id]="'tabpanel-' + tab()" [attr.aria-labelledby]="'tab-' + tab()">
         @switch (tab()) {
           @case ('layers') {
             <app-layer-selector
-              [loading]="loadingLayers()"
-              [vectorLayers]="vectorLayers()"
-              [visibleVectors]="visibleVectors()"
-              [vectorSpecies]="vectorSpecies()"
-              [hiddenSpecies]="hiddenSpecies()"
-              (toggleVector)="onToggleVector($event)"
-              (toggleSpecies)="onToggleSpecies($event)"
-              (resetPalms)="onResetPalms($event)"
+              [loading]="layers.loading()"
+              [vectorLayers]="layers.layers()"
+              [visibleVectors]="layers.visible()"
+              [vectorSpecies]="layers.species()"
+              [hiddenSpecies]="layers.hiddenSpecies()"
+              (toggleVector)="layers.toggle($event)"
+              (toggleSpecies)="layers.toggleSpecies($event)"
+              (resetPalms)="layers.showAllSpecies($event)"
             />
-            @if (editable() && (reportAllowed() || vectorLayers().length === 0)) {
+            @if (editable() && (reportAllowed() || layerAllowed())) {
               <app-project-upload
-                [uploading]="uploadingToProject()"
+                [uploading]="uploads.uploading()"
                 [open]="uploadOpen()"
                 [reportAllowed]="reportAllowed()"
-                [kmlAllowed]="vectorLayers().length === 0"
-                (upload)="onUploadToProject($event)"
+                [kmlAllowed]="layerAllowed()"
+                (upload)="onUpload($event)"
               />
             }
           }
           @case ('flights') {
             <app-flight-selector
-              [flights]="flights()"
-              [loading]="loadingFlights()"
-              [activeFlightId]="activeFlight()?.flightId ?? null"
-              [totalPoints]="totalPoints()"
-              [busy]="uploadingToProject()"
+              [flights]="flights.flights()"
+              [loading]="flights.loading()"
+              [activeFlightId]="flights.active()?.flightId ?? null"
+              [totalPoints]="flights.totalPoints()"
+              [busy]="uploads.uploading()"
               [editable]="editable()"
               (select)="onFlightSelected($event)"
-              (uploadReport)="onUploadReport($event)"
+              (uploadReport)="uploads.previewReport(projectId(), $event)"
             />
           }
         }
       </div>
 
-      @if (pendingReport(); as p) {
+      @if (uploads.pending(); as p) {
         <app-report-preview
           [preview]="p.preview"
-          [confirming]="confirmingReport()"
-          (confirm)="confirmReport()"
-          (discard)="pendingReport.set(null)"
+          [confirming]="uploads.confirming()"
+          (confirm)="uploads.confirmReport(projectId())"
+          (discard)="uploads.pending.set(null)"
         />
       }
     }
 
-    @if (activeFlight() && !selectedImage()) {
+    @if (flights.active() && !flights.selectedImage()) {
       <footer class="side__footer">
         <p class="side__hint">
           <app-icon name="info" />
@@ -112,129 +94,62 @@
     <app-icon [name]="sidePanelOpen() ? 'chevron_left' : 'chevron_right'" />
   </button>
 
-  <!-- ══ Map ═══════════════════════════════════════════════════════════════ -->
   <div class="map">
-    <!-- OpenLayers mounts its canvas inside this container. -->
     <div #mapContainer class="map__canvas" role="application"
          [attr.aria-label]="'viewer.map' | translate"></div>
 
-    <!-- Floating panels -->
-    <!-- Metrics of an image of the flight, anchored to its point. -->
-    @if (selectedImage(); as selection) {
+    @if (flights.selectedImage(); as selection) {
       <app-image-panel
         #imagePanel
         [data]="selection.properties"
         [lon]="selection.lon"
         [lat]="selection.lat"
-        (close)="closeImage()"
+        (close)="flights.closeImage()"
       />
     }
 
-    <!-- Name, description and attributes of a KML feature, anchored like the rest. -->
-    @if (selectedFeature(); as feature) {
+    @if (layers.selected(); as feature) {
       <app-vector-feature-panel
         #featurePanel
         [data]="feature.properties"
         [slug]="feature.slug"
         [layerTitle]="feature.layerTitle"
-        (close)="closeFeature()"
+        (close)="layers.closeFeature()"
       />
     }
 
-    <!-- ── Toolbar ── -->
-    <div class="tools" role="toolbar" [attr.aria-label]="'viewer.tools' | translate">
-      <button
-        type="button"
-        class="tool"
-        [class.tool--active]="measureMode() === 'distance'"
-        [attr.aria-pressed]="measureMode() === 'distance'"
-        [title]="'viewer.measure-distance' | translate"
-        (click)="toggleMeasurement('distance')"
-      >
-        <app-icon name="straighten" [label]="'viewer.measure-distance' | translate" />
-      </button>
+    <app-map-tools
+      [mode]="measureMode()"
+      [panelOpen]="sidePanelOpen()"
+      (measure)="toggleMeasurement($event)"
+      (clear)="clearMeasurement()"
+      (togglePanel)="toggleSidePanel()"
+    />
 
-      <button
-        type="button"
-        class="tool"
-        [class.tool--active]="measureMode() === 'area'"
-        [attr.aria-pressed]="measureMode() === 'area'"
-        [title]="'viewer.measure-area' | translate"
-        (click)="toggleMeasurement('area')"
-      >
-        <app-icon name="square_foot" [label]="'viewer.measure-area' | translate" />
-      </button>
-
-      <button
-        type="button"
-        class="tool"
-        [title]="'viewer.clear-measurements' | translate"
-        (click)="clearMeasurement()"
-      >
-        <app-icon name="refresh" [label]="'viewer.clear-measurements' | translate" />
-      </button>
-
-      <!-- Tablet and phone only: there the panel is a drawer over the map. -->
-      <span class="tools__separator tools__drawer" aria-hidden="true"></span>
-
-      <button
-        type="button"
-        class="tool tools__drawer"
-        aria-controls="management-panel"
-        [attr.aria-expanded]="sidePanelOpen()"
-        [title]="(sidePanelOpen() ? 'viewer.hide-panel' : 'viewer.show-panel') | translate"
-        (click)="toggleSidePanel()"
-      >
-        <app-icon
-          [name]="sidePanelOpen() ? 'chevron_left' : 'menu'"
-          [label]="(sidePanelOpen() ? 'viewer.hide-panel' : 'viewer.show-panel') | translate"
-        />
-      </button>
-    </div>
-
-    <!-- ── Measurement mode notice ── -->
-    @if (measureMode(); as mode) {
-      <div class="mode-notice" role="status">
-        <app-icon [name]="mode === 'area' ? 'square_foot' : 'straighten'" />
-        <span>{{ (mode === 'area' ? 'viewer.measure-area-hint' : 'viewer.measure-distance-hint') | translate }}</span>
-      </div>
-    }
-
-    <!-- ── Coordinate reading ── -->
     <div class="coordinates">
       <app-coordinate-bar [reading]="cursorReading()" />
     </div>
 
-    <!-- Chat -->
     @if (activeProject.hasProject()) {
       <div class="floating-chat">
         @if (chatOpen()) {
           <app-chat-panel
             [projectId]="projectId()"
-            [flights]="flights()"
+            [flights]="flights.flights()"
             [flight]="chatFlight()"
-            (close)="closeChat()"
-            (minimize)="closeChat()"
+            (close)="chatOpen.set(false)"
+            (minimize)="chatOpen.set(false)"
             (chooseFlight)="onChatFlightChosen($event)"
-            (flyTo)="flyToPoint($event)"
+            (flyTo)="flights.flyTo($event)"
           />
-        } @else {
-          <button type="button" class="chat-fab" [class.chat-fab--locked]="!hasReports()"
-                  [class.chat-fab--greeting]="greeting()"
-                  [attr.aria-disabled]="!hasReports()"
-                  [attr.aria-label]="(hasReports() ? 'viewer.ask' : 'viewer.chat-unavailable') | translate"
-                  [title]="hasReports() ? ('viewer.chat-title' | translate) : noChatReason()"
-                  (click)="tryOpenChat()">
-            @if (greeting()) {
-              <!-- The button already says it to screen readers. -->
-              <span class="chat-fab__bubble" aria-hidden="true">{{ 'viewer.ask-me' | translate }}</span>
-            }
-            <img class="chat-fab__robot" src="assets/img/chat-assistant.png" alt="" width="216" height="256" />
-            @if (!hasReports()) {
-              <span class="chat-fab__lock" aria-hidden="true"><app-icon name="lock" /></span>
-            }
-          </button>
         }
+        <app-chat-launcher
+          [projectId]="projectId()"
+          [available]="chatAvailable()"
+          [chatOpen]="chatOpen()"
+          [lockedReason]="noChatReason()"
+          (open)="tryOpenChat()"
+        />
       </div>
     }
   </div>

@@ -4,7 +4,6 @@ import { TranslateService } from '@ngx-translate/core';
 import { environment } from '../../../environments/environment';
 import { EventName } from '../domain/model/chat.entity';
 
-/** An SSE event already decomposed. */
 export interface SseEvent {
   readonly name: EventName;
   readonly data: any;

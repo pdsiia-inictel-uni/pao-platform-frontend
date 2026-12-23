@@ -2,9 +2,6 @@ import type ImageTile from 'ol/ImageTile';
 import type Tile from 'ol/Tile';
 import TileState from 'ol/TileState';
 
-/** Loading of the base map tiles with fallback to lower levels. */
-
-/** Cap of remembered missing tiles. */
 const MAX_REMEMBERED_MISSING = 4096;
 
 /** Tile of a lower level that contains another one. */

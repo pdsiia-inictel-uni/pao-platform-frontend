@@ -22,7 +22,6 @@ import { DEFAULT_LANGUAGE, initializeLanguage } from './shared/infrastructure/i1
 import { languageInterceptor } from './shared/infrastructure/i18n/language.interceptor';
 import { TranslatedTitleStrategy } from './shared/infrastructure/i18n/translated-title.strategy';
 
-/** Composition of the application. */
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),

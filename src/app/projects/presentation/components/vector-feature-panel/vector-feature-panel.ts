@@ -142,7 +142,6 @@ import { vectorColor } from '../../../infrastructure/vector-layer.factory';
                             color: var(--muted); }
     .panel__attributes dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
-    /* ── Palm of an inventory ── */
     .panel--palm { border-top: 3px solid var(--species); min-width: 16rem; }
     .panel__dot { flex: 0 0 auto; width: .85rem; height: .85rem; margin-top: .2rem; border-radius: 50%;
                   background: var(--species); box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(15, 23, 42, .3); }

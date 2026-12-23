@@ -1,5 +1,3 @@
-/** Model of the conversation about the report. */
-
 export type EventName = 'session' | 'sources' | 'token' | 'result' | 'done' | 'error';
 
 /** A fragment of the report retrieved by the semantic search and cited as [F1], [F2]… */
@@ -30,7 +28,6 @@ export interface ResultEvent {
   readonly latencyMs: number;
 }
 
-/** A turn shown on screen. */
 export interface Turn {
   readonly id: number;
   readonly role: 'user' | 'assistant';
@@ -48,7 +45,6 @@ export interface AnswerPoint {
   readonly imageIndex: number;
 }
 
-/** Extracts the coordinate of a result, if it brings one. */
 export function pointOf(result: ResultEvent | undefined): AnswerPoint | null {
   if (!result || !Array.isArray(result.data) || result.data.length === 0) {
     return null;

@@ -4,14 +4,10 @@ import { TranslateService } from '@ngx-translate/core';
 import { catchError, throwError } from 'rxjs';
 
 import { SessionStore } from '../../identity/application/session.store';
-import { ERRORS_SHOWN_BY_THE_FORM } from '../../identity/infrastructure/auth-api';
 import { ToastStore } from '../application/toast.store';
+import { ERRORS_SHOWN_BY_THE_FORM, HANDLED_BY_THE_COMPONENT } from './http-errors';
 
 /** Turns HTTP failures into readable notifications. */
-
-/** Codes handled by the component that made the request, not by this interceptor. */
-const HANDLED_BY_THE_COMPONENT = new Set([404, 413, 415, 422]);
-
 export const httpErrorInterceptor: HttpInterceptorFn = (request, next) => {
   // The services are resolved only when a request FAILS, never up front.
   const injector = inject(Injector);

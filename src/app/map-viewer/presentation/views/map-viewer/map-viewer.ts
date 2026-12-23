@@ -16,20 +16,13 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { take } from 'rxjs';
 
-import Overlay from 'ol/Overlay';
-import { toLonLat } from 'ol/proj';
-import type { Coordinate } from 'ol/coordinate';
-import type { Positioning } from 'ol/Overlay';
-
+import { SessionStore } from '../../../../identity/application/session.store';
 import { ActiveProjectStore } from '../../../../projects/application/active-project.store';
 import {
-  PendingReport,
   Project,
-  ProjectSummary as ProjectSummaryEntity,
-  VectorFeatureProperties,
-  VectorLayer,
+  ProjectSummary,
+  ProjectUpload as UploadResult,
 } from '../../../../projects/domain/model/project.entity';
 import { ProjectsApi } from '../../../../projects/infrastructure/projects-api';
 import { LayerSelector } from '../../../../projects/presentation/components/layer-selector/layer-selector';
@@ -38,125 +31,64 @@ import {
   ProjectUpload,
   UploadFiles,
 } from '../../../../projects/presentation/components/project-upload/project-upload';
-import { MAX_REPORT_MB, reportFileProblem } from '../../../../projects/domain/model/report-file';
 import { ReportPreview } from '../../../../projects/presentation/components/report-preview/report-preview';
-import {
-  SpeciesCount,
-  speciesOf,
-} from '../../../../projects/domain/model/palm-inventory';
 import { VectorFeaturePanel } from '../../../../projects/presentation/components/vector-feature-panel/vector-feature-panel';
-import { AnswerPoint } from '../../../../reports/domain/model/chat.entity';
-import {
-  Flight,
-  ImageProperties,
-  INDEX_POLL_MS,
-  MAX_INDEX_POLLS,
-  canUploadReport,
-  chatReady,
-  isIndexing,
-} from '../../../../reports/domain/model/flight.entity';
-import { ReportsApi } from '../../../../reports/infrastructure/reports-api';
+import { Flight, canUploadReport, chatReady } from '../../../../reports/domain/model/flight.entity';
 import { ChatPanel } from '../../../../reports/presentation/components/chat-panel/chat-panel';
 import { FlightSelector } from '../../../../reports/presentation/components/flight-selector/flight-selector';
 import { ImagePanel } from '../../../../reports/presentation/components/image-panel/image-panel';
-import { SessionStore } from '../../../../identity/application/session.store';
 import { ToastStore } from '../../../../shared/application/toast.store';
 import { unionExtent } from '../../../../shared/domain/model/extent';
 import { toUtm } from '../../../../shared/infrastructure/geo/utm';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
-import { VIEW_CRS } from '../../../infrastructure/map.factory';
+import { ProjectFlightsStore } from '../../../application/project-flights.store';
+import { ProjectLayersStore } from '../../../application/project-layers.store';
+import { ProjectUploadStore } from '../../../application/project-upload.store';
+import { AnchoredPanel } from '../../../infrastructure/anchored-panel';
 import { GeographicPoint, MapService } from '../../../infrastructure/map.service';
 import { MeasureMode, MeasurementTool } from '../../../infrastructure/measurement-tool';
+import { panelHiddenByUser, rememberPanelHidden } from '../../../infrastructure/panel-preference';
+import { ChatLauncher } from '../../components/chat-launcher/chat-launcher';
 import { CoordinateBar, CursorReading } from '../../components/coordinate-bar/coordinate-bar';
+import { MapTools } from '../../components/map-tools/map-tools';
+import { ProjectTabs, Tab } from '../../components/project-tabs/project-tabs';
 
 /** Milliseconds between readings of the cursor coordinates (~25 per second). */
 const CURSOR_READING_INTERVAL = 40;
 
-const REJECTIONS_WITH_MESSAGE = new Set([404, 413, 415, 422]);
-
-/** Below this map width a floating panel does not fit beside its point. */
-const NARROW_MAP_PX = 640;
-
-/** Tabs of the management panel of an open project. */
-export type Tab = 'layers' | 'flights';
-
-const TABS: readonly { readonly id: Tab; readonly icon: string }[] = [
-  { id: 'layers', icon: 'layers' },
-  { id: 'flights', icon: 'fact_check' },
-];
-
-/** How long the robot invites to ask when the chat of a project becomes available. */
-export const GREETING_MS = 6000;
-
+/** From this width on the side panel sits beside the map; below it, it is a drawer over it. */
 const FIXED_PANEL_WIDTH = 1024;
 
-/** Key under which the browser remembers that the user hid the panel. */
-const PANEL_HIDDEN_KEY = 'geoportal.panel-hidden';
+/** What the panel takes to open or close; the map is measured again after it. */
+const PANEL_TRANSITION_MS = 270;
 
-function isWideScreen(): boolean {
-  return typeof window !== 'undefined' && window.innerWidth >= FIXED_PANEL_WIDTH;
-}
+const isWideScreen = () => window.innerWidth >= FIXED_PANEL_WIDTH;
 
-function panelHiddenByUser(): boolean {
-  try {
-    return localStorage.getItem(PANEL_HIDDEN_KEY) === '1';
-  } catch {
-    return false; // storage blocked by the browser: the panel is simply shown
-  }
-}
-
-function rememberPanelHidden(hidden: boolean): void {
-  try {
-    if (hidden) {
-      localStorage.setItem(PANEL_HIDDEN_KEY, '1');
-    } else {
-      localStorage.removeItem(PANEL_HIDDEN_KEY);
-    }
-  } catch {
-    // storage blocked: the choice lasts only this visit
-  }
-}
-
-/** An image of the flight selected on the map. */
-interface SelectedImage {
-  readonly properties: ImageProperties;
-  readonly lon: number;
-  readonly lat: number;
-  readonly coordinate: Coordinate;
-}
-
-/** A feature of a vector layer (KML) selected on the map. */
-interface SelectedFeature {
-  readonly slug: string;
-  readonly layerTitle: string;
-  readonly properties: VectorFeatureProperties;
-  readonly coordinate: Coordinate;
-}
-
-/** Viewer of the projects: KML layers, flight results and the chat over the report. */
+/** Viewer of the projects. It coordinates the stores of the open project with the map and the panels. */
 @Component({
   selector: 'app-map-viewer',
   imports: [
-    CoordinateBar,
-    Icon,
-    FlightSelector,
-    ImagePanel,
+    ChatLauncher,
     ChatPanel,
-    ProjectPanel,
+    CoordinateBar,
+    FlightSelector,
+    Icon,
+    ImagePanel,
     LayerSelector,
+    MapTools,
+    ProjectPanel,
+    ProjectTabs,
     ProjectUpload,
     ReportPreview,
-    VectorFeaturePanel,
     TranslatePipe,
+    VectorFeaturePanel,
   ],
-  providers: [MapService],
+  providers: [MapService, ProjectLayersStore, ProjectFlightsStore, ProjectUploadStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './map-viewer.html',
   styleUrl: './map-viewer.scss',
 })
 export class MapViewer implements AfterViewInit, OnDestroy {
-
-  private readonly reportsApi = inject(ReportsApi);
   private readonly projectsApi = inject(ProjectsApi);
   private readonly toasts = inject(ToastStore);
   private readonly translate = inject(TranslateService);
@@ -164,365 +96,133 @@ export class MapViewer implements AfterViewInit, OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private readonly map = inject(MapService);
 
+  protected readonly session = inject(SessionStore);
   protected readonly activeProject = inject(ActiveProjectStore);
+  protected readonly layers = inject(ProjectLayersStore);
+  protected readonly flights = inject(ProjectFlightsStore);
+  protected readonly uploads = inject(ProjectUploadStore);
 
   /** `/viewer?project=7`: opens that project on entering. */
   readonly projectFromUrl = input<string | undefined>(undefined, { alias: 'project' });
   /** `/viewer?project=7&chat=1`: opens its chat too, as soon as it is ready. */
   readonly chatFromUrl = input<string | undefined>(undefined, { alias: 'chat' });
-  private chatRequested = false;
-  /** The parameter applies ONCE: closing the project must not reopen it. */
-  private projectFromUrlApplied = false;
+  /** The parameters apply ONCE: closing the project must not reopen it. */
+  private urlApplied = false;
+  private readonly chatRequested = signal(false);
 
-  private framePending: { summary: boolean; vectors: boolean } | null = null;
-  /** The project whose flights, layers and summary THIS view has loaded. */
+  /** The project whose content THIS view has loaded. */
   private loadedProjectId: number | null = null;
+  /** Answers still missing before the map can be framed over the project. */
+  private readonly framePending = new Set<'summary' | 'layers'>();
 
   private readonly mapContainer = viewChild.required<ElementRef<HTMLDivElement>>('mapContainer');
+  private readonly imagePanel = viewChild('imagePanel', { read: ElementRef<HTMLElement> });
+  private readonly featurePanel = viewChild('featurePanel', { read: ElementRef<HTMLElement> });
+  private readonly imageAnchor = new AnchoredPanel(() => this.map.instance);
+  private readonly featureAnchor = new AnchoredPanel(() => this.map.instance);
+  private measurement: MeasurementTool | null = null;
+  private lastCursorReading = 0;
 
-  private readonly imagePanelElement = viewChild('imagePanel', { read: ElementRef<HTMLElement> });
-  private readonly featurePanelElement = viewChild('featurePanel', { read: ElementRef<HTMLElement> });
+  protected readonly projects = signal<readonly Project[]>([]);
+  protected readonly loadingProjects = signal(true);
+  protected readonly summary = signal<ProjectSummary | null>(null);
 
-  // ── State ─────────────────────────────────────────────────────────────────
+  protected readonly sidePanelOpen = signal(!(isWideScreen() && panelHiddenByUser()));
+  protected readonly tab = signal<Tab>('layers');
+  protected readonly uploadOpen = signal(false);
   protected readonly cursorReading = signal<CursorReading | null>(null);
   protected readonly measureMode = signal<MeasureMode>(null);
-  protected readonly sidePanelOpen = signal(!(isWideScreen() && panelHiddenByUser()));
 
-  protected readonly session = inject(SessionStore);
-  /** The open project can be changed by whoever is here (its owner or the admin). */
-  protected readonly editable = computed(() => this.activeProject.project()?.canEdit ?? false);
-  protected readonly tabs = signal(TABS);
-  /** An empty project of one's own opens with the upload form unfolded: it is the only thing to do. */
-  protected readonly uploadOpen = signal(false);
-  protected readonly tab = signal<Tab>('layers');
-
-  protected readonly tabCount = computed<Record<Tab, number | null>>(() => ({
-    layers: this.vectorLayers().length,
-    flights: this.flights().length,
-  }));
-
-  // ── Flight results ────────────────────────────────────────────────────────
-  protected readonly flights = signal<readonly Flight[]>([]);
-  protected readonly loadingFlights = signal(true);
-  protected readonly activeFlight = signal<Flight | null>(null);
-  protected readonly selectedImage = signal<SelectedImage | null>(null);
-  protected readonly totalPoints = signal<number | null>(null);
   protected readonly chatOpen = signal(false);
-
-  /** The robot is saying «Ask me!». */
-  protected readonly greeting = signal(false);
-  private greetingTimer: ReturnType<typeof setTimeout> | undefined;
-
-  /** Flight the chat talks about. */
   protected readonly chatFlight = signal<Flight | null>(null);
 
-  /** Card of the project: where it is, what it has and whether there is a chat. */
-  protected readonly summary = signal<ProjectSummaryEntity | null>(null);
-  /** Is there anything to ask about? */
-  protected readonly hasReports = computed(
-    () => this.summary()?.chat.available ?? this.flights().some((f) => chatReady(f)),
+  protected readonly projectId = computed(() => this.activeProject.id() ?? 0);
+  protected readonly editable = computed(() => this.activeProject.project()?.canEdit ?? false);
+  protected readonly tabCounts = computed(() => ({
+    layers: this.layers.layers().length,
+    flights: this.flights.flights().length,
+  }));
+  protected readonly layerAllowed = computed(() => this.layers.layers().length === 0);
+  /** Until the flights arrive, it is not known whether the project already has its report. */
+  protected readonly reportAllowed = computed(
+    () => !this.flights.loading() && canUploadReport(this.flights.flights()),
   );
-
-  /** Report chosen and read, waiting for the user to review and confirm it. */
-  protected readonly pendingReport = signal<PendingReport | null>(null);
-  protected readonly confirmingReport = signal(false);
-
-  /** What is missing to have a chat. It is shown when trying to open it without one. */
+  protected readonly chatAvailable = computed(
+    () => this.summary()?.chat.available ?? this.flights.flights().some(chatReady),
+  );
   protected readonly noChatReason = computed(
     () => this.summary()?.chat.message ?? this.translate.instant('viewer.chat-needs-report'),
   );
-  /** One report per project: until the flights arrive, it is not known whether it has one. */
-  protected readonly reportAllowed = computed(() => !this.loadingFlights() && canUploadReport(this.flights()));
-  protected readonly projects = signal<readonly Project[]>([]);
-
-  protected readonly loadingLayers = signal(false);
-
-  /** Vector layers (KML) of the open project, and which ones are on the map. */
-  protected readonly vectorLayers = signal<readonly VectorLayer[]>([]);
-  protected readonly visibleVectors = signal<ReadonlySet<string>>(new Set());
-  protected readonly selectedFeature = signal<SelectedFeature | null>(null);
-  /** Palms per species of the visible inventories (Telepalma KML), by slug. */
-  protected readonly vectorSpecies = signal<ReadonlyMap<string, readonly SpeciesCount[]>>(new Map());
-  /** Species the user turned off in the legend of each inventory, by slug. */
-  protected readonly hiddenSpecies = signal<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
-  protected readonly loadingProjects = signal(true);
-  protected readonly uploadingToProject = signal(false);
-
-  private measurement: MeasurementTool | null = null;
-  private lastCursorReading = 0;
-  private indexTimer: ReturnType<typeof setTimeout> | undefined;
-
-  private imageOverlay: Overlay | null = null;
-  private featureOverlay: Overlay | null = null;
 
   constructor() {
     this.loadProjects();
-    this.syncImageOverlay();
-    this.syncFeatureOverlay();
-    this.syncSession();
-    this.syncGreeting();
-  }
-
-  /** The robot greets once per project, when there is something to ask; then it stays quiet. */
-  private syncGreeting(): void {
+    this.reloadProjectsWhenSessionChanges();
+    effect(() => this.imageAnchor.sync(this.imagePanel()?.nativeElement, this.flights.selectedImage()?.coordinate));
+    effect(() => this.featureAnchor.sync(this.featurePanel()?.nativeElement, this.layers.selected()?.coordinate));
     effect(() => {
-      const greet = this.activeProject.id() !== null && this.hasReports();
-      untracked(() => {
-        clearTimeout(this.greetingTimer);
-        this.greeting.set(greet);
-        if (greet) {
-          this.greetingTimer = setTimeout(() => this.greeting.set(false), GREETING_MS);
-        }
-      });
-    });
-  }
-
-  private syncSession(): void {
-    let previous: string | null | undefined;
-    effect(() => {
-      const id = this.session.user()?.id ?? null;
-      const ready = this.session.canPublish();
-      const key = `${id}|${ready}`;
-      if (previous !== undefined && previous !== key) {
-        untracked(() => this.loadProjects());
+      if (this.chatRequested() && this.flights.flights().some(chatReady)) {
+        untracked(() => this.openChat());
       }
-      previous = key;
     });
+
+    this.flights.indexed$.pipe(takeUntilDestroyed()).subscribe(() => this.loadSummary());
+    this.uploads.uploaded$.pipe(takeUntilDestroyed()).subscribe((result) => this.onUploaded(result));
+    this.map.clicks$.pipe(takeUntilDestroyed()).subscribe((point) => this.onClick(point));
+    this.map.moves$.pipe(takeUntilDestroyed()).subscribe((point) => this.onPointerMove(point));
   }
 
   ngAfterViewInit(): void {
     this.map.create(this.mapContainer().nativeElement);
-
-    const instance = this.map.instance;
-    if (instance) {
-      this.measurement = new MeasurementTool(instance);
+    if (this.map.instance) {
+      this.measurement = new MeasurementTool(this.map.instance);
     }
-
-    this.listenToMap();
   }
 
   ngOnDestroy(): void {
-    // The map is released by MapService, which is destroyed with this component.
     this.measurement?.destroy();
-    clearTimeout(this.indexTimer);
-    clearTimeout(this.greetingTimer);
+    this.imageAnchor.release();
+    this.featureAnchor.release();
   }
 
-  private t(key: string, params?: object): string {
-    return this.translate.instant(key, params);
+  // Projects
+
+  protected openProject(project: Project): void {
+    this.clearProject();
+    this.activeProject.activate(project);
+    // An empty project of one's own only allows one thing: uploading files to it.
+    this.uploadOpen.set(project.canEdit && project.flights === 0 && !project.vectorLayers);
+    this.tab.set('layers');
+    this.loadedProjectId = project.id;
+    this.framePending.add('summary').add('layers');
+    this.flights.load(project.id);
+    this.layers.load(project.id, { settled: () => this.frameAfter('layers') });
+    this.loadSummary();
   }
 
-  // ── Map events ────────────────────────────────────────────────────────────
-
-  private listenToMap(): void {
-    this.map.clicks$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((point) => this.onClick(point));
-
-    this.map.moves$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((point) => this.onPointerMove(point));
-
-    // A KML whose GeoJSON did not arrive: the service already removed it.
-    this.map.vectorFailed$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((slug) => {
-        this.visibleVectors.update((visible) => this.without(visible, slug));
-        this.toasts.error(this.t('viewer.vector-failed'));
-      });
-
-    // The features of a KML arrived: if it is a palm inventory, its legend.
-    this.map.vectorLoaded$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ slug, species }) => {
-        if (species && this.visibleVectors().has(slug)) {
-          this.vectorSpecies.update((all) => new Map(all).set(slug, species));
-        }
-      });
+  protected closeProject(): void {
+    this.clearProject();
+    this.activeProject.deactivate();
+    this.loadProjects();
   }
 
-  private onClick(point: GeographicPoint): void {
-    // During a measurement, the click belongs to the drawing tool.
-    if (this.measureMode() !== null) {
-      return;
-    }
-    // The point of an image has PRIORITY over what lies under it.
-    if (this.trySelectImage(point)) {
-      return;
-    }
-    // Then a feature of a KML; a click on nothing closes its panel.
-    if (!this.trySelectFeature(point)) {
-      this.closeFeature();
-    }
+  private clearProject(): void {
+    this.framePending.clear();
+    this.loadedProjectId = null;
+    this.summary.set(null);
+    this.chatFlight.set(null);
+    this.chatOpen.set(false);
+    this.flights.clear();
+    this.layers.clear();
   }
 
-  /** @returns `true` if the click fell on a feature of a visible vector layer. */
-  private trySelectFeature(point: GeographicPoint): boolean {
-    const pixel = this.map.pixelOf(point);
-    const hit = pixel ? this.map.vectorAt(pixel) : null;
-    if (!hit) {
-      return false;
-    }
-    const { name, description, attributes } = hit.feature.getProperties();
-    this.map.selectVector(hit.feature);
-    this.selectedFeature.set({
-      slug: hit.slug,
-      layerTitle: this.vectorLayers().find((v) => v.slug === hit.slug)?.title ?? '',
-      properties: {
-        name: typeof name === 'string' ? name : null,
-        description: typeof description === 'string' ? description : null,
-        attributes: attributes && typeof attributes === 'object' ? attributes : {},
-      },
-      coordinate: this.map.toViewCoordinate(point),
-    });
-    // Two panels on the same point cover each other and neither can be read.
-    this.selectedImage.set(null);
-    return true;
-  }
-
-  protected closeFeature(): void {
-    this.selectedFeature.set(null);
-    this.map.selectVector(null);
-  }
-
-  /** @returns `true` if the click fell on a results point. */
-  private trySelectImage(point: GeographicPoint): boolean {
-    if (!this.map.hasResults) {
-      return false;
-    }
-    const pixel = this.map.pixelOf(point);
-    const feature = pixel ? this.map.resultAt(pixel) : null;
-    if (!feature) {
-      return false;
-    }
-
-    const properties = feature.getProperties() as ImageProperties;
-    // The geometry lives in the CRS of the view; the panel shows degrees.
-    const geometry = feature.getGeometry();
-    const coordinate = geometry && 'getCoordinates' in geometry
-      ? (geometry as { getCoordinates(): Coordinate }).getCoordinates()
-      : this.map.toViewCoordinate(point);
-    const [lon, lat] = toLonLat(coordinate, VIEW_CRS);
-    this.selectedImage.set({ properties, lon, lat, coordinate });
-    this.closeFeature();
-    return true;
-  }
-
-  protected closeImage(): void {
-    this.selectedImage.set(null);
-  }
-
-  private onPointerMove(point: GeographicPoint): void {
-    const now = Date.now();
-    if (now - this.lastCursorReading < CURSOR_READING_INTERVAL) {
-      return;
-    }
-    this.lastCursorReading = now;
-
-    this.cursorReading.set({ lon: point.lon, lat: point.lat, utm: toUtm(point.lon, point.lat) });
-  }
-
-  // ── Sync with the OpenLayers overlays ─────────────────────────────────────
-
-  /** Anchors the panel of the image. */
-  private syncImageOverlay(): void {
-    effect(() => {
-      const selection = this.selectedImage();
-      const element = this.imagePanelElement()?.nativeElement;
-
-      if (!selection || !element) {
-        if (this.imageOverlay) {
-          this.map.removeOverlay(this.imageOverlay);
-          this.imageOverlay = null;
-        }
-        return;
-      }
-
-      this.imageOverlay ??= this.map.createOverlay(element, this.positioningFor(selection.coordinate));
-      if (!this.imageOverlay) {
-        return;
-      }
-      this.map.placeOverlay(this.imageOverlay, selection.coordinate, this.positioningFor(selection.coordinate));
-    });
-  }
-
-  /** Anchors the panel of a KML feature. */
-  private syncFeatureOverlay(): void {
-    effect(() => {
-      const selection = this.selectedFeature();
-      const element = this.featurePanelElement()?.nativeElement;
-
-      if (!selection || !element) {
-        if (this.featureOverlay) {
-          this.map.removeOverlay(this.featureOverlay);
-          this.featureOverlay = null;
-        }
-        return;
-      }
-
-      this.featureOverlay ??= this.map.createOverlay(element, this.positioningFor(selection.coordinate));
-      if (!this.featureOverlay) {
-        return;
-      }
-      this.map.placeOverlay(this.featureOverlay, selection.coordinate, this.positioningFor(selection.coordinate));
-    });
-  }
-
-  /** Auto-flip: the panel opens towards the side with room. */
-  private positioningFor(coordinate: Coordinate): Positioning {
-    const pixel = this.map.toPixel(coordinate);
-    const size = this.map.size();
-
-    if (!pixel || !size) {
-      return 'bottom-left';
-    }
-
-    const horizontal = size[0] < NARROW_MAP_PX ? 'center' : pixel[0] > size[0] / 2 ? 'right' : 'left';
-    const vertical = pixel[1] < size[1] / 2 ? 'top' : 'bottom';
-
-    return `${vertical}-${horizontal}` as Positioning;
-  }
-
-  // ── Projects ──────────────────────────────────────────────────────────────
-
-  /** Identifier of the active project. `0` means «none». */
-  protected projectId(): number {
-    return this.activeProject.id() ?? 0;
-  }
-
-  /** Loads the list and, if one was remembered, reopens it. */
-  private loadProjects(reopenId?: number): void {
-    this.projectsApi
-      .getAll()
+  private loadProjects(): void {
+    this.projectsApi.getAll()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (projects) => {
           this.projects.set(projects);
           this.loadingProjects.set(false);
-
-          const requested = this.projectFromUrlApplied ? NaN : Number(this.projectFromUrl());
-          if (!this.projectFromUrlApplied && this.projectFromUrl() !== undefined) {
-            this.projectFromUrlApplied = true;
-            this.chatRequested = this.chatFromUrl() !== undefined;
-            // Removed from the URL: reloading the page must not «reopen» it.
-            void this.router.navigate([], { queryParams: { project: null, chat: null },
-                                            queryParamsHandling: 'merge', replaceUrl: true });
-          }
-          const wanted = reopenId
-            ?? (Number.isInteger(requested) && requested > 0 ? requested : null)
-            ?? this.activeProject.id()
-            ?? this.activeProject.rememberedId();
-          const found = projects.find((p) => p.id === wanted);
-
-          if (found) {
-            this.activeProject.refresh(found);
-            if (this.loadedProjectId !== found.id) {
-              this.openProject(found);
-            }
-          } else if (wanted !== null && this.activeProject.id() !== null) {
-            // The active project no longer exists: someone deleted it.
-            this.closeProject();
-          }
+          this.reopen(projects);
         },
         error: () => {
           this.projects.set([]);
@@ -531,446 +231,114 @@ export class MapViewer implements AfterViewInit, OnDestroy {
       });
   }
 
-  /** Opens a project. */
-  protected openProject(project: Project): void {
-    this.clearProjectView();
-    this.activeProject.activate(project);
-    // An empty project only allows one thing: uploading files to it.
-    const empty = project.canEdit && project.flights === 0 && !project.vectorLayers;
-    this.uploadOpen.set(empty);
-    this.tab.set('layers');
-    this.loadedProjectId = project.id;
-    this.framePending = { summary: true, vectors: true };
-    this.loadFlights();
-    this.loadVectorLayers();
-    this.loadSummary();
-  }
-
-  protected closeProject(): void {
-    this.clearProjectView();
-    this.activeProject.deactivate();
-    this.loadProjects();
-  }
-
-  /** Everything that belonged to the previous project is removed from the map and the chat. */
-  private clearProjectView(): void {
-    clearTimeout(this.indexTimer);
-    this.framePending = null;
-    this.loadedProjectId = null;
-    this.summary.set(null);
-    this.activeFlight.set(null);
-    this.chatFlight.set(null);
-    this.chatOpen.set(false);
-    this.selectedImage.set(null);
-    this.flights.set([]);
-    this.totalPoints.set(null);
-    this.map.unmountResults();
-    this.closeFeature();
-    this.vectorLayers.set([]);
-    this.visibleVectors.set(new Set());
-    this.vectorSpecies.set(new Map());
-    this.hiddenSpecies.set(new Map());
-    this.map.unmountVectors();
-  }
-
-  /** Vector layers (KML) of the open project. */
-  private loadVectorLayers(show?: string): void {
-    const projectId = this.projectId();
-    if (projectId === 0) {
-      this.vectorLayers.set([]);
-      return;
-    }
-    this.loadingLayers.set(this.vectorLayers().length === 0);
-    this.projectsApi
-      .getVectorLayers(projectId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (list) => {
-          this.vectorLayers.set(list);
-          this.loadingLayers.set(false);
-          const alive = new Set(list.map((v) => v.slug));
-          for (const slug of this.visibleVectors()) {
-            if (!alive.has(slug)) {
-              this.hideVector(slug);
-            }
-          }
-          const uploaded = list.find((v) => v.slug === show);
-          if (uploaded && !this.visibleVectors().has(uploaded.slug)) {
-            this.onToggleVector(uploaded);
-          }
-          this.frameWhenReady('vectors');
-        },
-        error: () => {
-          this.vectorLayers.set([]);
-          this.loadingLayers.set(false);
-          this.frameWhenReady('vectors');
-        },
-      });
-  }
-
-  /** Shows or hides a vector layer. The others stay as they are. */
-  protected onToggleVector(layer: VectorLayer): void {
-    if (this.visibleVectors().has(layer.slug)) {
-      this.hideVector(layer.slug);
-      return;
-    }
-    this.visibleVectors.update((visible) => new Set(visible).add(layer.slug));
-    this.map.mountVector(layer.slug, this.projectsApi.vectorFeaturesUrl(this.projectId(), layer.slug),
-                         true);
-  }
-
-  private hideVector(slug: string): void {
-    if (this.selectedFeature()?.slug === slug) {
-      this.closeFeature();
-    }
-    this.map.unmountVector(slug);
-    this.visibleVectors.update((visible) => this.without(visible, slug));
-    // Shown again, it starts with every species on: what the user expects of a layer they just turned on.
-    this.vectorSpecies.update((all) => this.withoutKey(all, slug));
-    this.hiddenSpecies.update((all) => this.withoutKey(all, slug));
-  }
-
-  /** Every species of an inventory on again. */
-  protected onResetPalms(slug: string): void {
-    this.hiddenSpecies.update((all) => this.withoutKey(all, slug));
-    this.map.setHiddenSpecies(slug, new Set());
-  }
-
-  /** Turns a species of an inventory on or off, from its legend. */
-  protected onToggleSpecies(change: { slug: string; species: string }): void {
-    const hidden = new Set(this.hiddenSpecies().get(change.slug) ?? []);
-    if (hidden.has(change.species)) {
-      hidden.delete(change.species);
-    } else {
-      hidden.add(change.species);
-    }
-    this.hiddenSpecies.update((all) => new Map(all).set(change.slug, hidden));
-    this.map.setHiddenSpecies(change.slug, hidden);
-
-    // The open panel would talk about a palm that is no longer on the map.
-    const open = this.selectedFeature();
-    if (open?.slug === change.slug && hidden.has(speciesOf(open.properties.attributes)?.key ?? '')) {
-      this.closeFeature();
+  /** Opens the project of the URL, the active one or the one remembered from the last visit. */
+  private reopen(projects: readonly Project[]): void {
+    const wanted = this.takeProjectFromUrl() ?? this.activeProject.id() ?? this.activeProject.rememberedId();
+    const found = projects.find((project) => project.id === wanted);
+    if (found) {
+      this.activeProject.refresh(found);
+      if (this.loadedProjectId !== found.id) {
+        this.openProject(found);
+      }
+    } else if (wanted !== null && this.activeProject.id() !== null) {
+      this.closeProject(); // someone deleted it meanwhile
     }
   }
 
-  private withoutKey<V>(map: ReadonlyMap<string, V>, key: string): ReadonlyMap<string, V> {
-    if (!map.has(key)) {
-      return map;
+  private takeProjectFromUrl(): number | null {
+    if (this.urlApplied || this.projectFromUrl() === undefined) {
+      return null;
     }
-    const copy = new Map(map);
-    copy.delete(key);
-    return copy;
+    this.urlApplied = true;
+    this.chatRequested.set(this.chatFromUrl() !== undefined);
+    // Removed from the URL: reloading the page must not reopen it.
+    void this.router.navigate([], {
+      queryParams: { project: null, chat: null }, queryParamsHandling: 'merge', replaceUrl: true,
+    });
+    const id = Number(this.projectFromUrl());
+    return Number.isInteger(id) && id > 0 ? id : null;
   }
 
-  private without(set: ReadonlySet<string>, value: string): ReadonlySet<string> {
-    const copy = new Set(set);
-    copy.delete(value);
-    return copy;
+  private reloadProjectsWhenSessionChanges(): void {
+    let previous: string | undefined;
+    effect(() => {
+      const current = `${this.session.user()?.id ?? null}|${this.session.canPublish()}`;
+      if (previous !== undefined && previous !== current) {
+        untracked(() => this.loadProjects());
+      }
+      previous = current;
+    });
   }
 
   private loadSummary(): void {
-    if (this.projectId() === 0) {
-      return;
-    }
-    this.projectsApi
-      .getSummary(this.projectId())
+    const projectId = this.projectId();
+    const finish = (summary: ProjectSummary | null) => {
+      if (projectId === this.projectId()) {
+        this.summary.set(summary);
+        this.frameAfter('summary');
+      }
+    };
+    this.projectsApi.getSummary(projectId)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (summary) => {
-          this.summary.set(summary);
-          this.frameWhenReady('summary');
-        },
-        // The interceptor already notifies. Without a card, the panel stays usable.
-        error: () => {
-          this.summary.set(null);
-          this.frameWhenReady('summary');
-        },
-      });
+      .subscribe({ next: finish, error: () => finish(null) });
   }
 
-  /** Frames the map over the KML layer and the images of the project. */
-  protected fitProject(): void {
-    const extent = unionExtent([this.summary()?.extent, ...this.vectorLayers().map((v) => v.extent)]);
+  /** Frames the map over the project once its summary and its layers have arrived. */
+  private frameAfter(part: 'summary' | 'layers'): void {
+    if (!this.framePending.delete(part) || this.framePending.size > 0) {
+      return;
+    }
+    const extent = unionExtent([this.summary()?.extent, ...this.layers.layers().map((layer) => layer.extent)]);
     if (extent) {
       this.map.fitArea(extent);
     }
   }
 
-  /** Marks one answer as arrived and frames the project once both are in. */
-  private frameWhenReady(part: 'summary' | 'vectors'): void {
-    if (!this.framePending) {
-      return;
+  // Uploads
+
+  protected onUpload({ report, layer }: UploadFiles): void {
+    if (report) {
+      this.uploads.previewReport(this.projectId(), report);
     }
-    this.framePending[part] = false;
-    if (!this.framePending.summary && !this.framePending.vectors) {
-      this.framePending = null;
-      this.fitProject();
+    if (layer) {
+      this.uploads.uploadLayer(this.projectId(), layer);
     }
   }
 
-  /** Uploads the report, the layer, or both. */
-  protected onUploadToProject(files: UploadFiles): void {
-    const project = this.activeProject.project();
-    if (!project) {
-      return;
+  private onUploaded({ layer }: UploadResult): void {
+    this.tab.set(layer ? 'layers' : 'flights');
+    if (layer) {
+      this.layers.load(this.projectId(), { show: layer.slug });
     }
-    if (files.report) {
-      // The report is NEVER registered directly: first it is seen and confirmed.
-      this.previewReport(files.report);
-    }
-    if (!files.layer) {
-      return;
-    }
-    this.uploadingToProject.set(true);
-
-    this.projectsApi
-      .upload(project.id, null, files.layer)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (result) => {
-          this.uploadingToProject.set(false);
-          result.notes.forEach((n) => this.toasts.info(n));
-          this.loadSummary();
-
-          if (result.layer) {
-            this.loadVectorLayers(result.layer.slug);
-            this.tab.set('layers');
-          }
-          this.loadFlights();
-          this.loadProjects(project.id);
-        },
-        error: (error: unknown) => {
-          this.uploadingToProject.set(false);
-          this.notifyRejection(error, this.t('viewer.upload-failed'));
-        },
-      });
-  }
-
-  /** Shows the rejection the interceptor leaves without notice (404, 413, 415, 422). */
-  private notifyRejection(error: unknown, fallback: string): void {
-    const status = (error as { status?: number })?.status;
-    if (status !== undefined && REJECTIONS_WITH_MESSAGE.has(status)) {
-      this.toasts.error(this.toasts.errorMessage(error, fallback));
-    }
-  }
-
-  // ── Flights ───────────────────────────────────────────────────────────────
-
-  /**
-   * Loads the flights and, while a report is being indexed, asks again: it may have been
-   * uploaded here, on the publishing page or in another tab.
-   */
-  private loadFlights(polls = 0): void {
-    clearTimeout(this.indexTimer);
-    const projectId = this.projectId();
-    if (projectId === 0) {
-      this.flights.set([]);
-      this.loadingFlights.set(false);
-      return;
-    }
-    if (polls === 0) {
-      this.loadingFlights.set(true);
-    }
-    this.reportsApi
-      .getFlights(projectId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (flights) => {
-          if (projectId !== this.projectId()) {
-            return;
-          }
-          this.flights.set(flights);
-          this.loadingFlights.set(false);
-          this.followIndexing(flights, polls);
-          if (this.chatRequested && flights.some(chatReady)) {
-            this.chatRequested = false;
-            this.openChat();
-          }
-        },
-        error: () => {
-          // The interceptor already notifies. A failed poll keeps what is on screen.
-          if (polls === 0) {
-            this.flights.set([]);
-          }
-          this.loadingFlights.set(false);
-        },
-      });
-  }
-
-  private followIndexing(flights: readonly Flight[], polls: number): void {
-    if (flights.some(isIndexing)) {
-      if (polls < MAX_INDEX_POLLS) {
-        this.indexTimer = setTimeout(() => this.loadFlights(polls + 1), INDEX_POLL_MS);
-      } else {
-        this.toasts.info(this.t('viewer.still-processing'));
-      }
-      return;
-    }
-    if (polls === 0) {
-      return;
-    }
-    // It has just finished: with the report indexed they can already ask.
+    this.flights.load(this.projectId());
     this.loadSummary();
-    if (flights.some(chatReady)) {
-      this.toasts.success(this.t('viewer.chat-ready'));
+    this.loadProjects();
+  }
+
+  // Map
+
+  private onClick(point: GeographicPoint): void {
+    // During a measurement, the click belongs to the drawing tool.
+    if (this.measureMode() !== null) {
+      return;
+    }
+    // One panel at a time, and the photo has priority over what lies under it.
+    if (this.flights.selectImageAt(point)) {
+      this.layers.closeFeature();
+    } else if (this.layers.selectAt(point)) {
+      this.flights.closeImage();
     } else {
-      this.toasts.warning(this.t('files.report-failed'));
+      this.layers.closeFeature();
     }
   }
 
-  /** Uploads the report of the project. */
-  protected onUploadReport(file: File): void {
-    const problem = reportFileProblem(file);
-    if (problem) {
-      this.toasts.error(this.t(problem === 'not-json' ? 'upload.report-must-be-json' : 'upload.too-large',
-                               { name: file.name, max: MAX_REPORT_MB }));
-      return;
-    }
-    this.previewReport(file);
-  }
-
-  // ── Preview of the report ────────────────────────────────────────────────────
-
-  /** The server reads the report and its preview opens; nothing is registered yet. */
-  private previewReport(file: File): void {
-    const project = this.activeProject.project();
-    if (!project) {
-      return;
-    }
-    this.uploadingToProject.set(true);
-    this.projectsApi
-      .previewReport(project.id, file)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (preview) => {
-          this.uploadingToProject.set(false);
-          this.pendingReport.set({ file, preview });
-        },
-        error: (error: unknown) => {
-          this.uploadingToProject.set(false);
-          this.notifyRejection(error, this.t('viewer.report-unreadable'));
-        },
-      });
-  }
-
-  protected confirmReport(): void {
-    const pending = this.pendingReport();
-    const project = this.activeProject.project();
-    if (!pending || !project) {
-      return;
-    }
-    this.confirmingReport.set(true);
-    this.projectsApi
-      .upload(project.id, pending.file, null)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (result) => {
-          this.confirmingReport.set(false);
-          this.pendingReport.set(null);
-          result.notes.forEach((n) => this.toasts.info(n));
-          this.toasts.info(this.t('viewer.report-confirmed'));
-          this.tab.set('flights');
-          this.loadFlights();
-          this.loadSummary();
-          this.loadProjects(project.id);
-        },
-        error: (error: unknown) => {
-          this.confirmingReport.set(false);
-          this.notifyRejection(error, this.t('viewer.confirm-failed'));
-        },
-      });
-  }
-
-  protected onFlightSelected(flight: Flight | null): void {
-    this.selectedImage.set(null);
-    this.totalPoints.set(null);
-
-    if (flight === null) {
-      this.activeFlight.set(null);
-      this.map.unmountResults();
-      return;
-    }
-
-    this.activeFlight.set(flight);
-    if (chatReady(flight)) {
-      this.chatFlight.set(flight);
-    }
-    this.listenToResultsLoad();
-    this.map.mountResults(this.reportsApi.resultsUrl(this.projectId(), flight.flightId));
-  }
-
-  private listenToResultsLoad(): void {
-    this.map.resultsLoaded$
-      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
-      .subscribe((count) => {
-        if (count === null) {
-          this.toasts.error(this.t('viewer.results-failed'));
-          this.activeFlight.set(null);
-          this.map.unmountResults();
-          return;
-        }
-        this.totalPoints.set(count);
-      });
-  }
-
-  // ── Chat ──────────────────────────────────────────────────────────────────
-
-  /** Without a processed report there is no chat, and it is said why. */
-  protected tryOpenChat(): void {
-    if (!this.hasReports()) {
-      this.toasts.info(this.noChatReason());
-      return;
-    }
-    this.openChat();
-  }
-
-  /** Opens the chat without requiring a flight to be chosen first. */
-  protected openChat(): void {
-    if (!this.chatFlight()) {
-      const queryable = this.flights().filter((f) => chatReady(f));
-      const active = this.activeFlight();
-      this.chatFlight.set(
-        chatReady(active) ? active
-          : queryable.length === 1 ? queryable[0]
-          : null,
-      );
-    }
-    this.greeting.set(false);
-    this.chatOpen.set(true);
-  }
-
-  /** Choice made INSIDE the chat. `null` goes back to the list. */
-  protected onChatFlightChosen(flight: Flight | null): void {
-    this.chatFlight.set(flight);
-    if (flight && flight.flightId !== this.activeFlight()?.flightId) {
-      this.onFlightSelected(flight);
+  private onPointerMove({ lon, lat }: GeographicPoint): void {
+    const now = Date.now();
+    if (now - this.lastCursorReading >= CURSOR_READING_INTERVAL) {
+      this.lastCursorReading = now;
+      this.cursorReading.set({ lon, lat, utm: toUtm(lon, lat) });
     }
   }
-
-  protected closeChat(): void {
-    this.chatOpen.set(false);
-  }
-
-  /** Chat → map link. */
-  protected flyToPoint(point: AnswerPoint): void {
-    this.map.flyTo({ lon: point.lon, lat: point.lat });
-
-    if (!this.map.hasResults) {
-      return;
-    }
-    const feature = this.map.resultByIndex(point.imageIndex);
-    if (feature) {
-      this.selectedImage.set({
-        properties: feature.getProperties() as ImageProperties,
-        lon: point.lon,
-        lat: point.lat,
-        coordinate: this.map.toViewCoordinate({ lon: point.lon, lat: point.lat }),
-      });
-    }
-  }
-
-  // ── Measurement and panel ─────────────────────────────────────────────────
 
   protected toggleMeasurement(mode: Exclude<MeasureMode, null>): void {
     const next = this.measureMode() === mode ? null : mode;
@@ -983,23 +351,46 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     this.measurement?.clear();
   }
 
-  /** Left/right arrows between tabs, as the ARIA tabs pattern says. */
-  protected onTabsKeydown(event: KeyboardEvent): void {
-    const offset = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-    if (!offset) {
-      return;
+  // Flights and chat
+
+  protected onFlightSelected(flight: Flight | null): void {
+    this.flights.show(flight);
+    if (chatReady(flight)) {
+      this.chatFlight.set(flight);
     }
-    event.preventDefault();
-    const tabs = this.tabs();
-    const index = tabs.findIndex((t) => t.id === this.tab());
-    const next = tabs[(index + offset + tabs.length) % tabs.length];
-    this.tab.set(next.id);
-    queueMicrotask(() => document.getElementById(`tab-${next.id}`)?.focus());
   }
 
-  /** On a tablet or a phone the panel is a drawer: Esc or the backdrop close it. */
-  protected closePanelIfFloating(): void {
-    if (window.innerWidth < FIXED_PANEL_WIDTH && this.sidePanelOpen()) {
+  protected tryOpenChat(): void {
+    if (this.chatAvailable()) {
+      this.openChat();
+    } else {
+      this.toasts.info(this.noChatReason());
+    }
+  }
+
+  /** The flight on the map or the only one with a chat is chosen for the user. */
+  private openChat(): void {
+    this.chatRequested.set(false);
+    if (!this.chatFlight()) {
+      const active = this.flights.active();
+      const ready = this.flights.flights().filter(chatReady);
+      this.chatFlight.set(chatReady(active) ? active : ready.length === 1 ? ready[0] : null);
+    }
+    this.chatOpen.set(true);
+  }
+
+  protected onChatFlightChosen(flight: Flight | null): void {
+    this.chatFlight.set(flight);
+    if (flight && flight.flightId !== this.flights.active()?.flightId) {
+      this.onFlightSelected(flight);
+    }
+  }
+
+  // Side panel
+
+  /** Esc and the backdrop close the panel only while it is a drawer. */
+  protected closeDrawer(): void {
+    if (!isWideScreen()) {
       this.sidePanelOpen.set(false);
     }
   }
@@ -1009,6 +400,6 @@ export class MapViewer implements AfterViewInit, OnDestroy {
     if (isWideScreen()) {
       rememberPanelHidden(!this.sidePanelOpen());
     }
-    setTimeout(() => this.map.updateSize(), 270);
+    setTimeout(() => this.map.updateSize(), PANEL_TRANSITION_MS);
   }
 }

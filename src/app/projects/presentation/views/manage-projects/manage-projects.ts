@@ -10,13 +10,9 @@ import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { LoadingIndicator } from '../../../../shared/presentation/components/loading-indicator/loading-indicator';
 import { Project } from '../../../domain/model/project.entity';
 import { ProjectsApi } from '../../../infrastructure/projects-api';
+import { searchText } from '../../../../shared/domain/model/search-text';
 
 type Status = 'all' | 'PUBLISHED' | 'DRAFT';
-
-/** Without accents or capitals: «Parinarí» is found typing «parinari». */
-function normalize(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-}
 
 @Component({
   selector: 'app-manage-projects',
@@ -41,11 +37,11 @@ export class ManageProjects {
   protected readonly mine = computed(() => this.projects().filter((p) => p.canEdit));
 
   protected readonly visible = computed(() => {
-    const text = normalize(this.query().trim());
+    const text = searchText(this.query().trim());
     const status = this.status();
     return this.mine()
       .filter((p) => status === 'all' || p.status === status)
-      .filter((p) => !text || normalize(`${p.name} ${p.description ?? ''} ${p.ownerName ?? ''}`).includes(text))
+      .filter((p) => !text || searchText(`${p.name} ${p.description ?? ''} ${p.ownerName ?? ''}`).includes(text))
       .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
   });
 

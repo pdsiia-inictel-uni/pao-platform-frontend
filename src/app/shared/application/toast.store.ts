@@ -32,7 +32,6 @@ export class ToastStore {
     this.push('error', message, 6500);
   }
 
-  /** Extracts a readable message from the error format of the backend. */
   errorMessage(err: unknown, fallback: string): string {
     const e = err as { status?: number; error?: { message?: string; details?: string[] } | string };
 

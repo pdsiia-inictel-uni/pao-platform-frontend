@@ -1,4 +1,4 @@
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -25,7 +25,8 @@ import {
 } from '../../../../reports/domain/model/flight.entity';
 import { ReportsApi } from '../../../../reports/infrastructure/reports-api';
 import { IndexProgress } from '../../../../reports/presentation/components/index-progress/index-progress';
-import { ERRORS_SHOWN_BY_THE_FORM } from '../../../../identity/infrastructure/auth-api';
+import { UPLOAD_LIMIT_MB, fileProblem } from '../../../domain/model/upload-file';
+import { errorsInForm } from '../../../../shared/infrastructure/http-errors';
 import { ToastStore } from '../../../../shared/application/toast.store';
 import { formatDate } from '../../../../shared/infrastructure/i18n/formatting';
 import { ConfirmationDialog } from '../../../../shared/presentation/components/confirmation-dialog/confirmation-dialog';
@@ -236,7 +237,6 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
     .meta { margin: 2px 0 0; font-size: var(--texto-xs); color: var(--muted); }
     .placeholder { font-size: 28px; color: var(--subtle); }
 
-    /* ── KML ── */
     .layer { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: start; }
     .layer__drawing { display: grid; place-items: center; min-height: 10rem; padding: 8px;
                       background: var(--gris-50); border: 1px solid var(--gris-100); border-radius: var(--radio-md); }
@@ -249,7 +249,6 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
     .species b { font-weight: var(--peso-seminegrita); color: var(--ink); font-variant-numeric: tabular-nums; }
     .species__dot { display: block; width: 10px; height: 10px; }
 
-    /* ── Report ── */
     .report { border: 1px solid var(--border); border-radius: var(--radio); overflow: hidden; }
     .report__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
                     padding: 16px 12px 0 20px; }
@@ -273,7 +272,6 @@ export function layerPreview(features: readonly PreviewFeature[]): LayerPreview 
     .upload:focus-within { outline: 2px solid var(--pri); outline-offset: 2px; }
     .upload--busy { opacity: 0.6; cursor: progress; }
     .error { margin: 0; font-size: var(--texto-sm); color: var(--danger); }
-
 
     @media (max-width: 760px) {
       .layer { grid-template-columns: minmax(0, 1fr); }
@@ -314,7 +312,6 @@ export class ProjectFiles {
   protected readonly deleting = signal(false);
   private pollTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly previews = signal<Readonly<Record<string, LayerPreview | null>>>({});
-  /** Flights with a report. */
   protected readonly reports = computed(() => this.flights().filter((f) => f.reportId !== null));
 
   protected readonly uploadAllowed = computed(() => this.flightsKnown() && canUploadReport(this.flights()));
@@ -384,14 +381,16 @@ export class ProjectFiles {
     if (!file) {
       return;
     }
-    if (!file.name.toLowerCase().endsWith('.kml')) {
-      this.kmlError.set(this.translate.instant('files.kml-wrong'));
+    const problem = fileProblem('layer', file);
+    if (problem) {
+      this.kmlError.set(problem === 'wrong-type'
+        ? this.translate.instant('files.kml-wrong')
+        : this.translate.instant('upload.too-large', { name: file.name, max: UPLOAD_LIMIT_MB.layer }));
       return;
     }
     this.kmlError.set(null);
     this.uploading.set(true);
-    const inPage = new HttpContext().set(ERRORS_SHOWN_BY_THE_FORM, true);
-    this.projects.upload(this.projectId(), null, file, inPage)
+    this.projects.upload(this.projectId(), null, file, errorsInForm())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {

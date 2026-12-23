@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 
 import { adminGuard, publisherGuard, signedInGuard, visitorGuard } from './identity/application/guards';
 
-/** Routes of the application. */
 const home = () => import('./home/presentation/views/home/home').then((m) => m.Home);
 const mapViewer = () =>
   import('./map-viewer/presentation/views/map-viewer/map-viewer').then((m) => m.MapViewer);

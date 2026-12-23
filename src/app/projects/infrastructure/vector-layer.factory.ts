@@ -11,9 +11,6 @@ import type { FeatureLike } from 'ol/Feature';
 import { GEOGRAPHIC_CRS, VIEW_CRS } from '../../map-viewer/infrastructure/map.factory';
 import { speciesOf } from '../domain/model/palm-inventory';
 
-/** Vector layers of the project (KML): points, lines and polygons. */
-
-/** Colours that stand out over vegetation and bare soil. */
 export const VECTOR_PALETTE = ['#a855f7', '#22d3ee', '#ec4899', '#84cc16', '#f8fafc', '#fb923c'] as const;
 
 /** Mark of the selected feature, set and cleared by the map service. */
@@ -53,8 +50,6 @@ function stylesFor(color: string, selected: boolean): Style[] {
 }
 
 export type ProjectVectorLayer = VectorLayer<VectorSource<Feature>>;
-
-// ── Palms of a Telepalma inventory ─────────────────────────────────────────
 
 /** Radius of a palm on screen, in pixels: far away and close up. */
 const PALM_RADIUS_FAR = 4.5;
@@ -117,7 +112,6 @@ function palmStyle(layer: ProjectVectorLayer) {
   };
 }
 
-/** Builds the layer from the URL of its GeoJSON. */
 export function createVectorLayer(url: string, slug: string): ProjectVectorLayer {
   const color = vectorColor(slug);
   // Two styles for the whole layer, built once: not one per feature and frame.

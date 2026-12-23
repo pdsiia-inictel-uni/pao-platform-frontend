@@ -48,7 +48,6 @@ if (!/<app-root\b[^>]*\bngCspNonce\s*=\s*["'][^"']+["']/i.test(index)) {
   errors.push('index.html does not declare ngCspNonce on <app-root>: style-src would block the component styles.');
 }
 
-// ---- 2) bundles: no dynamic code evaluation ----
 const bundles = readdirSync(DIST).filter((f) => f.endsWith('.js'));
 for (const f of bundles) {
   const js = readFileSync(join(DIST, f), 'utf8');
@@ -87,7 +86,6 @@ for (const [source, policy] of policies) {
   }
 }
 
-// ---- 5) local assets present ----
 const iconsPath = join(DIST, 'assets', 'icons');
 if (!existsSync(iconsPath)) {
   errors.push('The icons were not copied to assets/icons: the interface would have no symbols.');
@@ -107,7 +105,6 @@ for (const language of ['en', 'es']) {
   }
 }
 
-// ---- Result ----
 if (errors.length) {
   console.error('\n[check-csp] Build INCOMPATIBLE with the strict CSP:\n');
   for (const e of errors) console.error(`  x ${e}`);

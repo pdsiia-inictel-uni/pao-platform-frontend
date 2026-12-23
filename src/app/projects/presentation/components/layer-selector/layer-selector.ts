@@ -114,7 +114,6 @@ import { PalmInventoryPanel } from '../palm-inventory-panel/palm-inventory-panel
 })
 export class LayerSelector {
   readonly loading = input(false);
-  /** Vector layers (KML) of the project, and which ones are on the map. */
   readonly vectorLayers = input<readonly VectorLayer[]>([]);
   readonly visibleVectors = input<ReadonlySet<string>>(new Set());
 
@@ -122,11 +121,8 @@ export class LayerSelector {
   readonly vectorSpecies = input<ReadonlyMap<string, readonly SpeciesCount[]>>(new Map());
   readonly hiddenSpecies = input<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
 
-  /** Shows or hides a vector layer; the others stay as they are. */
   readonly toggleVector = output<VectorLayer>();
-  /** Turns a species of an inventory on or off. */
   readonly toggleSpecies = output<{ slug: string; species: string }>();
-  /** Every species of an inventory on again. */
   readonly resetPalms = output<string>();
 
   protected readonly noneHidden: ReadonlySet<string> = new Set();
@@ -139,11 +135,6 @@ export class LayerSelector {
   protected species(slug: string): readonly SpeciesCount[] | null {
     return this.visibleVectors().has(slug) ? (this.vectorSpecies().get(slug) ?? null) : null;
   }
-
-
-
-
-
 
   /** The species colours side by side, in the square of the layer. */
   protected speciesSwatch(list: readonly SpeciesCount[]): string {

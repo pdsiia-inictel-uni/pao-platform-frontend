@@ -23,13 +23,9 @@ import {
   initialsOf,
 } from '../../../domain/model/user.entity';
 import { UsersApi } from '../../../infrastructure/auth-api';
+import { searchText } from '../../../../shared/domain/model/search-text';
 
 type Window = 'card' | 'create' | 'create-confirm' | 'issued' | 'reset' | 'delete' | null;
-
-/** Without accents or capitals: «Núñez» is found typing «nunez». */
-function normalize(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-}
 
 /** Users: what only the administrator does. */
 @Component({
@@ -69,9 +65,9 @@ export class Users implements OnInit {
 
   /** The administrator first, then the publishers by name. */
   protected readonly visible = computed(() => {
-    const text = normalize(this.query().trim());
+    const text = searchText(this.query().trim());
     return [...this.users()]
-      .filter((u) => !text || normalize(`${fullName(u)} ${u.email}`).includes(text))
+      .filter((u) => !text || searchText(`${fullName(u)} ${u.email}`).includes(text))
       .sort((a, b) => (a.role === b.role ? fullName(a).localeCompare(fullName(b)) : a.role === 'ADMIN' ? -1 : 1));
   });
 
@@ -94,8 +90,6 @@ export class Users implements OnInit {
       error: () => this.loading.set(false),
     });
   }
-
-  // ── Windows ───────────────────────────────────────────────────────────────
 
   protected openCard(user: UserSummary): void {
     this.selected.set(user);
@@ -150,8 +144,6 @@ export class Users implements OnInit {
     this.deleteError.set(null);
     this.window.set('delete');
   }
-
-  // ── Actions ───────────────────────────────────────────────────────────────
 
   protected create(): void {
     this.busy.set(true);

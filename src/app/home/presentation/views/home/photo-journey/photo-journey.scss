@@ -1,6 +1,5 @@
 :host { display: block; }
 
-/* ── From the photo to the map: three figures read left to right ── */
 .journey {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -100,7 +100,6 @@ type Window = 'edit' | 'publish' | 'unpublish' | 'delete' | null;
           </button>
         </div>
 
-        <!-- ── Edit ── -->
         <app-modal [open]="window() === 'edit'" [title]="'manage.edit-title' | translate" (closed)="close()">
           <form id="edit-project" (submit)="saveEdit($event, p)" novalidate>
             <div class="text-field">
@@ -124,7 +123,6 @@ type Window = 'edit' | 'publish' | 'unpublish' | 'delete' | null;
           </ng-container>
         </app-modal>
 
-        <!-- ── Confirmations ── -->
         <app-confirmation-dialog
           [open]="window() === 'publish' || window() === 'unpublish'"
           [title]="(window() === 'publish' ? 'manage.publish-title' : 'manage.unpublish-title') | translate"
@@ -199,7 +197,6 @@ type Window = 'edit' | 'publish' | 'unpublish' | 'delete' | null;
               padding: 16px 28px; border: 1px solid var(--border); border-radius: var(--radius-lg); }
     .danger__title { margin: 0; font-size: var(--texto-sm); font-weight: var(--peso-seminegrita); color: var(--ink); }
     .danger__text { margin: 2px 0 0; font-size: var(--texto-xs); color: var(--muted); }
-
 
     @media (max-width: 720px) {
       .setting { grid-template-columns: minmax(0, 1fr); padding: 20px; }

@@ -74,7 +74,6 @@ import { SpeciesCount } from '../../../domain/model/palm-inventory';
     .species__row--off .species__dot { background: transparent !important; box-shadow: inset 0 0 0 2px var(--muted); }
     .species__row--off .species__name { text-decoration: line-through; }
 
-    /* ── Total and reset ── */
     .inventory__actions { display: flex; align-items: center; gap: 4px 12px; margin: 4px 0 0; padding: 0 0 0 8px; }
     .inventory__total { flex: 1; font-size: var(--texto-xs); color: var(--muted); }
 
@@ -104,7 +103,6 @@ export class PalmInventoryPanel {
   readonly hidden = input<ReadonlySet<string>>(new Set());
 
   readonly toggleSpecies = output<string>();
-  /** Every species on again. */
   readonly reset = output<void>();
 
   /** Each species, and whether the reader turned it off. */

@@ -16,7 +16,6 @@ export type MeasureMode = 'distance' | 'area' | null;
 
 /** Measurement of distances and areas on the map. */
 export class MeasurementTool {
-
   private readonly source = new VectorSource();
   private readonly layer: VectorLayer<VectorSource>;
   private readonly overlays: Overlay[] = [];
@@ -90,8 +89,6 @@ export class MeasurementTool {
     this.map.removeLayer(this.layer);
   }
 
-  // ── Internal ──────────────────────────────────────────────────────────────
-
   private onDrawStart(feature: Feature): void {
     const label = this.createLabel();
 
@@ -119,7 +116,6 @@ export class MeasurementTool {
     // The mode stays active: measuring several times in a row is the usual case.
   }
 
-  /** Creates the floating label. */
   private createLabel(): { element: HTMLElement; overlay: Overlay } {
     const element = document.createElement('div');
     element.className = 'measure-label';

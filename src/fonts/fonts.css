@@ -1,14 +1,3 @@
-/* ==========================================================================
-   Local fonts (migrated from the Google Fonts CDN) - no network dependency
-   Inter, variable (the icons do not use a font: see the SVG icons section below)
-   ========================================================================== */
-
-/* ----- Inter (interface) -----
-   The same typeface as the INICTEL-UNI inventory system, so the two
-   institutional applications read as one family. Variable font: one woff2 per
-   unicode range covers weights 100 to 900. Legible at small sizes and with
-   figures of equal width, which line up counts, coordinates and dates.
-   SIL Open Font License 1.1 (INTER-OFL.txt). Served locally: font-src 'self'. */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -31,17 +20,6 @@
                  U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* ==========================================================================
-   Local icons (SVG served from the same origin, never from a CDN)
-
-   Every icon is painted with CSS mask-image over a file of src/assets/icons/.
-   With `background-color: currentColor` and size `1em`, colour and size are
-   inherited from the context just like with an icon font.
-
-   Why a mask and not <img>: the mask allows inheriting the colour and, above
-   all, it does NOT run the content of the SVG. An <img> would not run it
-   either, but this approach also avoids any extra request under a strict CSP.
-   ========================================================================== */
 .material-icons {
   display: inline-block;
   width: 1em;

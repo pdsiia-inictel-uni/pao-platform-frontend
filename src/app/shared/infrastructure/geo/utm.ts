@@ -1,5 +1,3 @@
-/** WGS84 → UTM projection and coordinate formatting. */
-
 import { formatNumber } from '../i18n/formatting';
 
 const A = 6_378_137.0;            // WGS84 semi-major axis (m)
@@ -75,8 +73,6 @@ export function toUtm(longitude: number, latitude: number): UtmCoordinate {
   };
 }
 
-// ── Presentation format ──────────────────────────────────────────────────────
-
 /** Decimal degrees with 6 decimals (~11 cm resolution). */
 export function formatDegrees(value: number): string {
   return value.toFixed(6);
@@ -95,7 +91,6 @@ export function formatDistance(metres: number): string {
   return `${(metres / 1000).toFixed(3)} km`;
 }
 
-/** Readable area. */
 export function formatArea(squareMetres: number): string {
   if (squareMetres < 10_000) {
     return `${squareMetres.toFixed(2)} m²`;

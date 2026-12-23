@@ -1,4 +1,3 @@
-/** Envelope in WGS84. */
 export interface Extent {
   readonly minLon: number;
   readonly minLat: number;

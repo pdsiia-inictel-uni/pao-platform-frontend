@@ -77,7 +77,6 @@
   }
 </div>
 
-<!-- ══ Card of a person ══ -->
 @if (selected(); as u) {
   <app-modal [open]="window() === 'card'" [title]="fullName(u)" [subtitle]="u.email" (closed)="closeAll()">
     <dl class="attributes">
@@ -110,7 +109,6 @@
   </app-modal>
 }
 
-<!-- ══ New publisher: form, then its confirmation ══ -->
 <app-modal [open]="window() === 'create'" [title]="'users.new' | translate" [subtitle]="'users.new-lead' | translate"
            (closed)="closeAll()">
   <form id="new-user" (submit)="reviewCreation($event)" novalidate>
@@ -153,7 +151,6 @@
   </ng-container>
 </app-modal>
 
-<!-- ══ The temporary password, once ══ -->
 @if (issued(); as i) {
   <app-modal [open]="window() === 'issued'"
              [title]="(i.reason === 'created' ? 'users.issued-created' : 'users.issued-reset') | translate: { name: fullName(i.user) }"
@@ -172,7 +169,6 @@
   </app-modal>
 }
 
-<!-- ══ Confirmations: they replace the card while deciding ══ -->
 <app-confirmation-dialog
   [open]="window() === 'reset'"
   [title]="'users.reset-title' | translate"

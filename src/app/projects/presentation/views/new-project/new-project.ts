@@ -1,17 +1,16 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { HttpContext } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
-import { ERRORS_SHOWN_BY_THE_FORM } from '../../../../identity/infrastructure/auth-api';
+import { errorsInForm } from '../../../../shared/infrastructure/http-errors';
 import { ToastStore } from '../../../../shared/application/toast.store';
 import { ConfirmationDialog } from '../../../../shared/presentation/components/confirmation-dialog/confirmation-dialog';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { PendingReport } from '../../../domain/model/project.entity';
-import { MAX_REPORT_MB, reportFileProblem } from '../../../domain/model/report-file';
+import { UPLOAD_LIMIT_MB, UploadKind, fileProblem } from '../../../domain/model/upload-file';
 import { ProjectsApi } from '../../../infrastructure/projects-api';
 import { ReportPreview } from '../../components/report-preview/report-preview';
 
@@ -23,12 +22,6 @@ interface Task {
   readonly id: TaskId;
   readonly state: TaskState;
 }
-
-/** The page shows every error next to its tasks: no toast repeats it. */
-const IN_PAGE = () => new HttpContext().set(ERRORS_SHOWN_BY_THE_FORM, true);
-
-/** The same cap the server applies; here only to say it before uploading. */
-const MAX_LAYER_MB = 25;
 
 /** Publishing a project, on its own page. */
 @Component({
@@ -47,25 +40,20 @@ export class NewProject {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-
-  // ── Data ──
   protected name = '';
   protected description = '';
   protected readonly nameError = signal<string | null>(null);
   private readonly nameField = viewChild<ElementRef<HTMLInputElement>>('nameField');
 
-  // ── Files ──
   protected readonly layer = signal<File | null>(null);
   protected readonly report = signal<File | null>(null);
   protected readonly layerError = signal<string | null>(null);
   protected readonly reportError = signal<string | null>(null);
   protected readonly filesError = signal<string | null>(null);
-  protected readonly dragging = signal<'layer' | 'report' | null>(null);
+  protected readonly dragging = signal<UploadKind | null>(null);
 
-  // ── Who sees it, and the tasks ──
   protected readonly visibility = signal<Visibility>('published');
 
-  // ── Running ──
   protected readonly tasks = signal<readonly Task[]>([]);
   protected readonly failure = signal<string | null>(null);
   /** The confirmation window, open between «Publish» and the first request. */
@@ -81,9 +69,7 @@ export class NewProject {
     queueMicrotask(() => this.nameField()?.nativeElement.focus());
   }
 
-  // ── Files ─────────────────────────────────────────────────────────────────
-
-  protected onPicked(kind: 'layer' | 'report', event: Event): void {
+  protected onPicked(kind: UploadKind, event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
     input.value = ''; // choosing the same file again must fire the change
@@ -92,12 +78,12 @@ export class NewProject {
     }
   }
 
-  protected onDragOver(kind: 'layer' | 'report', event: DragEvent): void {
+  protected onDragOver(kind: UploadKind, event: DragEvent): void {
     event.preventDefault();
     this.dragging.set(kind);
   }
 
-  protected onDrop(kind: 'layer' | 'report', event: DragEvent): void {
+  protected onDrop(kind: UploadKind, event: DragEvent): void {
     event.preventDefault();
     this.dragging.set(null);
     const file = event.dataTransfer?.files?.[0];
@@ -106,19 +92,17 @@ export class NewProject {
     }
   }
 
-  protected remove(kind: 'layer' | 'report'): void {
+  protected remove(kind: UploadKind): void {
     (kind === 'layer' ? this.layer : this.report).set(null);
   }
 
-  private accept(kind: 'layer' | 'report', file: File): void {
+  private accept(kind: UploadKind, file: File): void {
     const error = kind === 'layer' ? this.layerError : this.reportError;
-    const max = kind === 'layer' ? MAX_LAYER_MB : MAX_REPORT_MB;
-    if (kind === 'layer' ? !file.name.toLowerCase().endsWith('.kml') : reportFileProblem(file) === 'not-json') {
-      error.set(this.t(kind === 'layer' ? 'publish.wrong-layer' : 'publish.wrong-report'));
-      return;
-    }
-    if (file.size > max * 1024 * 1024) {
-      error.set(this.t('publish.too-big', { size: this.size(file), max }));
+    const problem = fileProblem(kind, file);
+    if (problem) {
+      error.set(problem === 'wrong-type'
+        ? this.t(kind === 'layer' ? 'publish.wrong-layer' : 'publish.wrong-report')
+        : this.t('publish.too-big', { size: this.size(file), max: UPLOAD_LIMIT_MB[kind] }));
       return;
     }
     error.set(null);
@@ -133,8 +117,6 @@ export class NewProject {
       ? `${mb.toLocaleString(lang, { maximumFractionDigits: 1 })} MB`
       : `${Math.max(1, Math.round(file.size / 1024)).toLocaleString(lang)} kB`;
   }
-
-  // ── Running the tasks ─────────────────────────────────────────────────────
 
   protected submit(): void {
     if (!this.name.trim()) {
@@ -180,14 +162,14 @@ export class NewProject {
     switch (task.id) {
       case 'create': return this.run(task.id, this.api.create({
         name: this.name.trim(), description: this.description.trim() || undefined,
-      }, IN_PAGE()), (project) => {
+      }, errorsInForm()), (project) => {
         this.projectId = project.id;
       });
       case 'layer': return this.run(task.id,
-        this.api.upload(this.projectId!, null, this.layer(), IN_PAGE()),
+        this.api.upload(this.projectId!, null, this.layer(), errorsInForm()),
         () => undefined);
       case 'report': return this.openReport();
-      case 'publish': return this.run(task.id, this.api.publish(this.projectId!, IN_PAGE()), () => undefined);
+      case 'publish': return this.run(task.id, this.api.publish(this.projectId!, errorsInForm()), () => undefined);
     }
   }
 
@@ -210,7 +192,7 @@ export class NewProject {
       this.runNext();
       return;
     }
-    this.api.previewReport(this.projectId, file, IN_PAGE()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.previewReport(this.projectId, file, errorsInForm()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (preview) => this.pending.set({ file, preview }),
       error: (error: unknown) => this.fail('report', error),
     });
@@ -222,7 +204,7 @@ export class NewProject {
       return;
     }
     this.confirmingReport.set(true);
-    this.api.upload(this.projectId, pending.file, null, IN_PAGE()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.upload(this.projectId, pending.file, null, errorsInForm()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.confirmingReport.set(false);
         this.pending.set(null);
@@ -250,7 +232,6 @@ export class NewProject {
     this.failure.set(this.toasts.errorMessage(error, this.t('publish.failed', { step })));
   }
 
-  /** All done: one short message, and the viewer opens on the project. */
   private finish(): void {
     const published = this.tasks().some((t) => t.id === 'publish' && t.state === 'done');
     const name = this.name.trim();
@@ -261,8 +242,6 @@ export class NewProject {
   private mark(id: TaskId, state: TaskState): void {
     this.tasks.update((list) => list.map((t) => (t.id === id ? { ...t, state } : t)));
   }
-
-  // ── After ──────────────────────────────────────────────────────────────────
 
   protected openInViewer(): void {
     void this.router.navigate(['/viewer'], { queryParams: { project: this.projectId } });

@@ -154,7 +154,6 @@ import { LanguageSwitcher } from '../language-switcher/language-switcher';
       white-space: nowrap;
     }
 
-    /* ── Navigation: the active page with its background, as in the inventory menu ── */
     .nav { display: flex; gap: .25rem; }
 
     .nav__link {
@@ -186,7 +185,6 @@ import { LanguageSwitcher } from '../language-switcher/language-switcher';
 
     .divider { width: 1px; height: 24px; background: var(--gris-200); }
 
-    /* ── Who is here: name and role, then the initials ── */
     .me {
       position: relative;
       display: inline-flex;
@@ -259,7 +257,6 @@ import { LanguageSwitcher } from '../language-switcher/language-switcher';
     }
     .sign-in:hover:not(:disabled) { color: var(--marca-700); background: var(--marca-100); border-color: var(--marca-100); }
 
-    /* ── Account menu ── */
     .account { position: relative; }
     .me { font: inherit; background: transparent; cursor: pointer; }
     .me--open { background: var(--marca-50); border-color: var(--marca-100); }

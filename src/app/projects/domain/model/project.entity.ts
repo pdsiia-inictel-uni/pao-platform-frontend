@@ -1,4 +1,3 @@
-/** The project: the user's working folder. */
 import { Extent } from '../../../shared/domain/model/extent';
 
 /** DRAFT: seen only by its owner and the administrator, while it is prepared. */
@@ -44,14 +43,12 @@ export interface ProjectUpload {
   readonly layer: {
     readonly slug: string;
     readonly title: string | null;
-    /** How many features the KML brought. */
     readonly features: number;
     readonly warnings: readonly string[];
   } | null;
   readonly notes: readonly string[];
 }
 
-/** What the deletion of a project took away. */
 export interface ProjectDeletion {
   readonly deleted: boolean;
   readonly vectorLayers: number;
@@ -112,7 +109,6 @@ export interface ProjectSummary {
   readonly text: string;
 }
 
-/** A figure of the report. */
 export interface ReportFact {
   readonly key: string;
   readonly label: string;

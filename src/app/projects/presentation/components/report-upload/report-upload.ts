@@ -1,18 +1,14 @@
-import { HttpContext } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { ERRORS_SHOWN_BY_THE_FORM } from '../../../../identity/infrastructure/auth-api';
+import { errorsInForm } from '../../../../shared/infrastructure/http-errors';
 import { ToastStore } from '../../../../shared/application/toast.store';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { PendingReport } from '../../../domain/model/project.entity';
-import { MAX_REPORT_MB, reportFileProblem } from '../../../domain/model/report-file';
+import { UPLOAD_LIMIT_MB, fileProblem } from '../../../domain/model/upload-file';
 import { ProjectsApi } from '../../../infrastructure/projects-api';
 import { ReportPreview } from '../report-preview/report-preview';
-
-/** The error is written next to the button: no toast repeats it. */
-const IN_PAGE = () => new HttpContext().set(ERRORS_SHOWN_BY_THE_FORM, true);
 
 /** Uploads the only flight report of a project: choose, review and confirm. */
 @Component({
@@ -68,16 +64,16 @@ export class ReportUpload {
     if (!file) {
       return;
     }
-    const problem = reportFileProblem(file);
+    const problem = fileProblem('report', file);
     if (problem) {
       this.error.set(this.translate.instant(
-        problem === 'not-json' ? 'upload.report-must-be-json' : 'upload.too-large',
-        { name: file.name, max: MAX_REPORT_MB }));
+        problem === 'wrong-type' ? 'upload.report-must-be-json' : 'upload.too-large',
+        { name: file.name, max: UPLOAD_LIMIT_MB.report }));
       return;
     }
     this.error.set(null);
     this.reading.set(true);
-    this.api.previewReport(this.projectId(), file, IN_PAGE()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.previewReport(this.projectId(), file, errorsInForm()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (preview) => {
         this.reading.set(false);
         this.pending.set({ file, preview });
@@ -95,7 +91,7 @@ export class ReportUpload {
       return;
     }
     this.confirming.set(true);
-    this.api.upload(this.projectId(), pending.file, null, IN_PAGE())
+    this.api.upload(this.projectId(), pending.file, null, errorsInForm())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

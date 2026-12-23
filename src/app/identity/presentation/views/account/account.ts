@@ -79,7 +79,6 @@ import { MIN_PASSWORD_LENGTH, fullName, initialsOf } from '../../../domain/model
         </div>
       </div>
 
-      <!-- ── Edit profile ── -->
       <app-modal [open]="window() === 'profile'" [title]="'account.edit-profile' | translate"
                  [subtitle]="'account.profile-lead' | translate" (closed)="closeWindow()">
         <form id="profile-form" class="form" (submit)="saveProfile($event)" novalidate>
@@ -111,7 +110,6 @@ import { MIN_PASSWORD_LENGTH, fullName, initialsOf } from '../../../domain/model
         </ng-container>
       </app-modal>
 
-      <!-- ── Change password ── -->
       <app-modal [open]="window() === 'password'" [title]="'account.change-password' | translate"
                  [subtitle]="'account.password-lead' | translate: { minimum: minimum }" (closed)="closeWindow()">
         <form id="password-form" class="form" (submit)="changePassword($event)" novalidate>

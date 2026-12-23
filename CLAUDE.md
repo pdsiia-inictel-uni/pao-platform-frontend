@@ -42,10 +42,14 @@ Cada contexto vive en `src/app/<contexto>/` y se divide en capas:
 
 Reglas:
 
-- OpenLayers se usa en `map-viewer/infrastructure` y en las fábricas de capas
-  (`*-layer.factory.ts`). La única vista que lo importa es la del visor
-  (`map-viewer.ts`), y solo para `Overlay` y conversión de coordenadas; ningún otro
-  componente debe hacerlo.
+- OpenLayers se usa solo en `map-viewer/infrastructure` y en las fábricas de capas
+  (`*-layer.factory.ts`). Ninguna vista ni componente lo importa; `application/` solo usa
+  su tipo `Coordinate`.
+- La vista del visor (`map-viewer.ts`) solo coordina. El estado del proyecto abierto está en
+  `map-viewer/application/`: `project-layers.store.ts` (capas KML), `project-flights.store.ts`
+  (vuelos e indexación) y `project-upload.store.ts` (subidas).
+- Los formatos y tamaños que se aceptan están en un solo lugar:
+  `projects/domain/model/upload-file.ts`.
 - `domain/` contiene funciones puras, sin Angular ni OpenLayers (por ejemplo,
   `projects/domain/model/palm-inventory.ts`).
 - Cada llamada a la API pasa por un cliente de `infrastructure/` (`*-api.ts`).
@@ -84,6 +88,7 @@ nada que no aporte.
 - **Colores de especies:** los mismos que el informe de Telepalma (Huasaí morado,
   Ungurahui azul, Aguaje dorado), definidos en `palm-inventory.ts`.
 - **Responsive:** cada pantalla funciona desde móvil hasta escritorio.
+- **Comentarios:** breves, solo cuando explican el porqué; sin separadores decorativos.
 - **Presupuesto:** cada componente tiene como máximo 8 kB de estilos (aviso del build).
 
 ## 6. Idiomas
@@ -172,7 +177,7 @@ Archivos en `deploy/`:
 ## 11. Pruebas y calidad
 
 ```powershell
-npx ng test --watch=false      # 83 pruebas (Vitest)
+npx ng test --watch=false      # pruebas (Vitest)
 npm run build:prod             # build de producción + verificación de CSP
 npm audit --omit=dev           # vulnerabilidades
 ```

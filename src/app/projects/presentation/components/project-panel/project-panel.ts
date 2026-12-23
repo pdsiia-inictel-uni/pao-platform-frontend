@@ -8,14 +8,10 @@ import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { LoadingIndicator } from '../../../../shared/presentation/components/loading-indicator/loading-indicator';
 import { ActiveProjectStore } from '../../../application/active-project.store';
 import { Project } from '../../../domain/model/project.entity';
+import { searchText } from '../../../../shared/domain/model/search-text';
 
 /** From this many projects on, a search box earns its place. */
 const SEARCH_FROM = 7;
-
-/** Without accents or capitals: «Parinarí» is found typing «parinari». */
-function normalize(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-}
 
 /** The projects in the viewer: find one and open it. */
 @Component({
@@ -24,7 +20,6 @@ function normalize(text: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (active(); as p) {
-      <!-- ══ Open project ══ -->
       <section class="active" aria-labelledby="active-project-name">
         <div class="active__bar">
           <button type="button" class="btn btn--tint back" (click)="close.emit()"
@@ -50,7 +45,6 @@ function normalize(text: string): string {
       </section>
 
     } @else {
-      <!-- ══ Explorer ══ -->
       <section class="explorer" aria-labelledby="projects-title">
         <h2 id="projects-title" class="explorer__title">{{ 'projects.title' | translate }}</h2>
 
@@ -104,7 +98,6 @@ function normalize(text: string): string {
   styles: `
     :host { display: block; }
 
-    /* ── Open project ── */
     .active { padding: 12px 18px 14px; }
     .active__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 -6px 12px 0; }
     .back { padding-left: .6rem; }
@@ -117,7 +110,6 @@ function normalize(text: string): string {
     .active__description { margin: 8px 0 0; font-size: var(--texto-sm); line-height: 1.5;
                            color: var(--texto-secundario); overflow-wrap: anywhere; }
 
-    /* ── Explorer ── */
     .explorer { padding: 16px 18px; }
     .explorer__title { margin: 0 0 10px; font-size: var(--texto-base); }
 
@@ -168,9 +160,9 @@ export class ProjectPanel {
 
   /** The most recent first: it is usually the one being looked for. */
   protected readonly visible = computed(() => {
-    const text = normalize(this.query().trim());
+    const text = searchText(this.query().trim());
     return this.projects()
-      .filter((p) => !text || normalize(`${p.name} ${p.description ?? ''} ${p.ownerName ?? ''}`).includes(text))
+      .filter((p) => !text || searchText(`${p.name} ${p.description ?? ''} ${p.ownerName ?? ''}`).includes(text))
       .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
   });
 

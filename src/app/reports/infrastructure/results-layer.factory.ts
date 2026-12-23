@@ -22,7 +22,6 @@ const PHOTO_STYLE = new Style({
 
 export type ResultsLayer = VectorLayer<VectorSource<Feature>>;
 
-/** Builds the layer from the URL of the GeoJSON. */
 export function createResultsLayer(url: string): ResultsLayer {
   const source = new VectorSource<Feature>({
     url,

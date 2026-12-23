@@ -12,9 +12,6 @@ export const VIEW_CRS = 'EPSG:3857';
 /** CRS of the exchange with the API and of its extents. */
 export const GEOGRAPHIC_CRS = 'EPSG:4326';
 
-/** Construction of the layers of the viewer. */
-
-/** Background layer: the satellite imagery of `base-map.config.ts`. */
 export function createBaseLayer(): TileLayer<XYZ> {
   return new TileLayer({
     source: new XYZ({
@@ -31,7 +28,6 @@ export function createBaseLayer(): TileLayer<XYZ> {
   });
 }
 
-/** Converts an extent (WGS84) to the CRS of the view. */
 export function extentToView(extent: Extent): OlExtent {
   return transformExtent(
     [extent.minLon, extent.minLat, extent.maxLon, extent.maxLat],

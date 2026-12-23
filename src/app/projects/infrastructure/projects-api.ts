@@ -42,7 +42,6 @@ export class ProjectsApi {
     return this.http.delete<Project>(`${this.base}/${id}/publication`);
   }
 
-  /** Vector layers (KML) of THIS project: points, lines and polygons. */
   getVectorLayers(projectId: number): Observable<VectorLayer[]> {
     return this.http.get<VectorLayer[]>(`${this.base}/${projectId}/vector-layers`);
   }
@@ -51,22 +50,18 @@ export class ProjectsApi {
     return this.http.delete<void>(`${this.base}/${projectId}/vector-layers/${encodeURIComponent(slug)}`);
   }
 
-  /** GeoJSON of a vector layer. */
   vectorFeaturesUrl(projectId: number, slug: string): string {
     return `${this.base}/${projectId}/vector-layers/${encodeURIComponent(slug)}/features.geojson`;
   }
 
-  /** Card of the project: location, layers and chat state. */
   getSummary(projectId: number): Observable<ProjectSummary> {
     return this.http.get<ProjectSummary>(`${this.base}/${projectId}/summary`);
   }
 
-  /** Deletes the project with everything in it. */
   delete(id: number): Observable<ProjectDeletion> {
     return this.http.delete<ProjectDeletion>(`${this.base}/${id}`);
   }
 
-  /** Uploads the report, the KML layer, or both at once. */
   upload(projectId: number, report: File | null, layer: File | null,
          context?: HttpContext): Observable<ProjectUpload> {
     const body = new FormData();

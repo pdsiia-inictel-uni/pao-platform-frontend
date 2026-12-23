@@ -1,5 +1,3 @@
-/** Model of the reports context. */
-
 /** State of the semantic indexing of the report (fragments + embeddings). */
 export type IndexStatus = 'PENDING' | 'INDEXING' | 'READY' | 'FAILED';
 
@@ -41,7 +39,6 @@ export function canUploadReport(flights: readonly Flight[]): boolean {
   return flights.every((f) => f.reportId === null || f.indexStatus === 'FAILED');
 }
 
-/** Properties of each point of the results GeoJSON. */
 export interface ImageProperties {
   readonly image_index: number;
   readonly filename: string;

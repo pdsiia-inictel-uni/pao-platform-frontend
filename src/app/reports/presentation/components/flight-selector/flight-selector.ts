@@ -91,7 +91,6 @@ import { PHOTO_COLOR } from '../../../infrastructure/results-layer.factory';
     .upload-report:focus-within { outline: 2px solid var(--pri); outline-offset: 2px; }
     .upload-report--busy { opacity: 0.6; cursor: progress; }
 
-    /* ── Legend ── */
     .legend {
       margin-top: 14px;
       padding-top: 14px;

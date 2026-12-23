@@ -2,16 +2,12 @@ import { ChangeDetectionStrategy, Component, inject, input, output, signal } fro
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
-import { MAX_REPORT_MB, reportFileProblem } from '../../../domain/model/report-file';
+import { UPLOAD_LIMIT_MB, UploadKind, fileProblem } from '../../../domain/model/upload-file';
 
-/** Which files an upload carries. */
 export interface UploadFiles {
   readonly report: File | null;
   readonly layer: File | null;
 }
-
-/** The same cap the server applies; here only to warn before uploading. */
-const MAX_LAYER_MB = 25;
 
 /** Upload of files to the open project: its flight report and its KML layer. */
 @Component({
@@ -194,7 +190,7 @@ export class ProjectUpload {
   protected readonly layer = signal<File | null>(null);
   protected readonly error = signal<string | null>(null);
 
-  protected choose(which: 'report' | 'layer', event: Event): void {
+  protected choose(which: UploadKind, event: Event): void {
     const field = event.target as HTMLInputElement;
     const file = field.files?.[0] ?? null;
     field.value = '';
@@ -211,19 +207,16 @@ export class ProjectUpload {
     this.layer.set(file);
   }
 
-  private reject(which: 'report' | 'layer', file: File): boolean {
-    const isReport = which === 'report';
-    const max = isReport ? MAX_REPORT_MB : MAX_LAYER_MB;
-    const wrongType = isReport ? reportFileProblem(file) === 'not-json' : !file.name.toLowerCase().endsWith('.kml');
-    if (wrongType) {
-      this.error.set(this.translate.instant(isReport ? 'upload.report-must-be-json' : 'upload.layer-format'));
-      return true;
+  private reject(kind: UploadKind, file: File): boolean {
+    const problem = fileProblem(kind, file);
+    if (problem === 'wrong-type') {
+      this.error.set(this.translate.instant(
+        kind === 'report' ? 'upload.report-must-be-json' : 'upload.layer-format'));
+    } else if (problem === 'too-big') {
+      this.error.set(this.translate.instant(
+        'upload.too-large', { name: file.name, max: UPLOAD_LIMIT_MB[kind] }));
     }
-    if (file.size > max * 1024 * 1024) {
-      this.error.set(this.translate.instant('upload.too-large', { name: file.name, max }));
-      return true;
-    }
-    return false;
+    return problem !== null;
   }
 
   protected send(): void {

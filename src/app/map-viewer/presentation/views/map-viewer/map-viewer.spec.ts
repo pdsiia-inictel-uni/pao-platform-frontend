@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Project } from '../../../../projects/domain/model/project.entity';
 import { INDEX_POLL_MS } from '../../../../reports/domain/model/flight.entity';
-import { GREETING_MS, MapViewer } from './map-viewer';
+import { MapViewer } from './map-viewer';
 
 const flight = (indexStatus: string, indexProgress: number | null = null) => ({
   flightId: 1, flightCode: 'z1-v4', reportId: 'x', indexStatus, indexProgress,
@@ -36,17 +36,12 @@ describe('MapViewer: a report still being indexed', () => {
     viewer['openProject']({ id: 7, name: 'P', canEdit: true, flights: 1, vectorLayers: 1 } as unknown as Project);
     flights().flush([flight('INDEXING', 46)]);
     http.match((r) => r.url.endsWith('/projects/7/summary'));
-    expect(viewer['flights']()[0].indexProgress).toBe(46);
+    expect(viewer['flights'].flights()[0].indexProgress).toBe(46);
 
     vi.advanceTimersByTime(INDEX_POLL_MS);
     flights().flush([flight('READY')]);
-    expect(viewer['flights']()[0].chatAvailable).toBe(true);
+    expect(viewer['flights'].flights()[0].chatAvailable).toBe(true);
     http.expectOne((r) => r.url.endsWith('/projects/7/summary')); // the chat button wakes up
-
-    TestBed.tick();
-    expect(viewer['greeting']()).toBe(true);
-    vi.advanceTimersByTime(GREETING_MS);
-    expect(viewer['greeting']()).toBe(false);
 
     vi.advanceTimersByTime(60_000);
     http.expectNone((r) => r.url.endsWith('/projects/7/flights'));

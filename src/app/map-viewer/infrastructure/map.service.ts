@@ -2,15 +2,14 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { Subject } from 'rxjs';
 
 import Map from 'ol/Map';
-import Overlay from 'ol/Overlay';
 import View from 'ol/View';
 import { ScaleLine, defaults as defaultControls } from 'ol/control';
+import Point from 'ol/geom/Point';
 import { fromLonLat, toLonLat } from 'ol/proj';
 import type { Coordinate } from 'ol/coordinate';
 import type MapBrowserEvent from 'ol/MapBrowserEvent';
-import type { Positioning } from 'ol/Overlay';
-
 import type Feature from 'ol/Feature';
+import type { Extent as OlExtent } from 'ol/extent';
 
 import { environment } from '../../../environments/environment';
 import { Extent } from '../../shared/domain/model/extent';
@@ -21,24 +20,27 @@ import {
   createVectorLayer,
   setHiddenSpecies,
 } from '../../projects/infrastructure/vector-layer.factory';
+import { ImageProperties } from '../../reports/domain/model/flight.entity';
 import { ResultsLayer, createResultsLayer } from '../../reports/infrastructure/results-layer.factory';
 import { SATELLITE_BASE_MAP } from './base-map.config';
 import { VIEW_CRS, createBaseLayer, extentToView } from './map.factory';
-
-/** How a floating panel is brought fully on screen: a short pan, with a margin. */
-const PAN_INTO_VIEW = { margin: 12, animation: { duration: 250 } } as const;
 
 function motion(ms: number): number {
   return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : ms;
 }
 
-/** Interaction event of the map. */
 type MapEvent = MapBrowserEvent<PointerEvent | KeyboardEvent | WheelEvent>;
 
 /** A feature of a vector layer under the cursor, and the layer it belongs to. */
 export interface VectorHit {
   readonly slug: string;
   readonly feature: Feature;
+}
+
+/** A photo of the flight under the cursor. */
+export interface ResultHit extends GeographicPoint {
+  readonly properties: ImageProperties;
+  readonly coordinate: Coordinate;
 }
 
 /** A vector layer whose GeoJSON arrived, and its palms per species if it is an inventory. */
@@ -57,10 +59,7 @@ export interface GeographicPoint {
 /** Owner of the `ol/Map`. */
 @Injectable()
 export class MapService implements OnDestroy {
-
   private map: Map | null = null;
-  /** Watches the size of each floating panel, to bring it on screen once drawn. */
-  private readonly overlaySizes = new globalThis.Map<Overlay, ResizeObserver>();
   private resultsLayer: ResultsLayer | null = null;
 
   /** Vector layers (KML) on the map, by slug. Several at once: they are outlines. */
@@ -73,7 +72,6 @@ export class MapService implements OnDestroy {
   private readonly movesSubject = new Subject<GeographicPoint>();
   private readonly resultsLoadedSubject = new Subject<number | null>();
 
-  /** Single click on the map, in degrees. */
   readonly clicks$ = this.clicksSubject.asObservable();
   /** Cursor over the map (without dragging), in degrees. */
   readonly moves$ = this.movesSubject.asObservable();
@@ -83,10 +81,7 @@ export class MapService implements OnDestroy {
   /** Slug of a vector layer whose GeoJSON could not be downloaded; it was already removed. */
   readonly vectorFailed$ = this.vectorFailedSubject.asObservable();
 
-  /** A vector layer whose features arrived. */
   readonly vectorLoaded$ = this.vectorLoadedSubject.asObservable();
-
-  // ── Life cycle ────────────────────────────────────────────────────────────
 
   create(container: HTMLElement): void {
     this.map = new Map({
@@ -114,8 +109,6 @@ export class MapService implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.overlaySizes.forEach((sized) => sized.disconnect());
-    this.overlaySizes.clear();
     this.map?.setTarget(undefined);
     this.map = null;
     this.resultsLayer = null;
@@ -133,18 +126,9 @@ export class MapService implements OnDestroy {
     return this.map;
   }
 
-  // ── Framing ───────────────────────────────────────────────────────────────
-
-  /** Frames any area: the one of all the layers of the project. */
   fitArea(extent: Extent): void {
-    this.map?.getView().fit(extentToView(extent), {
-      padding: [70, 70, 70, 70],
-      duration: motion(450),
-      maxZoom: 16,
-    });
+    this.fit(extentToView(extent), 16);
   }
-
-  // ── Layer of results per image ────────────────────────────────────────────
 
   /** Mounts the results of the flight and frames the map over them. */
   mountResults(url: string): void {
@@ -155,14 +139,7 @@ export class MapService implements OnDestroy {
 
     const source = this.resultsLayer.getSource();
     source?.once('featuresloadend', () => {
-      const extent = source.getExtent();
-      if (extent && Number.isFinite(extent[0])) {
-        this.map?.getView().fit(extent, {
-          padding: [80, 80, 80, 80],
-          duration: motion(450),
-          maxZoom: 17,
-        });
-      }
+      this.fit(source.getExtent(), 17);
       this.resultsLoadedSubject.next(source.getFeatures().length);
     });
 
@@ -176,39 +153,32 @@ export class MapService implements OnDestroy {
     }
   }
 
-  get hasResults(): boolean {
-    return this.resultsLayer !== null;
-  }
-
-  /** Results point under a screen pixel, if any. */
-  resultAt(pixel: [number, number]): Feature | null {
-    if (!this.map || !this.resultsLayer) {
+  resultAt(point: GeographicPoint): ResultHit | null {
+    const pixel = this.pixelOf(point);
+    const layer = this.resultsLayer;
+    if (!this.map || !layer || !pixel) {
       return null;
     }
-    const layer = this.resultsLayer;
-    const found = this.map.forEachFeatureAtPixel(
+    const feature = this.map.forEachFeatureAtPixel(
       pixel,
-      (feature) => feature as Feature,
+      (found) => found as Feature,
       { layerFilter: (l) => l === layer, hitTolerance: 6 },
     );
-    return found ?? null;
-  }
-
-  /** Results point by its image index. */
-  resultByIndex(index: number): Feature | null {
-    const source = this.resultsLayer?.getSource();
-    if (!source) {
+    const geometry = feature?.getGeometry();
+    if (!feature || !(geometry instanceof Point)) {
       return null;
     }
-    return source.getFeatures().find((f) => f.get('image_index') === index) ?? null;
+    const coordinate = geometry.getCoordinates();
+    const [lon, lat] = toLonLat(coordinate, VIEW_CRS);
+    return { properties: feature.getProperties() as ImageProperties, coordinate, lon, lat };
   }
 
-  /** Screen pixel of a geographic point, to query `resultAt`. */
-  pixelOf(point: GeographicPoint): [number, number] | null {
-    return this.toPixel(this.toViewCoordinate(point));
+  /** The photo with this image index, if the results are on the map. */
+  resultByIndex(index: number): ImageProperties | null {
+    const feature = this.resultsLayer?.getSource()?.getFeatures().find((f) => f.get('image_index') === index);
+    return feature ? feature.getProperties() as ImageProperties : null;
   }
 
-  /** Centres and zooms on a coordinate. It is the «fly there» of the requirement. */
   flyTo(point: GeographicPoint, minZoom = 17): void {
     const view = this.map?.getView();
     if (!view) {
@@ -221,10 +191,8 @@ export class MapService implements OnDestroy {
     });
   }
 
-  // ── Vector layers (KML) ───────────────────────────────────────────────────
-
-  /** Shows a vector layer of the project. */
-  mountVector(slug: string, url: string, fit: boolean): void {
+  /** Shows a vector layer of the project and frames the map over it. */
+  mountVector(slug: string, url: string): void {
     if (this.vectorLayers.has(slug)) {
       return;
     }
@@ -239,10 +207,7 @@ export class MapService implements OnDestroy {
         slug,
         species: summarizeSpecies(attributes),
       });
-      const extent = source.getExtent();
-      if (fit && extent && Number.isFinite(extent[0])) {
-        this.map?.getView().fit(extent, { padding: [80, 80, 80, 80], duration: motion(450), maxZoom: 18 });
-      }
+      this.fit(source.getExtent(), 18);
     });
     source?.once('featuresloaderror', () => {
       this.unmountVector(slug);
@@ -266,9 +231,9 @@ export class MapService implements OnDestroy {
     [...this.vectorLayers.keys()].forEach((slug) => this.unmountVector(slug));
   }
 
-  /** Vector feature under a screen pixel, if any. */
-  vectorAt(pixel: [number, number]): VectorHit | null {
-    if (!this.map || this.vectorLayers.size === 0) {
+  vectorAt(point: GeographicPoint): VectorHit | null {
+    const pixel = this.pixelOf(point);
+    if (!this.map || !pixel || this.vectorLayers.size === 0) {
       return null;
     }
     const layers = new Set<unknown>(this.vectorLayers.values());
@@ -299,67 +264,23 @@ export class MapService implements OnDestroy {
     feature?.set(SELECTED, true);
   }
 
-  // ── Overlays ──────────────────────────────────────────────────────────────
-
-  /** Anchors an element of the DOM to a coordinate. */
-  createOverlay(element: HTMLElement, positioning: Positioning): Overlay | null {
-    if (!this.map) {
-      return null;
-    }
-    const overlay = new Overlay({
-      element,
-      positioning,
-      stopEvent: true,
-      insertFirst: false,
-    });
-    this.map.addOverlay(overlay);
-    const sized = new ResizeObserver(() => {
-      if (overlay.getPosition() && element.offsetWidth > 0) {
-        overlay.panIntoView(PAN_INTO_VIEW);
-      }
-    });
-    sized.observe(element);
-    this.overlaySizes.set(overlay, sized);
-    return overlay;
-  }
-
-  /** Places a panel next to its point and brings it whole on screen. */
-  placeOverlay(overlay: Overlay, coordinate: Coordinate, positioning: Positioning): void {
-    overlay.setPositioning(positioning);
-    overlay.setPosition(coordinate);
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (overlay.getPosition() && overlay.getElement()?.offsetWidth) {
-        overlay.panIntoView(PAN_INTO_VIEW);
-      }
-    }));
-  }
-
-  removeOverlay(overlay: Overlay): void {
-    this.overlaySizes.get(overlay)?.disconnect();
-    this.overlaySizes.delete(overlay);
-    this.map?.removeOverlay(overlay);
-  }
-
-  /** Coordinate in the CRS of the view from degrees. */
   toViewCoordinate(point: GeographicPoint): Coordinate {
     return fromLonLat([point.lon, point.lat], VIEW_CRS);
   }
 
-  /** Screen pixel of a coordinate; null if the map does not exist yet. */
-  toPixel(coordinate: Coordinate): [number, number] | null {
-    const pixel = this.map?.getPixelFromCoordinate(coordinate);
-    return pixel ? [pixel[0], pixel[1]] : null;
-  }
-
-  /** Size of the canvas in pixels, to decide where to open a panel. */
-  size(): [number, number] | null {
-    const s = this.map?.getSize();
-    return s ? [s[0], s[1]] : null;
-  }
-
-  /** Recomputes the canvas after a size change of the container. */
   updateSize(): void {
     this.map?.updateSize();
+  }
+
+  private pixelOf(point: GeographicPoint): number[] | null {
+    return this.map?.getPixelFromCoordinate(this.toViewCoordinate(point)) ?? null;
+  }
+
+  /** An empty layer has an infinite extent: there is nothing to frame. */
+  private fit(extent: OlExtent | null, maxZoom: number): void {
+    if (extent && Number.isFinite(extent[0])) {
+      this.map?.getView().fit(extent, { padding: [80, 80, 80, 80], duration: motion(450), maxZoom });
+    }
   }
 
   private emit(target: Subject<GeographicPoint>, event: MapEvent): void {

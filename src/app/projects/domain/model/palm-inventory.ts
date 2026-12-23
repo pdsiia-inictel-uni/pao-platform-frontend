@@ -1,5 +1,5 @@
+import { searchText } from '../../../shared/domain/model/search-text';
 
-/** A species of the inventory and how it is drawn. */
 export interface PalmSpecies {
   /** Stable identifier: the lower-case name without accents. */
   readonly key: string;
@@ -8,7 +8,6 @@ export interface PalmSpecies {
   readonly color: string;
 }
 
-/** How many palms of a species a layer carries. */
 export interface SpeciesCount extends PalmSpecies {
   readonly count: number;
 }
@@ -17,11 +16,9 @@ export interface SpeciesCount extends PalmSpecies {
 export interface PalmFacts {
   readonly species: PalmSpecies;
   readonly id: string | null;
-  /** Confidence of the detector, 0–1. */
   readonly confidence: number | null;
   /** Share of the photos that agreed on the species, 0–1. */
   readonly agreement: number | null;
-  /** Photos in which the palm was seen. */
   readonly views: number | null;
   readonly crownDiameterM: number | null;
   readonly lat: number | null;
@@ -44,12 +41,7 @@ export const SCIENTIFIC_ATTRIBUTE = 'nombre_cientifico';
 
 /** «Huasaí» → «huasai». Accents and case differ between files; the species does not. */
 export function speciesKey(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, '_');
+  return searchText(name).trim().replace(/\s+/g, '_');
 }
 
 type Attributes = Readonly<Record<string, string>> | null | undefined;
@@ -59,7 +51,6 @@ export function isPalm(attributes: Attributes): boolean {
   return !!attributes?.[SPECIES_ATTRIBUTE]?.trim() && !!attributes?.[SCIENTIFIC_ATTRIBUTE]?.trim();
 }
 
-/** The species of a palm. */
 export function speciesOf(attributes: Attributes): PalmSpecies | null {
   if (!isPalm(attributes)) {
     return null;

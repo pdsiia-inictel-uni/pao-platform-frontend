@@ -1,15 +1,11 @@
-import { HttpClient, HttpContext, HttpContextToken } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { errorsInForm } from '../../shared/infrastructure/http-errors';
 import { Profile, User, UserSummary, WithTemporaryPassword } from '../domain/model/user.entity';
 
-export const ERRORS_SHOWN_BY_THE_FORM = new HttpContextToken<boolean>(() => false);
-
-const inForm = () => ({ context: new HttpContext().set(ERRORS_SHOWN_BY_THE_FORM, true) });
-
-/** Session and own account. */
 @Injectable({ providedIn: 'root' })
 export class AuthApi {
   private readonly http = inject(HttpClient);
@@ -22,7 +18,7 @@ export class AuthApi {
   }
 
   signIn(email: string, password: string): Observable<User> {
-    return this.http.post<User>(`${this.base}/session`, { email, password }, inForm());
+    return this.http.post<User>(`${this.base}/session`, { email, password }, { context: errorsInForm() });
   }
 
   signOut(): Observable<void> {
@@ -30,12 +26,12 @@ export class AuthApi {
   }
 
   updateProfile(profile: Profile): Observable<User> {
-    return this.http.put<User>(`${this.base}/me`, profile, inForm());
+    return this.http.put<User>(`${this.base}/me`, profile, { context: errorsInForm() });
   }
 
   changePassword(currentPassword: string, newPassword: string): Observable<User> {
     return this.http.put<User>(`${this.base}/me/password`, { currentPassword, newPassword },
-                               inForm());
+                               { context: errorsInForm() });
   }
 }
 
@@ -50,7 +46,7 @@ export class UsersApi {
   }
 
   create(profile: Profile): Observable<WithTemporaryPassword> {
-    return this.http.post<WithTemporaryPassword>(this.base, profile, inForm());
+    return this.http.post<WithTemporaryPassword>(this.base, profile, { context: errorsInForm() });
   }
 
   resetPassword(id: string): Observable<WithTemporaryPassword> {
@@ -61,6 +57,6 @@ export class UsersApi {
   /** Irreversible: the publisher and every project they own. */
   delete(id: string, confirmEmail: string): Observable<{ projects: number }> {
     return this.http.delete<{ projects: number }>(`${this.base}/${encodeURIComponent(id)}`,
-                                                  { body: { confirmEmail }, ...inForm() });
+                                                  { body: { confirmEmail }, context: errorsInForm() });
   }
 }

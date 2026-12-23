@@ -1,4 +1,3 @@
-/** Accounts of the geoportal. */
 export type Role = 'ADMIN' | 'PUBLISHER';
 
 export interface User {

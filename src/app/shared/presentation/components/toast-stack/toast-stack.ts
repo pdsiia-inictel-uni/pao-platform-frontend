@@ -1,104 +1,83 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { ToastKind, ToastStore } from '../../../application/toast.store';
-import { Icon } from '../icon/icon';
+import { ToastStore } from '../../../application/toast.store';
 
-/** Stack of notifications. */
+/** Notifications. Without icons: they must also be readable when the server is down. */
 @Component({
   selector: 'app-toast-stack',
-  imports: [Icon, TranslatePipe],
+  imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack" role="region" [attr.aria-label]="'toasts.region' | translate">
       @for (toast of store.toasts(); track toast.id) {
-        <div class="toast" [class]="'toast--' + toast.kind" role="alert">
-          <app-icon [name]="icon(toast.kind)" />
+        <div class="toast" [class]="'toast--' + toast.kind"
+             [attr.role]="toast.kind === 'error' || toast.kind === 'warning' ? 'alert' : 'status'">
           <span class="message">{{ toast.message }}</span>
-          <button
-            type="button"
-            class="close"
-            [attr.aria-label]="'toasts.close' | translate"
-            (click)="store.close(toast.id)"
-          >
-            <app-icon name="close" />
+          <button type="button" class="close" (click)="store.close(toast.id)">
+            {{ 'toasts.close' | translate }}
           </button>
         </div>
       }
     </div>
   `,
   styles: `
+    /* Under the header: the bottom of the map belongs to the coordinates and the chat. */
     .stack {
       position: fixed;
-      right: 16px;
-      bottom: 16px;
+      top: 76px;
+      left: 50%;
       z-index: 2000;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-width: min(380px, calc(100vw - 32px));
+      align-items: center;
+      gap: 6px;
+      width: max-content;
+      max-width: min(520px, calc(100vw - 24px));
+      transform: translateX(-50%);
       pointer-events: none;
     }
 
     .toast {
       display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      border-left: 4px solid;
-      background: var(--card);
-      box-shadow: var(--shadow-lg);
+      align-items: center;
+      gap: 20px;
+      padding: 9px 8px 9px 16px;
+      color: #fff;
+      background: var(--gris-900);
+      border-radius: var(--radio-sm);
+      box-shadow: var(--shadow-md);
       pointer-events: auto;
-      animation: enter 0.2s ease;
+      animation: enter 0.15s ease-out;
     }
 
-    @keyframes enter {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    .toast--success { background: var(--verde); }
+    .toast--warning { background: var(--ambar); }
+    .toast--error { background: var(--rojo); }
 
-    @media (prefers-reduced-motion: reduce) {
-      .toast { animation: none; }
-    }
-
-    .toast app-icon { font-size: 20px; }
-
-    .toast--success { border-left-color: var(--success); color: var(--success); }
-    .toast--error   { border-left-color: var(--danger);  color: var(--danger); }
-    .toast--warning { border-left-color: var(--warning); color: var(--warning); }
-    .toast--info    { border-left-color: var(--pri);     color: var(--pri); }
-
-    .message {
-      flex: 1;
-      font-size: var(--texto-sm);
-      line-height: 1.45;
-      color: var(--ink);
-    }
+    .message { font-size: var(--texto-sm); line-height: 1.45; overflow-wrap: anywhere; }
 
     .close {
-      display: inline-flex;
-      padding: 2px;
-      border: none;
-      background: transparent;
-      color: var(--subtle);
+      flex-shrink: 0;
+      padding: 4px 8px;
+      font: inherit;
+      font-size: var(--texto-sm);
+      font-weight: var(--peso-seminegrita);
+      color: inherit;
+      background: none;
+      border: 0;
+      border-radius: var(--radio-sm);
       cursor: pointer;
-      border-radius: 4px;
-      font-size: var(--texto-lg);
     }
 
-    .close:hover { color: var(--ink); background: var(--bg-alt); }
+    .close:hover { background: rgba(255, 255, 255, 0.16); }
+    .close:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+
+    @keyframes enter { from { opacity: 0; transform: translateY(-6px); } }
+
+    @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
   `,
 })
 export class ToastStack {
   protected readonly store = inject(ToastStore);
-
-  protected icon(kind: ToastKind): string {
-    switch (kind) {
-      case 'success': return 'check_circle';
-      case 'error':   return 'error_outline';
-      case 'warning': return 'warning_amber';
-      default:        return 'info';
-    }
-  }
 }

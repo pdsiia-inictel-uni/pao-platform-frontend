@@ -5,7 +5,6 @@ import { HomeCover } from './home-cover/home-cover';
 import { HomeSpecies } from './home-species/home-species';
 import { PhotoJourney } from './photo-journey/photo-journey';
 
-/** Home page of the geoportal. */
 @Component({
   selector: 'app-home',
   imports: [TranslatePipe, HomeCover, HomeSpecies, PhotoJourney],
