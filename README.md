@@ -16,9 +16,11 @@ proyectos y administrar usuarios.
 
 ```powershell
 npm ci
-copy .env.example .env
 npm start            # http://localhost:4200
 ```
+
+En desarrollo no hace falta un `.env`: el proxy usa `http://localhost:8000`. Para otro backend,
+crear `.env` con `GEOPORTAL_API_TARGET=<url>`.
 
 ## Pruebas
 
@@ -30,17 +32,19 @@ npm audit --omit=dev
 
 ## Producción
 
-Copiar `.env.production.example` a `.env` en el servidor y ajustar sus valores:
+Con el backend ya levantado (crea la red `geoportal`):
 
 ```bash
-docker build -t geoportal-frontend .
-docker run -d --env-file .env -p 80:80 geoportal-frontend
+cp .env.production.example .env   # ajustar el dominio
+docker compose up -d --build
 ```
 
-- Con un proxy HTTPS delante, `GEOPORTAL_TRUSTED_PROXY` debe ser su IP o rango: sin él, todos
-  los visitantes comparten las cuotas y el bloqueo de ingreso.
-- `GEOPORTAL_UPLOAD_MAX_BODY` debe superar un poco `APP_VECTOR_MAX_SIZE_MB` +
-  `APP_REPORTS_MAX_SIZE_MB` del backend; `GEOPORTAL_REPORT_MAX_BODY`, `APP_REPORTS_MAX_SIZE_MB`.
+- `GEOPORTAL_DOMAIN`: el mismo que en el backend.
+- `GEOPORTAL_PORT`: puerto del servidor; cambiarlo si el proxy HTTPS ya usa el 80.
+- `GEOPORTAL_TRUSTED_PROXY`: IP o rango del proxy HTTPS. Sin él, todos los visitantes comparten
+  las cuotas y el bloqueo de ingreso.
+- Los límites de subida (`GEOPORTAL_UPLOAD_MAX_BODY`, `GEOPORTAL_REPORT_MAX_BODY`) están en el
+  `Dockerfile` y deben superar un poco los del backend.
 
 ---
 

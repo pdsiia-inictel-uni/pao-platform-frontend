@@ -1,0 +1,20 @@
+# Production: Nginx with the web application. Start the backend first.
+name: geoportal-frontend
+
+services:
+
+  frontend:
+    build: .
+    image: geoportal-frontend:0.0.1
+    restart: unless-stopped
+    environment:
+      GEOPORTAL_DOMAIN: ${GEOPORTAL_DOMAIN:?Set GEOPORTAL_DOMAIN in .env}
+      GEOPORTAL_TRUSTED_PROXY: ${GEOPORTAL_TRUSTED_PROXY:-127.0.0.1}
+    ports:
+      - "${GEOPORTAL_PORT:-80}:80"
+    networks: [geoportal]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  geoportal:
+    external: true
