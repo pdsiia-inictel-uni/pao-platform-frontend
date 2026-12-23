@@ -263,7 +263,7 @@ import { ChatApi } from '../../../infrastructure/chat-api';
                      color: #b91c1c; }
     .bubble__error app-icon { flex: 0 0 auto; font-size: 16px; }
 
-    /* Three animated dots: without them, the seconds the model takes read as the application having hung. */
+    /* Typing dots while the model answers. */
     .typing { display: inline-flex; gap: .22rem; padding: .15rem 0; }
     .typing i { width: .35rem; height: .35rem; border-radius: 50%;
                 background: currentColor; opacity: .35;

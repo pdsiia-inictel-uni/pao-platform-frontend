@@ -14,7 +14,7 @@ const flight = (indexStatus: string, indexProgress: number | null = null) => ({
   chatAvailable: indexStatus === 'READY',
 });
 
-/** Publishing opens the viewer while the server still indexes: the page must not need a reload. */
+/** The viewer must not need a reload after indexing. */
 describe('MapViewer: a report still being indexed', () => {
   afterEach(() => {
     vi.useRealTimers();

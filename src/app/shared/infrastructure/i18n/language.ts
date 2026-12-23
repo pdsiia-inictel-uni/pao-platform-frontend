@@ -15,7 +15,7 @@ export function supportedLanguage(tag: string | null | undefined): Language {
   return (LANGUAGES as readonly string[]).includes(primary) ? (primary as Language) : DEFAULT_LANGUAGE;
 }
 
-/** Language at startup: the one the person chose last time or, the first time, the one of the browser. */
+/** Startup language: last choice or browser. */
 export function initialLanguage(): Language {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);

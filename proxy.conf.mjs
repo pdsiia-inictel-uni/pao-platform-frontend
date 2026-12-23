@@ -1,8 +1,8 @@
-// Dev server proxy: same single-origin topology as Nginx in production.
+// Dev proxy: single origin, like Nginx.
 try {
   process.loadEnvFile('.env');
 } catch {
-  // No .env: use the defaults below.
+  // No .env: defaults.
 }
 
 const env = process.env;

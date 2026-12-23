@@ -39,7 +39,7 @@ export const UNKNOWN_SPECIES_COLOR = '#94a3b8';
 export const SPECIES_ATTRIBUTE = 'especie';
 export const SCIENTIFIC_ATTRIBUTE = 'nombre_cientifico';
 
-/** «Huasaí» → «huasai». Accents and case differ between files; the species does not. */
+/** «Huasaí» → «huasai». */
 export function speciesKey(name: string): string {
   return searchText(name).trim().replace(/\s+/g, '_');
 }

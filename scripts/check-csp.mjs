@@ -11,7 +11,7 @@ if (!existsSync(DIST)) {
   process.exit(1);
 }
 
-// 1) index.html: no inline scripts or event attributes
+// index.html: no inline scripts or events
 const rawIndex = readFileSync(join(DIST, 'index.html'), 'utf8');
 const index = rawIndex.replace(/<!--[\s\S]*?-->/g, '');
 
@@ -60,7 +60,7 @@ for (const f of bundles) {
   }
 }
 
-// 3) stylesheets: remote origins
+// Stylesheets: no remote origins
 const stylesheets = readdirSync(DIST).filter((f) => f.endsWith('.css'));
 for (const f of stylesheets) {
   const css = readFileSync(join(DIST, f), 'utf8');
@@ -69,7 +69,7 @@ for (const f of stylesheets) {
   }
 }
 
-// 4) declared policies: none relaxes the CSP
+// Policies: none relaxes the CSP
 const angular = JSON.parse(readFileSync('angular.json', 'utf8'));
 const nginx = readFileSync('deploy/security-headers.inc', 'utf8')
   .match(/^\s*add_header\s+Content-Security-Policy\s+"([^"]+)"/m);
@@ -98,7 +98,7 @@ if (!existsSync(iconsPath)) {
   }
 }
 
-// The translation catalogs are fetched at start-up: without them every text would show its key.
+// Translations are fetched at start-up.
 for (const language of ['en', 'es']) {
   if (!existsSync(join(DIST, 'i18n', `${language}.json`))) {
     errors.push(`i18n/${language}.json was not copied: the interface would show translation keys.`);

@@ -48,7 +48,7 @@ import { SessionStore } from '../../../../identity/application/session.store';
   styles: `
     :host { display: block; }
 
-    /* A light, quiet foot: the same mist as the sections, so the page ends without a dark band closing it. */
+    /* Same background as the sections. */
     .footer {
       color: var(--muted);
       background: var(--card);

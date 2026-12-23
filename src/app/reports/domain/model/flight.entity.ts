@@ -34,7 +34,7 @@ export function isIndexing(flight: Pick<Flight, 'reportId' | 'indexStatus'>): bo
   return flight.reportId !== null && flight.indexStatus !== 'READY' && flight.indexStatus !== 'FAILED';
 }
 
-/** One report per project: another is accepted only if the one it has could not be indexed. */
+/** One report per project, unless indexing failed. */
 export function canUploadReport(flights: readonly Flight[]): boolean {
   return flights.every((f) => f.reportId === null || f.indexStatus === 'FAILED');
 }

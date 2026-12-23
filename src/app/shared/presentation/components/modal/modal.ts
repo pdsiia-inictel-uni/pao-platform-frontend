@@ -11,7 +11,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { Icon } from '../icon/icon';
 
-/** A window, as in the INICTEL-UNI inventory: a title, its content and the actions at the bottom right. */
+/** Modal: title, content and actions. */
 @Component({
   selector: 'app-modal',
   imports: [Icon, TranslatePipe],

@@ -6,7 +6,7 @@ export const UPLOAD_LIMIT_MB: Readonly<Record<UploadKind, number>> = { layer: 25
 
 const EXTENSION: Readonly<Record<UploadKind, string>> = { layer: '.kml', report: '.json' };
 
-/** What is wrong with the chosen file, or `null` if it can be sent. The server checks it again. */
+/** Error of the file, or `null`. The server checks again. */
 export function fileProblem(kind: UploadKind,
                             file: { readonly name: string; readonly size: number }): FileProblem | null {
   if (!file.name.toLowerCase().endsWith(EXTENSION[kind])) {

@@ -13,7 +13,7 @@ export interface Project {
   readonly publishedAt: string | null;
   /** Who publishes it: the owner's name is public, their email is not. */
   readonly ownerName: string | null;
-  /** The server's answer to «can the current user change it?»: the owner and the administrator. */
+  /** Whether the current user can edit it (server answer). */
   readonly canEdit: boolean;
   readonly flights: number;
   readonly withReport: number;

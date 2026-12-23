@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { unionExtent } from './extent';
 
-/** Opening a project frames its KML layer AND its images: the union must hold every one of them. */
+/** The union must hold every extent. */
 describe('union of extents', () => {
 
   it('holds every extent and ignores the missing ones', () => {

@@ -1,5 +1,9 @@
-# Nginx: the only public entry point. The backend stays internal.
-# ${GEOPORTAL_*} values come from the container environment (see .env.production).
+# The only public entry point. Values come from .env.production.
+
+# Real client IP behind the TLS proxy: per-IP limits depend on it.
+set_real_ip_from  ${GEOPORTAL_TRUSTED_PROXY};
+real_ip_header    X-Forwarded-For;
+real_ip_recursive on;
 
 limit_req_zone  $binary_remote_addr zone=api:10m     rate=10r/s;
 limit_req_zone  $binary_remote_addr zone=uploads:10m rate=6r/m;
@@ -33,7 +37,7 @@ server {
 
     include /etc/nginx/conf.d/security-headers.inc;
 
-    # KML layer and flight report: the only large bodies.
+    # KML layer and flight report.
     location ~ ^/api/v1/projects/[0-9]+/uploads$ {
         limit_req zone=uploads burst=3 nodelay;
         client_max_body_size ${GEOPORTAL_UPLOAD_MAX_BODY};
@@ -46,7 +50,7 @@ server {
         include /etc/nginx/conf.d/proxy-common.inc;
     }
 
-    # Report preview: it only reads the file, so it does not spend the upload rate.
+    # Report preview: nothing is stored.
     location ~ ^/api/v1/projects/[0-9]+/reports/previews$ {
         limit_req zone=api burst=20 nodelay;
         client_max_body_size ${GEOPORTAL_REPORT_MAX_BODY};
@@ -54,7 +58,7 @@ server {
         include /etc/nginx/conf.d/proxy-common.inc;
     }
 
-    # Chat answers stream (SSE): no buffering.
+    # Chat (SSE): no buffering.
     location ~ ^/api/v1/projects/[0-9]+/flights/[0-9]+/chat$ {
         limit_req zone=api burst=20 nodelay;
         proxy_buffering    off;
@@ -75,7 +79,7 @@ server {
         include /etc/nginx/conf.d/security-headers.inc;
     }
 
-    # A fresh CSP nonce per response.
+    # CSP nonce per response.
     location = /index.html {
         sub_filter 'geoportal-csp-nonce' '$request_id';
         sub_filter_once off;

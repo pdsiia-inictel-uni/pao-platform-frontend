@@ -11,7 +11,7 @@ const DETAIL = {
   height: COVER_PHOTO.height * 0.48,
 };
 
-/** «From the photo to the map»: one corner of the cover photo shown three times, side by side. */
+/** «From the photo to the map», in three steps. */
 @Component({
   selector: 'app-photo-journey',
   imports: [TranslatePipe],

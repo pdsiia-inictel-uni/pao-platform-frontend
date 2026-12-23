@@ -62,7 +62,7 @@ export function palmRadiusPx(resolution: number): number {
   return resolution < NEAR_RESOLUTION ? PALM_RADIUS_NEAR : PALM_RADIUS_FAR;
 }
 
-/** Style of a palm: a solid dot of its species with a white ring, which stands out over any vegetation. */
+/** Palm style: species dot with a white ring. */
 function palmStyles(color: string, radius: number, selected: boolean): Style[] {
   const styles: Style[] = [];
   if (selected) {

@@ -56,7 +56,7 @@ import { ProjectTabs, Tab } from '../../components/project-tabs/project-tabs';
 /** Milliseconds between readings of the cursor coordinates (~25 per second). */
 const CURSOR_READING_INTERVAL = 40;
 
-/** From this width on the side panel sits beside the map; below it, it is a drawer over it. */
+/** Below this width the side panel is a drawer. */
 const FIXED_PANEL_WIDTH = 1024;
 
 /** What the panel takes to open or close; the map is measured again after it. */
@@ -64,7 +64,7 @@ const PANEL_TRANSITION_MS = 270;
 
 const isWideScreen = () => window.innerWidth >= FIXED_PANEL_WIDTH;
 
-/** Viewer of the projects. It coordinates the stores of the open project with the map and the panels. */
+/** Coordinates the project stores, the map and the panels. */
 @Component({
   selector: 'app-map-viewer',
   imports: [
@@ -231,7 +231,7 @@ export class MapViewer implements AfterViewInit, OnDestroy {
       });
   }
 
-  /** Opens the project of the URL, the active one or the one remembered from the last visit. */
+  /** Opens the project of the URL, or the last one. */
   private reopen(projects: readonly Project[]): void {
     const wanted = this.takeProjectFromUrl() ?? this.activeProject.id() ?? this.activeProject.rememberedId();
     const found = projects.find((project) => project.id === wanted);

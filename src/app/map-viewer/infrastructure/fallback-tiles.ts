@@ -29,7 +29,7 @@ export function ancestorOf(z: number, x: number, y: number, levels: number): Anc
   };
 }
 
-/** Normalizes the column: when repeating the world horizontally, OL asks for x outside [0, 2^z). */
+/** Wraps x: OL may ask outside [0, 2^z). */
 export function wrapX(z: number, x: number): number {
   const n = 2 ** z;
   return ((x % n) + n) % n;
@@ -60,7 +60,7 @@ export function firstLevelToRequest(
   return first;
 }
 
-/** `tileLoadFunction` for an XYZ source whose server answers 404 where there is no imagery. */
+/** `tileLoadFunction` for servers that answer 404 without imagery. */
 export function createFallbackTileLoader(template: string, maxLevels: number): (tile: Tile) => void {
   const missing = new Set<string>();
 

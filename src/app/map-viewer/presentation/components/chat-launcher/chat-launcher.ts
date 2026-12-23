@@ -6,7 +6,7 @@ import { Icon } from '../../../../shared/presentation/components/icon/icon';
 /** How long the robot invites to ask. */
 export const GREETING_MS = 6000;
 
-/** The robot that opens the chat. It greets once per project, when there is something to ask. */
+/** Opens the chat; greets once per project. */
 @Component({
   selector: 'app-chat-launcher',
   imports: [Icon, TranslatePipe],

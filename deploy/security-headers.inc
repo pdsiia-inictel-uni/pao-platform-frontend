@@ -1,6 +1,5 @@
-# Security headers. Included in every location that declares its own add_header,
-# because Nginx does not inherit them. scripts/check-csp.mjs validates this CSP.
-# Strict CSP: no 'unsafe-*'; styles carry the per-response nonce set in index.html.
+# Include in every location with its own add_header.
+# CSP checked by scripts/check-csp.mjs.
 add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'nonce-$request_id'; img-src 'self' https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
 
 add_header X-Content-Type-Options    "nosniff" always;

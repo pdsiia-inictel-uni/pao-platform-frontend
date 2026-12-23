@@ -24,7 +24,7 @@ export function formatNumber(value: number, language: string, fractionDigits?: n
   });
 }
 
-/** A figure of the report as it arrives from the server («77288.57») written as the language writes it. */
+/** Formats a server figure («77288.57») for the language. */
 export function formatFigure(value: string | null, language: string): string {
   if (value === null || value === '') {
     return '—';

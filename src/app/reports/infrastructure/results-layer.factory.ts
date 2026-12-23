@@ -9,7 +9,7 @@ import type Feature from 'ol/Feature';
 
 import { GEOGRAPHIC_CRS, VIEW_CRS } from '../../map-viewer/infrastructure/map.factory';
 
-/** The photos of a flight. They do not measure anything by colour: the palms are in the KML layer. */
+/** Photos of a flight. */
 export const PHOTO_COLOR = '#475569';
 
 const PHOTO_STYLE = new Style({

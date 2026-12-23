@@ -17,10 +17,10 @@ export interface ChatSource {
 export interface ResultEvent {
   /** Already checked by the backend: no draft of the model is ever received. */
   readonly answer: string;
-  /** `false` if the text of the model did not pass the checks and the literal passages are given. */
+  /** `false`: checks failed, literal passages are given. */
   readonly verified: boolean;
   readonly fallbackReason: string | null;
-  /** `SEMANTIC`: answer with fragments of the report; `NO_CONTEXT`: the report does not cover it. */
+  /** `NO_CONTEXT`: the report does not cover it. */
   readonly sourceType: 'SEMANTIC' | 'NO_CONTEXT';
   /** Fragments of the report the answer relies on. */
   readonly sources?: readonly ChatSource[];

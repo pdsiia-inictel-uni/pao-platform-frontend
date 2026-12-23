@@ -50,7 +50,7 @@ export const COVER_CROWNS: readonly CoverCrown[] = [
   { x: 0.9650, y: 0.9230, r: 0.0281, species: 'huasai', confidence: 0.55 },
 ];
 
-/** Phones get the lighter copy of the same photo: the rings are fractions, they still fit. */
+/** Lighter copy for phones; the rings are fractions. */
 export function coverPhotoSrc(): string {
   return globalThis.matchMedia?.('(max-width: 767.98px)').matches ? COVER_PHOTO.srcSmall : COVER_PHOTO.src;
 }

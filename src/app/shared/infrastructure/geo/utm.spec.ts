@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { formatNumber } from '../i18n/formatting';
 import { formatArea, formatDistance, formatMetres, toUtm, utmZoneOf } from './utm';
 
-/** These cases are deliberately the same as the ones of the `UtmConverter` of the backend. */
+/** Known WGS84 to UTM conversions. */
 describe('UTM conversion', () => {
 
   it('assigns the zone that corresponds to the longitude', () => {

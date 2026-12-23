@@ -89,7 +89,7 @@
 .species-key__count { font-weight: var(--peso-negrita); }
 
 @media (max-width: 767.98px) {
-  /* A phone shows a tall slice of the photo; the legend gets smaller to stay in one row over it. */
+  /* Smaller legend: one row on phones. */
   .cover__media { height: 68vh; min-height: 440px; }
   .reading { bottom: 14px; padding: 0 12px; }
   .reading__species { gap: 6px; }

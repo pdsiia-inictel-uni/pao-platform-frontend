@@ -1,18 +1,19 @@
-# Frontend: build with Node, serve static files with an unprivileged Nginx.
+# Build with Node, serve with an unprivileged Nginx.
 
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# build:prod also runs check:csp: an incompatible bundle breaks the image build.
+# Also checks the CSP.
 RUN npm run build:prod
 
-FROM nginx:1.27-alpine
+FROM nginx:stable-alpine
 
-# Runtime settings (override with `docker run --env-file .env`).
+# Defaults; override with --env-file.
 ENV GEOPORTAL_SERVER_NAME=_ \
     GEOPORTAL_BACKEND_URL=http://backend:8000 \
+    GEOPORTAL_TRUSTED_PROXY=127.0.0.1 \
     GEOPORTAL_UPLOAD_MAX_BODY=32m \
     GEOPORTAL_REPORT_MAX_BODY=6m \
     NGINX_ENVSUBST_FILTER=^GEOPORTAL_

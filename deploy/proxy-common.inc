@@ -1,5 +1,4 @@
-# Headers for every proxy_pass. X-Forwarded-For is overwritten with the real
-# client address: the backend's per-IP quota trusts it.
+# X-Forwarded-For is overwritten: the backend trusts it.
 proxy_http_version 1.1;
 
 proxy_set_header Host              $host;

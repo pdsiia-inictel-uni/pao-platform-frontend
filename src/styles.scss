@@ -96,7 +96,7 @@
   --container: 1200px;
 
   --font: 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
-  /* Only for codes to be copied character by character (a temporary password), as in the inventory. */
+  /* Codes copied by hand (temporary password). */
 
   /* Specific to the geoportal */
   --header-h: 64px;
@@ -598,7 +598,7 @@ img, video, canvas {
   pointer-events: none;
 }
 
-/* Empty and not focused: the label rests inside the box, at text size, like a placeholder. */
+/* Empty and not focused: label as placeholder. */
 .input-field:not(:focus-within):has(input:placeholder-shown:not(:-webkit-autofill)) .input-field__label,
 .text-field:not(:focus-within):has(> input:placeholder-shown:not(:-webkit-autofill), > textarea:placeholder-shown) > label {
   font-size: var(--texto-sm);

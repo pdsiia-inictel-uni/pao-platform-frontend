@@ -405,7 +405,7 @@ export class ProjectFiles {
       });
   }
 
-  /** Asks again while a report is being indexed, so its chat appears without reopening the page. */
+  /** Polls while a report is being indexed. */
   private loadFlights(id: number, polls = 0): void {
     this.reportsApi.getFlights(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (flights) => {

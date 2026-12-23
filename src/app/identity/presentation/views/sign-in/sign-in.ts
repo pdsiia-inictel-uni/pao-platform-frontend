@@ -9,7 +9,7 @@ import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { safeNext } from '../../../application/guards';
 import { SessionStore } from '../../../application/session.store';
 
-/** Sign in, only for publishers and the administrator: a card centred over the aguajal photo. */
+/** Sign in for publishers and the administrator. */
 @Component({
   selector: 'app-sign-in',
   imports: [FormsModule, Icon, TranslatePipe],
