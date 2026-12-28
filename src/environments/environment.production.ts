@@ -1,8 +1,8 @@
-// Public URL of the backend, from GEOPORTAL_BACKEND_URL (.env.production, set by scripts/build-prod.mjs
-// at build time). Same origin as the app, so connect-src 'self' and the session cookie (Path=/api)
-// still apply. Its path must match APP_BASE_PATH in the backend.
-declare const GEOPORTAL_BACKEND_URL: string;
-const backendUrl = GEOPORTAL_BACKEND_URL;
+// Public URL of the backend, from GEOPORTAL_PUBLIC_BACKEND_URL in .env.production (set by
+// scripts/build-prod.mjs at build time). Same origin as the app, so connect-src 'self' and the
+// session cookie (Path=/api) still apply. Its path must match APP_BASE_PATH in the backend.
+declare const GEOPORTAL_PUBLIC_BACKEND_URL: string;
+const backendUrl = GEOPORTAL_PUBLIC_BACKEND_URL;
 
 export const environment = {
   backendUrl,

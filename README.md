@@ -35,10 +35,16 @@ npm audit --omit=dev
 Con el backend ya levantado (crea la red `geoportal`):
 
 ```bash
-cp .env.production.example .env   # ajustar el dominio
-docker compose up -d --build
+cp .env.production.example .env.production   # ajustar los valores
+docker compose --env-file .env.production up -d --build
 ```
 
+Toda la configuración está en `.env.production`: la compilación toma de ahí la URL pública del
+backend y el contenedor el resto (`env_file`). `--env-file` solo hace falta para `GEOPORTAL_PORT`.
+
+- `GEOPORTAL_PUBLIC_BACKEND_URL`: URL pública del backend, p. ej.
+  `https://proyectos-didt.inictel-uni.edu.pe/api/geoportal-didt`. Queda fija en la compilación:
+  tras cambiarla, volver a construir (`--build`).
 - `GEOPORTAL_DOMAIN`: el mismo que en el backend.
 - `GEOPORTAL_PORT`: puerto del servidor; cambiarlo si el proxy HTTPS ya usa el 80.
 - `GEOPORTAL_TRUSTED_PROXY`: IP o rango del proxy HTTPS. Sin él, todos los visitantes comparten

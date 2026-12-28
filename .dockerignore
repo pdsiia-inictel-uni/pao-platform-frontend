@@ -6,4 +6,5 @@ dist
 .vscode
 .env
 .env.*
+!.env.production
 *.log

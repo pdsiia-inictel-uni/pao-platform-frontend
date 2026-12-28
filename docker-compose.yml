@@ -1,18 +1,14 @@
 # Production: Nginx with the web application. Start the backend first.
+# Settings: .env.production (copy of .env.production.example), read by the build and the container.
 name: geoportal-frontend
 
 services:
 
   frontend:
-    build:
-      context: .
-      args:
-        GEOPORTAL_BACKEND_URL: ${GEOPORTAL_BACKEND_URL:?Set GEOPORTAL_BACKEND_URL in .env}
+    build: .
     image: geoportal-frontend:0.0.1
     restart: unless-stopped
-    environment:
-      GEOPORTAL_DOMAIN: ${GEOPORTAL_DOMAIN:?Set GEOPORTAL_DOMAIN in .env}
-      GEOPORTAL_TRUSTED_PROXY: ${GEOPORTAL_TRUSTED_PROXY:-127.0.0.1}
+    env_file: .env.production
     ports:
       - "${GEOPORTAL_PORT:-80}:80"
     networks: [geoportal]
