@@ -35,12 +35,12 @@ npm audit --omit=dev
 Con el backend ya levantado (crea la red `geoportal`):
 
 ```bash
-cp .env.production.example .env.production   # ajustar los valores
-docker compose --env-file .env.production up -d --build
+cp .env.production.example .env   # ajustar los valores
+docker compose up -d --build
 ```
 
-Toda la configuración está en `.env.production`: la compilación toma de ahí la URL pública del
-backend y el contenedor el resto (`env_file`). `--env-file` solo hace falta para `GEOPORTAL_PORT`.
+Toda la configuración está en `.env`: la compilación toma de ahí la URL pública del backend y el
+contenedor el resto (`env_file`).
 
 - `GEOPORTAL_PUBLIC_BACKEND_URL`: URL pública del backend, p. ej.
   `https://proyectos-didt.inictel-uni.edu.pe/api/geoportal-didt`. Queda fija en la compilación:

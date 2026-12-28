@@ -4,7 +4,5 @@ dist
 .git
 .idea
 .vscode
-.env
 .env.*
-!.env.production
 *.log

@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# The public URL of the backend is read from .env.production (the only .env file copied);
+# The public URL of the backend is read from .env (the only .env file copied);
 # --build-arg GEOPORTAL_PUBLIC_BACKEND_URL=... overrides it.
 ARG GEOPORTAL_PUBLIC_BACKEND_URL
 # Also checks the CSP.

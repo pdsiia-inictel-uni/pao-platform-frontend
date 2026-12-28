@@ -1,5 +1,5 @@
 // Production build. The backend's public URL comes from GEOPORTAL_PUBLIC_BACKEND_URL: the environment
-// first (if not empty), then .env.production. Angular fixes it at build time.
+// first (if not empty), then .env. Angular fixes it at build time.
 // GEOPORTAL_UPSTREAM_URL (Dockerfile) is another thing: where Nginx sends /api inside Docker.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -16,11 +16,11 @@ function fromFile(file) {
   return undefined;
 }
 
-const raw = process.env[NAME] || fromFile('.env.production');
+const raw = process.env[NAME] || fromFile('.env');
 const url = (raw ?? '').trim().replace(/\/+$/, '');
 if (!/^https?:\/\/[^\s/'"\\]+(\/[^\s'"\\]*)?$/.test(url)) {
   console.error(`[build-prod] Set ${NAME} (e.g. https://proyectos-didt.inictel-uni.edu.pe/api/geoportal-didt)`
-    + ` in .env.production (see .env.production.example). Got: ${JSON.stringify(raw ?? '')}`);
+    + ` in .env (see .env.production.example). Got: ${JSON.stringify(raw ?? '')}`);
   process.exit(1);
 }
 console.log(`[build-prod] ${NAME} = ${url}`);
