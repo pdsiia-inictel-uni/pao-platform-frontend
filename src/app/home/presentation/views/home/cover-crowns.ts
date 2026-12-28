@@ -15,8 +15,8 @@ export const COVER_PHOTO = {
   /** Original size 5280 × 3956 px, scaled for the web. */
   width: 1920,
   height: 1439,
-  src: '/assets/img/aguajal-cover.jpg',
-  srcSmall: '/assets/img/aguajal-cover-small.jpg',
+  src: 'assets/img/aguajal-cover.jpg',
+  srcSmall: 'assets/img/aguajal-cover-small.jpg',
 } as const;
 
 export const COVER_CROWNS: readonly CoverCrown[] = [

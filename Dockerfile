@@ -5,12 +5,17 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# Public URL of the backend, fixed in the bundle (.env.* files are not copied).
+ARG GEOPORTAL_BACKEND_URL
+ENV GEOPORTAL_BACKEND_URL=${GEOPORTAL_BACKEND_URL}
 # Also checks the CSP.
 RUN npm run build:prod
 
 FROM nginx:stable-alpine
 
 ENV GEOPORTAL_DOMAIN=_ \
+    GEOPORTAL_BASE_PATH=/geoportal-didt \
+    GEOPORTAL_API_BASE_PATH=/api/geoportal-didt \
     GEOPORTAL_BACKEND_URL=http://backend:8000 \
     GEOPORTAL_TRUSTED_PROXY=127.0.0.1 \
     GEOPORTAL_UPLOAD_MAX_BODY=32m \

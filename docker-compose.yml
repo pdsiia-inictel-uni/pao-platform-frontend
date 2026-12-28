@@ -4,7 +4,10 @@ name: geoportal-frontend
 services:
 
   frontend:
-    build: .
+    build:
+      context: .
+      args:
+        GEOPORTAL_BACKEND_URL: ${GEOPORTAL_BACKEND_URL:?Set GEOPORTAL_BACKEND_URL in .env}
     image: geoportal-frontend:0.0.1
     restart: unless-stopped
     environment:

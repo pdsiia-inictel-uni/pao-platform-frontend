@@ -15,8 +15,8 @@ import { SessionStore } from '../../../application/session.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
-      <img class="photo" src="/assets/img/aguajal-cover.jpg" alt="" aria-hidden="true"
-           srcset="/assets/img/aguajal-cover-small.jpg 960w, /assets/img/aguajal-cover.jpg 1920w"
+      <img class="photo" src="assets/img/aguajal-cover.jpg" alt="" aria-hidden="true"
+           srcset="assets/img/aguajal-cover-small.jpg 960w, assets/img/aguajal-cover.jpg 1920w"
            sizes="100vw" width="1920" height="1439" />
 
       <section class="card" aria-labelledby="sign-in-title">
